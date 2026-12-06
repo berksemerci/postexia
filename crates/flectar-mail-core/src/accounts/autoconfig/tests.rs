@@ -186,22 +186,11 @@ fn lookups_follow_the_draft_order_without_the_address() {
                 "https://example.com/.well-known/autoconfig/mail/config-v1.1.xml",
                 Source::Provider
             ),
-            (
-                "http://autoconfig.example.com/mail/config-v1.1.xml",
-                Source::Provider
-            ),
-            (
-                "http://example.com/.well-known/autoconfig/mail/config-v1.1.xml",
-                Source::Provider
-            ),
-            (
-                "https://autoconfig.thunderbird.net/v1.1/example.com",
-                Source::Database
-            ),
         ]
         .map(|(url, source)| (url.to_owned(), source))
     );
     assert!(urls.iter().all(|(url, _)| !url.contains('@')));
+    assert!(urls.iter().all(|(url, _)| url.starts_with("https://")));
 }
 
 #[test]
@@ -252,7 +241,7 @@ async fn a_higher_priority_file_wins_even_when_it_answers_later() {
             PROVIDER_FILE,
         ),
         (
-            "https://autoconfig.thunderbird.net/v1.1/example.com",
+            "https://example.com/.well-known/autoconfig/mail/config-v1.1.xml",
             10,
             DRAFT_FILE,
         ),
@@ -266,39 +255,7 @@ async fn a_higher_priority_file_wins_even_when_it_answers_later() {
 }
 
 #[tokio::test(start_paused = true)]
-async fn files_over_plain_http_are_untrusted_and_rank_below_https() {
-    let fetch = fake(vec![(
-        "http://autoconfig.example.com/mail/config-v1.1.xml",
-        10,
-        PROVIDER_FILE,
-    )]);
-    let found = discover_with("ada@example.com", &fetch, &no_mail_host())
-        .await
-        .unwrap();
-    assert_eq!(found.source, Source::Provider);
-    assert!(!found.trusted, "HTTP can be altered on the way");
-
-    let fetch = fake(vec![
-        (
-            "http://autoconfig.example.com/mail/config-v1.1.xml",
-            10,
-            PROVIDER_FILE,
-        ),
-        (
-            "https://example.com/.well-known/autoconfig/mail/config-v1.1.xml",
-            2_000,
-            DRAFT_FILE,
-        ),
-    ]);
-    let found = discover_with("ada@example.com", &fetch, &no_mail_host())
-        .await
-        .unwrap();
-    assert!(found.trusted);
-    assert!(found.jmap.is_some());
-}
-
-#[tokio::test(start_paused = true)]
-async fn the_database_is_used_when_the_provider_has_no_file() {
+async fn a_lower_ranked_provider_file_is_used_when_the_first_has_none() {
     let fetch = fake(vec![
         (
             "https://autoconfig.example.com/mail/config-v1.1.xml",
@@ -306,7 +263,7 @@ async fn the_database_is_used_when_the_provider_has_no_file() {
             "<html>404</html>",
         ),
         (
-            "https://autoconfig.thunderbird.net/v1.1/example.com",
+            "https://example.com/.well-known/autoconfig/mail/config-v1.1.xml",
             500,
             PROVIDER_FILE,
         ),
@@ -314,7 +271,7 @@ async fn the_database_is_used_when_the_provider_has_no_file() {
     let found = discover_with("ada@example.com", &fetch, &no_mail_host())
         .await
         .unwrap();
-    assert_eq!(found.source, Source::Database);
+    assert_eq!(found.source, Source::Provider);
     assert!(found.trusted);
 
     let fetch = fake(Vec::new());
@@ -377,18 +334,16 @@ fn mail_servers_are_looked_up_by_their_registrable_domain() {
             "https://autoconfig.example.com/.well-known/client-autoconfig.xml",
             "https://autoconfig.premium.europe.example.com/mail/config-v1.1.xml",
             "https://autoconfig.example.com/mail/config-v1.1.xml",
-            "https://autoconfig.thunderbird.net/v1.1/premium.europe.example.com",
-            "https://autoconfig.thunderbird.net/v1.1/example.com",
         ]
     );
-    assert_eq!(mail_host_lookups("example.com", "example.com").len(), 3);
+    assert_eq!(mail_host_lookups("example.com", "example.com").len(), 2);
 }
 
 #[tokio::test(start_paused = true)]
 async fn a_domain_hosted_elsewhere_gets_its_host_s_settings_untrusted() {
     let asked = Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let fetch = fake(vec![(
-        "https://autoconfig.thunderbird.net/v1.1/google.com",
+        "https://autoconfig.google.com/mail/config-v1.1.xml",
         10,
         PROVIDER_FILE,
     )]);
@@ -415,7 +370,7 @@ async fn dns_is_asked_only_when_the_domain_itself_has_nothing() {
             PROVIDER_FILE,
         ),
         (
-            "https://autoconfig.thunderbird.net/v1.1/hoster.example",
+            "https://autoconfig.hoster.example/mail/config-v1.1.xml",
             10,
             DRAFT_FILE,
         ),

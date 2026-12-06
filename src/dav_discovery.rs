@@ -149,7 +149,6 @@ fn apply(
 fn source_name(source: DavSource) -> &'static str {
     match source {
         DavSource::Config(Source::Provider) => "provider",
-        DavSource::Config(Source::Database) => "database",
         DavSource::Config(Source::MailHost) => "mail-host",
         DavSource::Dns => "dns",
         DavSource::WellKnown => "website",
@@ -165,7 +164,6 @@ mod tests {
     fn every_source_has_a_notice() {
         let names = [
             DavSource::Config(Source::Provider),
-            DavSource::Config(Source::Database),
             DavSource::Config(Source::MailHost),
             DavSource::Dns,
             DavSource::WellKnown,

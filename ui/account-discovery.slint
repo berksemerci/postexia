@@ -10,7 +10,7 @@ export global AccountDiscovery {
     // The email address's domain.
     in property <string> domain;
     // Where found settings came from: "provider", the domain's own
-    // configuration file, "database", the public provider database, or
+    // configuration file, or
     // "mail-host", the provider whose server the domain's MX record names.
     in property <string> source;
     // For "mail-host", that provider's domain.
@@ -36,7 +36,6 @@ export component AccountDiscoveryNotice inherits VerticalLayout {
             : AccountDiscovery.state == "none" ? @tr("No server settings were found for {}. Your provider's help pages list them.", AccountDiscovery.domain)
             : AccountDiscovery.source == "mail-host" ? @tr("{0}'s mail goes to servers at {1}, so these are {1}'s settings. DNS answers can be forged, so check the server names before connecting.", AccountDiscovery.domain, AccountDiscovery.mail-host)
             : !AccountDiscovery.trusted ? @tr("These settings for {} came over an unencrypted connection and could have been changed on the way. Check the server names before connecting.", AccountDiscovery.domain)
-            : AccountDiscovery.source == "database" ? @tr("Server settings for {} are filled in from the public provider database. Check them before connecting.", AccountDiscovery.domain)
             : @tr("Server settings are filled in from {}'s own configuration.", AccountDiscovery.domain);
         color: AccountDiscovery.state == "found" && !AccountDiscovery.trusted ? AppTheme.destructive : root.text-color;
         font-size: TypeScale.caption;
@@ -61,7 +60,7 @@ export global DavLookup {
     // The email address's domain.
     in property <string> domain;
     // Where the address came from: "provider", the domain's own
-    // configuration file, "database", the public provider database,
+    // configuration file,
     // "mail-host", the configuration of the provider that takes the domain's
     // mail, "dns", the domain's DNS records, or "website", the domain's
     // well-known address.
@@ -106,7 +105,6 @@ export component DavLookupNotice inherits VerticalLayout {
             : DavLookup.source == "mail-host" ? @tr("{0}'s mail goes to servers at {1}, so this is {1}'s server. DNS answers can be forged, so check the address before connecting.", DavLookup.domain, DavLookup.host)
             : DavLookup.source == "dns" && !DavLookup.trusted ? @tr("{0}'s DNS records point to a server at {1}. DNS answers can be forged, so check the address before connecting.", DavLookup.domain, DavLookup.host)
             : !DavLookup.trusted ? @tr("This server address for {} came over an unencrypted connection and could have been changed on the way. Check it before connecting.", DavLookup.domain)
-            : DavLookup.source == "database" ? @tr("The server address for {} is filled in from the public provider database. Check it before connecting.", DavLookup.domain)
             : DavLookup.source == "dns" ? @tr("The server address is filled in from {}'s DNS records.", DavLookup.domain)
             : DavLookup.source == "website" ? @tr("The server address is filled in from {}'s website.", DavLookup.domain)
             : @tr("The server address is filled in from {}'s own configuration.", DavLookup.domain);
