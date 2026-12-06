@@ -484,7 +484,6 @@ fn render(windows: &Windows, reader: &WindowReader) {
                 crate::mail_view_model::make_thread_rows(
                     &messages,
                     index,
-                    &state.favicon_icons,
                     &[],
                 ),
                 |row| row.index,
@@ -508,10 +507,6 @@ fn render(windows: &Windows, reader: &WindowReader) {
         host.global::<LocalMailUi>()
             .set_selected(state.local_mail.map(|local| local.account_id) == Some(row.account_id));
         crate::mail_view_model::apply_label_rows(&host, &state.labels, Some(&row));
-        crate::mail_view_model::apply_selected_favicon(
-            &host,
-            state.favicon_icons.get(&shown.domain),
-        );
         let allow_remote = state.remote_images_enabled || reader.remote_images.get();
         (shown, sent_here, allow_remote)
     };

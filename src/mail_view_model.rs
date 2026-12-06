@@ -409,7 +409,7 @@ fn adjacent_message_ids<M: std::borrow::Borrow<MailMessage>>(
 pub(super) fn render_current(
     app: &AppWindow,
     state: &Rc<RefCell<InboxState>>,
-    runtime: &tokio::runtime::Handle,
+    _runtime: &tokio::runtime::Handle,
 ) -> Result<(), String> {
     if app.get_active_view() != "mail" {
         let mut state = state.borrow_mut();
@@ -450,7 +450,6 @@ pub(super) fn render_current(
         total_count,
         next_cursor,
         using_core,
-        favicon_icons,
         search_filter,
         inbox_count,
         labels,
@@ -487,7 +486,6 @@ pub(super) fn render_current(
             messages.len(),
             state.next_cursor,
             state.using_core,
-            state.favicon_icons.clone(),
             state.search_filter.clone(),
             state.inbox_count,
             state.labels.clone(),
@@ -530,7 +528,6 @@ pub(super) fn render_current(
         list_projection,
         previous_email_id,
         next_email_id,
-        visible_domains,
         email_rows,
         mail_list_entries,
     ) = {
@@ -550,7 +547,6 @@ pub(super) fn render_current(
             visible,
             selected_id,
             &checked_ids,
-            &favicon_icons,
             &labels,
             &account_presentation,
         );
@@ -576,10 +572,6 @@ pub(super) fn render_current(
             list_projection,
             previous_email_id,
             next_email_id,
-            visible
-                .iter()
-                .map(|message| message.domain.clone())
-                .collect::<Vec<_>>(),
             Rc::clone(&state.email_rows),
             Rc::clone(&state.mail_list_entries),
         )
@@ -631,7 +623,6 @@ pub(super) fn render_current(
     app.set_previous_email_id(previous_email_id);
     app.set_next_email_id(next_email_id);
     state.borrow().queue_warm_start_update();
-    schedule_favicon_fetches(app, state, runtime, &visible_domains);
     // Conversation windows show the labels the list's rows have now.
     #[cfg(desktop)]
     crate::reader_window::list_changed();
@@ -687,7 +678,6 @@ pub(super) fn render_current(
                     make_thread_rows(
                         &state.conversation_messages,
                         state.conversation_selected_index,
-                        &favicon_icons,
                         &kept,
                     ),
                     |row| row.index,
@@ -722,10 +712,6 @@ pub(super) fn render_current(
                     email_id
                 });
         }
-        apply_selected_favicon(
-            &ReaderRef::main(app),
-            favicon_icons.get(&display_email.domain),
-        );
         let reminder = app.global::<ReminderUi>();
         reminder.set_open_remind_time(
             display_email
@@ -773,7 +759,6 @@ pub(super) fn render_current(
         app.global::<ReaderUi>().set_selected_unread(false);
         app.global::<ReaderUi>()
             .set_selected_sender_verification("".into());
-        apply_selected_favicon(&ReaderRef::main(app), None);
         app.global::<ReaderUi>()
             .set_email_tiles(ModelRc::new(VecModel::default()));
         app.global::<ReaderUi>().set_email_scroll_y(0.0);
@@ -829,7 +814,6 @@ pub(super) fn select_thread_message(
 pub(super) fn make_thread_rows(
     messages: &[MailMessage],
     selected_index: usize,
-    favicon_icons: &HashMap<String, FaviconImages>,
     kept: &[kept_messages::KeptRow],
 ) -> Vec<ThreadMessageRow> {
     let now = Local::now();
@@ -837,8 +821,6 @@ pub(super) fn make_thread_rows(
         .iter()
         .enumerate()
         .map(|(index, message)| {
-            let favicons = favicon_icons.get(&message.domain);
-            let favicon = favicons.map(|icons| slint_image(&icons.regular));
             let kept = kept.get(index).cloned().unwrap_or_default();
             ThreadMessageRow {
                 index: i32::try_from(index).unwrap_or(i32::MAX),
@@ -846,11 +828,9 @@ pub(super) fn make_thread_rows(
                 address: message.address.clone().into(),
                 initials: message.initials.clone().into(),
                 avatar_tone: crate::avatar_tone::avatar_tone(&message.address),
-                favicon: favicon.clone().unwrap_or_default(),
-                favicon_small: favicons
-                    .map(|icons| slint_image(&icons.small))
-                    .unwrap_or_default(),
-                has_favicon: favicon.is_some(),
+                favicon: Default::default(),
+                favicon_small: Default::default(),
+                has_favicon: false,
                 preview: display_preview(&message.preview).into(),
                 time: message_time(message.date_ms, &now).into(),
                 to: message.to.clone().into(),
@@ -880,7 +860,6 @@ pub(super) fn refresh_thread_rows(app: &AppWindow, state: &InboxState) {
         make_thread_rows(
             &state.conversation_messages,
             state.conversation_selected_index,
-            &state.favicon_icons,
             &kept,
         ),
         |row| row.index,
@@ -1173,7 +1152,6 @@ pub(super) fn make_rows<M: std::borrow::Borrow<MailMessage>>(
     messages: &[M],
     selected_id: Option<i32>,
     checked_ids: &HashSet<i32>,
-    favicon_icons: &HashMap<String, FaviconImages>,
     labels: &[flectar_mail_core::models::Label],
     account_presentation: &AccountPresentationSettings,
 ) -> Vec<EmailRow> {
@@ -1182,9 +1160,6 @@ pub(super) fn make_rows<M: std::borrow::Borrow<MailMessage>>(
         .iter()
         .map(|email| {
             let email = std::borrow::Borrow::borrow(email);
-            let favicons = favicon_icons.get(&email.domain);
-            let favicon = favicons.map(|icons| slint_image(&icons.regular));
-            let favicon_small = favicons.map(|icons| slint_image(&icons.small));
             let profile = account_presentation.profile(email.account_id);
             EmailRow {
                 id: email.id,
@@ -1201,9 +1176,9 @@ pub(super) fn make_rows<M: std::borrow::Borrow<MailMessage>>(
                 address: email.address.clone().into(),
                 initials: email.initials.clone().into(),
                 avatar_tone: crate::avatar_tone::avatar_tone(&email.address),
-                favicon: favicon.clone().unwrap_or_default(),
-                favicon_small: favicon_small.unwrap_or_default(),
-                has_favicon: favicon.is_some(),
+                favicon: Default::default(),
+                favicon_small: Default::default(),
+                has_favicon: false,
                 subject: email.subject.clone().into(),
                 preview: display_preview(&email.preview).into(),
                 // In the Snoozed view, when it comes back; in the Scheduled
@@ -1396,20 +1371,10 @@ pub(super) fn slint_image(icon: &FaviconImage) -> Image {
     })
 }
 
-pub(super) fn apply_selected_favicon(host: &ReaderRef, icons: Option<&FaviconImages>) {
-    let ui = host.ui();
-    ui.set_selected_has_favicon(icons.is_some());
-    ui.set_selected_favicon(
-        icons
-            .map(|icons| slint_image(&icons.regular))
-            .unwrap_or_default(),
-    );
-}
-
 pub(super) fn refresh_rows_only(
     app: &AppWindow,
     state: &Rc<RefCell<InboxState>>,
-    runtime: &tokio::runtime::Handle,
+    _runtime: &tokio::runtime::Handle,
 ) {
     let (
         selected_id,
@@ -1417,11 +1382,9 @@ pub(super) fn refresh_rows_only(
         selected_email,
         projected_rows,
         list_projection,
-        visible_domains,
         email_rows,
         mail_list_entries,
         labels,
-        favicon_icons,
     ) = {
         let state = state.borrow();
         let messages = filtered_messages(
@@ -1458,7 +1421,6 @@ pub(super) fn refresh_rows_only(
             visible,
             selected_id,
             &checked_ids,
-            &state.favicon_icons,
             &state.labels,
             &state.account_presentation,
         );
@@ -1483,14 +1445,9 @@ pub(super) fn refresh_rows_only(
             selected_email,
             projected_rows,
             list_projection,
-            visible
-                .iter()
-                .map(|message| message.domain.clone())
-                .collect::<Vec<_>>(),
             Rc::clone(&state.email_rows),
             Rc::clone(&state.mail_list_entries),
             state.labels.clone(),
-            state.favicon_icons.clone(),
         )
     };
     {
@@ -1524,22 +1481,6 @@ pub(super) fn refresh_rows_only(
         }));
     apply_label_rows(&ReaderRef::main(app), &labels, selected_email.as_ref());
     refresh_sidebar(state);
-    let selected_domain = selected_email.as_ref().map(|email| {
-        let state = state.borrow();
-        if state.conversation_owner_id == selected_id {
-            state
-                .conversation_messages
-                .get(state.conversation_selected_index)
-                .map(|message| message.domain.clone())
-                .unwrap_or_else(|| email.domain.clone())
-        } else {
-            email.domain.clone()
-        }
-    });
-    let selected_icon = selected_domain
-        .as_deref()
-        .and_then(|domain| favicon_icons.get(domain));
-    apply_selected_favicon(&ReaderRef::main(app), selected_icon);
     let conversation_projection = {
         let state = state.borrow();
         (state.conversation_owner_id == selected_id && !state.conversation_messages.is_empty())
@@ -1550,7 +1491,6 @@ pub(super) fn refresh_rows_only(
                     make_thread_rows(
                         &state.conversation_messages,
                         state.conversation_selected_index,
-                        &favicon_icons,
                         &kept,
                     ),
                     Rc::clone(&state.conversation_rows),
@@ -1565,7 +1505,6 @@ pub(super) fn refresh_rows_only(
             PartialEq::eq,
         );
     }
-    schedule_favicon_fetches(app, state, runtime, &visible_domains);
     // Conversation windows show the labels the list's rows have now.
     #[cfg(desktop)]
     crate::reader_window::list_changed();
@@ -1646,97 +1585,6 @@ pub(super) fn sidebar_badge_text(count: usize) -> String {
         count.to_string()
     } else {
         String::new()
-    }
-}
-
-pub(super) fn schedule_favicon_fetches(
-    app: &AppWindow,
-    state: &Rc<RefCell<InboxState>>,
-    runtime: &tokio::runtime::Handle,
-    visible_domains: &[String],
-) {
-    let pixel_sides = (
-        physical_pixel_side(SENDER_AVATAR_SMALL_SIDE, app.window().scale_factor()),
-        physical_pixel_side(SENDER_AVATAR_REGULAR_SIDE, app.window().scale_factor()),
-    );
-    let (loader, tx, pending_count, generation) = {
-        let mut state = state.borrow_mut();
-        // Fetching a spam sender's icon would tell the icon service, and
-        // through it whoever watches, which spam the user looked at.
-        if !state.remote_images_enabled || is_spam_scope(state.scope) {
-            return;
-        }
-        if state.favicon_pixel_sides != pixel_sides {
-            state.favicon_pixel_sides = pixel_sides;
-            state.favicon_generation = state.favicon_generation.wrapping_add(1);
-            state.favicon_icons.clear();
-            state.favicon_pending.clear();
-            state.favicon_missing.clear();
-        }
-        (
-            state.favicon_loader.clone(),
-            state.favicon_tx.clone(),
-            state.favicon_pending.len(),
-            state.favicon_generation,
-        )
-    };
-    let Some(loader) = loader else {
-        return;
-    };
-    let slots = FAVICON_CONCURRENCY.saturating_sub(pending_count);
-    if slots == 0 {
-        return;
-    }
-
-    let conversation_domains = state
-        .borrow()
-        .conversation_messages
-        .iter()
-        .map(|message| message.domain.clone())
-        .collect::<Vec<_>>();
-    let mut to_fetch = Vec::new();
-    {
-        let mut state = state.borrow_mut();
-        let mut domains = HashSet::new();
-        for domain in visible_domains
-            .iter()
-            .map(String::as_str)
-            .chain(conversation_domains.iter().map(String::as_str))
-            .filter(|domain| !domain.is_empty())
-        {
-            if to_fetch.len() >= slots || !domains.insert(domain.to_owned()) {
-                continue;
-            }
-            if state.favicon_icons.contains_key(domain)
-                || state.favicon_missing.contains(domain)
-                || state.favicon_pending.contains(domain)
-                || state
-                    .favicon_retry
-                    .get(domain)
-                    .is_some_and(|retry| retry.retry_at > std::time::Instant::now())
-            {
-                continue;
-            }
-            let domain = domain.to_owned();
-            state.favicon_pending.insert(domain.clone());
-            to_fetch.push(domain);
-        }
-    }
-
-    for domain in to_fetch {
-        let loader = loader.clone();
-        let tx = tx.clone();
-        runtime.spawn(async move {
-            let result = loader.load(&domain, pixel_sides.0, pixel_sides.1).await;
-            let _ = tx
-                .send(FaviconUpdate {
-                    domain,
-                    pixel_sides,
-                    generation,
-                    result,
-                })
-                .await;
-        });
     }
 }
 
@@ -2037,17 +1885,6 @@ fn scope_title(
             None => MailTitle::Text("Label".into()),
         },
     }
-}
-
-fn is_spam_scope(scope: Scope) -> bool {
-    matches!(
-        scope,
-        Scope::Unified(StandardMailbox::Spam)
-            | Scope::Account {
-                mailbox: StandardMailbox::Spam,
-                ..
-            }
-    )
 }
 
 pub(super) fn is_trash_scope(scope: Scope) -> bool {

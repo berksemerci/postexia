@@ -931,11 +931,8 @@ impl SoftwareReader {
             .build()
             .unwrap();
         let cache = tempfile::tempdir().unwrap();
-        let (favicons, _) = bounded_ui_channel();
         let (avatars, _) = bounded_ui_channel();
         let mut state = InboxState::empty(
-            None,
-            UiSender::new(favicons, UiWake::new(app.as_weak(), |_| {})),
             None,
             UiSender::new(avatars, UiWake::new(app.as_weak(), |_| {})),
             false,

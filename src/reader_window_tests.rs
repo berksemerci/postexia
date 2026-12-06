@@ -90,11 +90,8 @@ fn conversations_open_in_windows_of_their_own_and_close_once_they_leave() {
         ))
         .unwrap();
     seed_inbox(&runtime, &core);
-    let (favicons, _) = bounded_ui_channel();
     let (avatars, _) = bounded_ui_channel();
     let mut state = InboxState::empty(
-        None,
-        UiSender::new(favicons, UiWake::new(app.as_weak(), |_| {})),
         None,
         UiSender::new(avatars, UiWake::new(app.as_weak(), |_| {})),
         false,

@@ -182,8 +182,7 @@ use contacts::{
 use data_controller::register_data_management_callbacks;
 use date_format::DateStyle;
 use favicon::{
-    FaviconImage, FaviconImages, FaviconLoader, ProfileAvatarImages, ProfileAvatarLoader,
-    physical_pixel_side,
+    FaviconImage, ProfileAvatarImages, ProfileAvatarLoader, physical_pixel_side,
 };
 use flectar_mail_core::config::Paths;
 #[cfg(test)]
@@ -238,91 +237,10 @@ use window_controller::{
 
 const PAGE_SIZE: usize = 25;
 const FAVICON_CONCURRENCY: usize = 4;
-const MAX_FAVICON_CACHE_ENTRIES: usize = 256;
-const MAX_FAVICON_CACHE_BYTES: usize = 8 * 1024 * 1024;
-const SENDER_AVATAR_SMALL_SIDE: f32 = 28.0;
-const SENDER_AVATAR_REGULAR_SIDE: f32 = 38.0;
 const ACCOUNT_AVATAR_SMALL_SIDE: f32 = 22.0;
 const ACCOUNT_AVATAR_REGULAR_SIDE: f32 = 38.0;
 const MAX_COMPOSE_ATTACHMENT_BYTES: u64 = 25 * 1024 * 1024;
 const MAX_COMPOSE_ATTACHMENT_FILES: usize = 20;
-
-fn favicon_retry_delay(attempts: u8) -> Duration {
-    let exponent = attempts.saturating_sub(1).min(6);
-    Duration::from_secs((60_u64 << exponent).min(60 * 60))
-}
-
-fn favicon_bytes(images: &FaviconImages) -> usize {
-    images
-        .small
-        .pixels
-        .len()
-        .saturating_add(images.regular.pixels.len())
-}
-
-fn insert_bounded_favicon_result(
-    icons: &mut HashMap<String, FaviconImages>,
-    missing: &mut HashSet<String>,
-    domain: String,
-    result: Option<FaviconImages>,
-) {
-    insert_bounded_favicon_result_with_limits(
-        icons,
-        missing,
-        domain,
-        result,
-        MAX_FAVICON_CACHE_ENTRIES,
-        MAX_FAVICON_CACHE_BYTES,
-    );
-}
-
-fn insert_bounded_favicon_result_with_limits(
-    icons: &mut HashMap<String, FaviconImages>,
-    missing: &mut HashSet<String>,
-    domain: String,
-    mut result: Option<FaviconImages>,
-    max_entries: usize,
-    max_bytes: usize,
-) {
-    icons.remove(&domain);
-    missing.remove(&domain);
-    if max_entries == 0 {
-        return;
-    }
-
-    if result
-        .as_ref()
-        .is_some_and(|images| favicon_bytes(images) > max_bytes)
-    {
-        result = None;
-    }
-    let incoming_bytes = result.as_ref().map_or(0, favicon_bytes);
-    let mut retained_bytes = icons.values().map(favicon_bytes).sum::<usize>();
-    while icons.len().saturating_add(missing.len()) >= max_entries
-        || retained_bytes.saturating_add(incoming_bytes) > max_bytes
-    {
-        // Byte pressure must evict a decoded raster. For entry-count pressure,
-        // discard a negative lookup first so successfully loaded brand marks
-        // remain warm as the user pages through mail.
-        let byte_pressure = retained_bytes.saturating_add(incoming_bytes) > max_bytes;
-        if !byte_pressure && let Some(victim) = missing.iter().next().cloned() {
-            missing.remove(&victim);
-            continue;
-        }
-        let Some(victim) = icons.keys().next().cloned() else {
-            break;
-        };
-        if let Some(removed) = icons.remove(&victim) {
-            retained_bytes = retained_bytes.saturating_sub(favicon_bytes(&removed));
-        }
-    }
-
-    if let Some(images) = result {
-        icons.insert(domain, images);
-    } else if max_entries > 0 {
-        missing.insert(domain);
-    }
-}
 
 fn paged_visible_count(page: usize, total: usize) -> usize {
     page.saturating_mul(PAGE_SIZE).min(total)
@@ -454,19 +372,6 @@ struct ComposeFile {
     /// The photo this file is a shrunk copy of, which comes back when the message's photos
     /// no longer go out shrunk.
     original: Option<Box<ComposeFile>>,
-}
-
-struct FaviconUpdate {
-    domain: String,
-    pixel_sides: (u32, u32),
-    generation: u64,
-    result: Result<Option<FaviconImages>, String>,
-}
-
-#[derive(Clone, Copy)]
-struct FaviconRetry {
-    attempts: u8,
-    retry_at: Instant,
 }
 
 struct ProfileAvatarUpdate {
@@ -791,14 +696,6 @@ struct InboxState {
     checked_ids: HashSet<i32>,
     rendered_id: Option<i32>,
     preview_closed: bool,
-    favicon_loader: Option<FaviconLoader>,
-    favicon_icons: HashMap<String, FaviconImages>,
-    favicon_pending: HashSet<String>,
-    favicon_missing: HashSet<String>,
-    favicon_retry: HashMap<String, FaviconRetry>,
-    favicon_pixel_sides: (u32, u32),
-    favicon_generation: u64,
-    favicon_tx: UiSender<FaviconUpdate>,
     connected_accounts: Vec<Account>,
     /// How each account's checks are going, for its sidebar heading.
     account_activity: account_status::AccountActivity,
@@ -1395,8 +1292,6 @@ fn apply_language(app: &AppWindow, preference: &str) {
 
 impl InboxState {
     fn empty(
-        favicon_loader: Option<FaviconLoader>,
-        favicon_tx: UiSender<FaviconUpdate>,
         profile_avatar_loader: Option<ProfileAvatarLoader>,
         profile_avatar_tx: UiSender<ProfileAvatarUpdate>,
         use_wgpu: bool,
@@ -1450,14 +1345,6 @@ impl InboxState {
             checked_ids: HashSet::new(),
             rendered_id: None,
             preview_closed: false,
-            favicon_loader,
-            favicon_icons: HashMap::new(),
-            favicon_pending: HashSet::new(),
-            favicon_missing: HashSet::new(),
-            favicon_retry: HashMap::new(),
-            favicon_pixel_sides: (0, 0),
-            favicon_generation: 0,
-            favicon_tx,
             connected_accounts: Vec::new(),
             account_activity: account_status::AccountActivity::default(),
             account_configs: Vec::new(),
@@ -2173,13 +2060,10 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
         );
     }
     startup_metrics.schedule_rendered_frame(app.as_weak(), "first_frame");
-    let favicon_wake = UiWake::new(app.as_weak(), |app| app.invoke_drain_favicon_updates());
     let profile_avatar_wake = UiWake::new(app.as_weak(), |app| {
         app.invoke_drain_profile_avatar_updates()
     });
     let resource_wake = UiWake::new(app.as_weak(), |app| app.invoke_refresh_email_resources());
-    let (favicon_raw_tx, favicon_rx) = bounded_ui_channel();
-    let favicon_tx = UiSender::new(favicon_raw_tx, favicon_wake);
     let (profile_avatar_raw_tx, profile_avatar_rx) = bounded_ui_channel();
     let profile_avatar_tx = UiSender::new(profile_avatar_raw_tx, profile_avatar_wake);
 
@@ -2201,8 +2085,6 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
     };
     let warm_start_cache = WarmStartCacheWriter::spawn(&runtime, platform.paths.warm_start_file());
     let mut initial_state = InboxState::empty(
-        None,
-        favicon_tx,
         profile_avatar_loader,
         profile_avatar_tx,
         use_wgpu,
@@ -4783,113 +4665,6 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
         }
     });
 
-    // Network/image work wakes Slint only when a bounded result is ready. The
-    // native UI state remains !Send and is touched only by this callback.
-    let favicon_rx = Rc::new(RefCell::new(favicon_rx));
-    let favicon_state = Rc::clone(&state);
-    let favicon_runtime = runtime.clone();
-    let favicon_app = app.as_weak();
-    app.on_drain_favicon_updates(move || {
-        let mut changed = false;
-        loop {
-            let update = match favicon_rx.borrow_mut().try_recv() {
-                Ok(update) => update,
-                Err(TryRecvError::Empty | TryRecvError::Disconnected) => break,
-            };
-            let mut state = favicon_state.borrow_mut();
-            if update.generation != state.favicon_generation
-                || update.pixel_sides != state.favicon_pixel_sides
-            {
-                continue;
-            }
-            state.favicon_pending.remove(&update.domain);
-            if !state.remote_images_enabled {
-                continue;
-            }
-            let retry = match update.result {
-                Ok(icons) => {
-                    state.favicon_retry.remove(&update.domain);
-                    let state = &mut *state;
-                    insert_bounded_favicon_result(
-                        &mut state.favicon_icons,
-                        &mut state.favicon_missing,
-                        update.domain,
-                        icons,
-                    );
-                    None
-                }
-                Err(error) => {
-                    tracing::warn!(%error, "sender icon fetch failed; retry scheduled");
-                    let attempts = state
-                        .favicon_retry
-                        .get(&update.domain)
-                        .map_or(1, |retry| retry.attempts.saturating_add(1));
-                    let delay = favicon_retry_delay(attempts);
-                    let retry_at = Instant::now() + delay;
-                    if state.favicon_retry.len() >= MAX_FAVICON_CACHE_ENTRIES
-                        && !state.favicon_retry.contains_key(&update.domain)
-                        && let Some(victim) = state
-                            .favicon_retry
-                            .iter()
-                            .min_by_key(|(_, retry)| retry.retry_at)
-                            .map(|(domain, _)| domain.clone())
-                    {
-                        state.favicon_retry.remove(&victim);
-                    }
-                    state
-                        .favicon_retry
-                        .insert(update.domain.clone(), FaviconRetry { attempts, retry_at });
-                    Some((update.domain, retry_at, delay))
-                }
-            };
-            changed = true;
-            drop(state);
-            if let Some((domain, retry_at, delay)) = retry {
-                let retry_app = favicon_app.clone();
-                let retry_state = Rc::downgrade(&favicon_state);
-                let runtime = favicon_runtime.clone();
-                Timer::single_shot(delay, move || {
-                    let (Some(app), Some(state)) = (retry_app.upgrade(), retry_state.upgrade())
-                    else {
-                        return;
-                    };
-                    let still_current = state
-                        .borrow()
-                        .favicon_retry
-                        .get(&domain)
-                        .is_some_and(|retry| retry.retry_at == retry_at);
-                    if still_current {
-                        if let Some(retry) = state.borrow_mut().favicon_retry.get_mut(&domain) {
-                            retry.retry_at = Instant::now();
-                        }
-                        refresh_rows_only(&app, &state, &runtime);
-                    }
-                });
-            }
-        }
-
-        if let Some(app) = favicon_app.upgrade() {
-            let pixel_sides = (
-                physical_pixel_side(SENDER_AVATAR_SMALL_SIDE, app.window().scale_factor()),
-                physical_pixel_side(SENDER_AVATAR_REGULAR_SIDE, app.window().scale_factor()),
-            );
-            {
-                let mut state = favicon_state.borrow_mut();
-                if state.favicon_pixel_sides != (0, 0) && state.favicon_pixel_sides != pixel_sides {
-                    state.favicon_pixel_sides = pixel_sides;
-                    state.favicon_generation = state.favicon_generation.wrapping_add(1);
-                    state.favicon_icons.clear();
-                    state.favicon_pending.clear();
-                    state.favicon_missing.clear();
-                    changed = true;
-                }
-            }
-            if changed {
-                refresh_rows_only(&app, &favicon_state, &favicon_runtime);
-            }
-        }
-    });
-
     // OAuth profile photos are first-party account identity, so they are kept
     // separate from the opt-in sender/body remote-image switch. Like sender
     // marks, both sizes are rasterized for the current monitor before Slint's
@@ -5059,17 +4834,6 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                             .map(|settings| settings.mark_read)
                             .unwrap_or_default();
                         state.grouping = core.grouping();
-                        state.favicon_loader = if allow_remote_images {
-                            match FaviconLoader::new(&startup_paths_for_ui.cache_dir) {
-                                Ok(loader) => Some(loader),
-                                Err(error) => {
-                                    eprintln!("sender icons unavailable: {error}");
-                                    None
-                                }
-                            }
-                        } else {
-                            None
-                        };
                         if let Some(page) =
                             page.filter(|page| page.account_count > 0 || local_mail.is_some())
                         {
@@ -5110,8 +4874,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                         if let Err(error) = configure_result {
                             eprintln!("email images unavailable: {error}");
                             state.remote_images_enabled = false;
-                            state.favicon_loader = None;
-                        }
+                                    }
                     }
 
                     if let Some(settings) = settings.as_ref() {
@@ -6208,7 +5971,6 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
     let app_weak = app.as_weak();
     let state_for_remote_images = Rc::clone(&state);
     let runtime_for_remote_images = runtime.clone();
-    let remote_images_cache_dir = platform.paths.cache_dir.clone();
     app.on_set_remote_images(move |enabled| {
         let Some(app) = app_weak.upgrade() else {
             return;
@@ -6233,35 +5995,16 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
             return;
         }
 
-        let mut sender_icon_error = None;
         {
             let mut state = state_for_remote_images.borrow_mut();
             state.remote_images_enabled = enabled;
             state.remote_images_override_id = None;
-            state.favicon_icons.clear();
-            state.favicon_pending.clear();
-            state.favicon_missing.clear();
-            state.favicon_retry.clear();
-            state.favicon_generation = state.favicon_generation.wrapping_add(1);
-            state.favicon_loader = if enabled {
-                match FaviconLoader::new(&remote_images_cache_dir) {
-                    Ok(loader) => Some(loader),
-                    Err(error) => {
-                        sender_icon_error = Some(error);
-                        None
-                    }
-                }
-            } else {
-                None
-            };
-
             let renderer = Rc::clone(&state.email_renderer);
             let configure_result = renderer
                 .borrow_mut()
                 .configure_resources(runtime_for_remote_images.clone(), enabled);
             if let Err(error) = configure_result {
                 state.remote_images_enabled = false;
-                state.favicon_loader = None;
                 if let Some(core) = core.as_ref() {
                     let _ = runtime_for_remote_images.block_on(core.set_load_remote_images(false));
                 }
@@ -6279,10 +6022,8 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
         app.set_remote_images_enabled(enabled);
         #[cfg(desktop)]
         reader_window::remote_images_changed(enabled);
-        app.set_sync_status(if let Some(error) = sender_icon_error {
-            UiMessage::detail("Remote sender icons unavailable: {}", error)
-        } else if enabled {
-            UiMessage::plain("Remote body images and sender favicons enabled.")
+        app.set_sync_status(if enabled {
+            UiMessage::plain("Remote images enabled.")
         } else {
             UiMessage::plain("Remote images blocked.")
         });
@@ -8545,14 +8286,6 @@ mod calendar_tests {
 mod tests {
     use super::*;
 
-    #[test]
-    fn sender_icon_retry_delay_is_bounded() {
-        assert_eq!(favicon_retry_delay(1), Duration::from_secs(60));
-        assert_eq!(favicon_retry_delay(2), Duration::from_secs(120));
-        assert_eq!(favicon_retry_delay(7), Duration::from_secs(3600));
-        assert_eq!(favicon_retry_delay(u8::MAX), Duration::from_secs(3600));
-    }
-
     fn model_values(model: &VecModel<i32>) -> Vec<i32> {
         model.iter().collect()
     }
@@ -8967,62 +8700,6 @@ mod tests {
         }
     }
 
-    #[test]
-    fn favicon_cache_is_bounded_by_entries_and_decoded_bytes() {
-        fn images(bytes: usize) -> FaviconImages {
-            FaviconImages {
-                small: FaviconImage {
-                    width: 1,
-                    height: 1,
-                    pixels: vec![0; bytes / 2].into(),
-                },
-                regular: FaviconImage {
-                    width: 1,
-                    height: 1,
-                    pixels: vec![0; bytes - bytes / 2].into(),
-                },
-            }
-        }
-
-        let mut icons = HashMap::new();
-        let mut missing = HashSet::new();
-        insert_bounded_favicon_result_with_limits(
-            &mut icons,
-            &mut missing,
-            "one.test".into(),
-            Some(images(8)),
-            2,
-            12,
-        );
-        insert_bounded_favicon_result_with_limits(
-            &mut icons,
-            &mut missing,
-            "two.test".into(),
-            Some(images(8)),
-            2,
-            12,
-        );
-        assert_eq!(icons.len(), 1);
-        assert!(icons.values().map(favicon_bytes).sum::<usize>() <= 12);
-
-        insert_bounded_favicon_result_with_limits(
-            &mut icons,
-            &mut missing,
-            "missing.test".into(),
-            None,
-            2,
-            12,
-        );
-        insert_bounded_favicon_result_with_limits(
-            &mut icons,
-            &mut missing,
-            "another-missing.test".into(),
-            None,
-            2,
-            12,
-        );
-        assert!(icons.len() + missing.len() <= 2);
-    }
 }
 
 /// Mobile hosts release preview bytes/bitmaps and request cooperative native

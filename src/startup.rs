@@ -1150,11 +1150,8 @@ mod warm_start_tests {
                 .build()
                 .unwrap();
             let cache = tempfile::tempdir().unwrap();
-            let (favicons, _) = crate::bounded_ui_channel();
             let (avatars, _) = crate::bounded_ui_channel();
             let state = InboxState::empty(
-                None,
-                crate::UiSender::new(favicons, UiWake::new(app.as_weak(), |_| {})),
                 None,
                 crate::UiSender::new(avatars, UiWake::new(app.as_weak(), |_| {})),
                 false,
