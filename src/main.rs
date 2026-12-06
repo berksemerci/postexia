@@ -4681,6 +4681,11 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                 Err(TryRecvError::Empty | TryRecvError::Disconnected) => break,
             };
             let mut state = profile_avatar_state.borrow_mut();
+            // A photo that arrives after remote images were turned off is
+            // dropped.
+            if !state.remote_images_enabled {
+                continue;
+            }
             let still_current = state.profile_avatar_pixel_sides == update.pixel_sides
                 && state.connected_accounts.iter().any(|account| {
                     account.id == update.account_id
@@ -6020,6 +6025,17 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
         }
 
         app.set_remote_images_enabled(enabled);
+        // Account photos come from the provider's servers, so they follow
+        // the same switch: off shows the initials, on fetches them.
+        {
+            let mut state = state_for_remote_images.borrow_mut();
+            state.profile_avatar_images.clear();
+            state.profile_avatar_pending.clear();
+            state.profile_avatar_missing.clear();
+        }
+        refresh_connected_accounts(&app, &state_for_remote_images);
+        refresh_list_metadata(&app, &state_for_remote_images);
+        schedule_profile_avatar_fetches(&app, &state_for_remote_images, &runtime_for_remote_images);
         #[cfg(desktop)]
         reader_window::remote_images_changed(enabled);
         app.set_sync_status(if enabled {

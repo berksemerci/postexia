@@ -1599,6 +1599,11 @@ pub(super) fn schedule_profile_avatar_fetches(
     );
     let (loader, tx, to_fetch) = {
         let mut state = state.borrow_mut();
+        // Account photos are fetched from the provider's servers, so only
+        // when the user allows remote images. Otherwise the initials show.
+        if !state.remote_images_enabled {
+            return;
+        }
         if state.profile_avatar_pixel_sides != pixel_sides {
             state.profile_avatar_pixel_sides = pixel_sides;
             state.profile_avatar_images.clear();
