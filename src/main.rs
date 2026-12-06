@@ -155,7 +155,6 @@ mod ui_dispatch;
 mod ui_message;
 mod undo;
 mod unsubscribe;
-mod updates;
 mod when_picker;
 mod window_chrome;
 mod window_controller;
@@ -6912,7 +6911,6 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
     });
 
     register_settings_preference_callbacks(&app, &state, &runtime);
-    settings_controller::register_update_callbacks(&app, &state, &runtime, &platform.paths.cache_dir);
     #[cfg(desktop)]
     agents::register_settings(&app, &state, &runtime);
 
