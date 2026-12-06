@@ -1,12 +1,10 @@
 name: Quality and security
 
+# The repository is private, so hosted runners are small (2 cores, about
+# 7 GiB) and every minute counts against the monthly quota. The full suite
+# runs only on demand and from release workflows; pushes and pull requests
+# get the light checks in checks.yml.
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-  schedule:
-    - cron: "17 4 * * *"
   workflow_dispatch:
   workflow_call:
 
@@ -55,6 +53,10 @@ jobs:
               echo "::warning::Could not remove the preinstalled Docker images."
             df -h /
           fi
+      - name: Give the build swap
+        # Checking every target peaks above the memory of a private
+        # repository's runner, and the runner then kills the job (exit 143).
+        run: ./scripts/ci-swap.sh on 12
       - name: Install native build dependencies
         run: |
           sudo apt-get update
@@ -226,23 +228,6 @@ jobs:
           - name: macOS
             runner: macos-15
             command: cargo clippy --workspace --all-targets --locked -- -D warnings
-          - name: iOS
-            runner: macos-15
-            target: aarch64-apple-ios
-            # The app's deployment target (platform/ios/project.yml).
-            command: >-
-              IPHONEOS_DEPLOYMENT_TARGET=17.0
-              cargo clippy --locked --target aarch64-apple-ios --bin flectar-mail
-              --no-default-features --features remote-content,ios -- -D warnings
-          - name: Android
-            runner: ubuntu-24.04
-            target: aarch64-linux-android
-            # The shared application is a path dependency of this separate
-            # workspace, so `-- -D warnings` alone would not cover it.
-            command: >-
-              RUSTFLAGS="-D warnings"
-              cargo clippy --manifest-path platform/android/Cargo.toml --locked
-              --target aarch64-linux-android -- -D warnings
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5

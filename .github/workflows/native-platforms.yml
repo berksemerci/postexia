@@ -12,22 +12,13 @@ on:
         type: boolean
         default: true
       include_macos:
-        description: Build macOS packages
+        description: Build macOS packages (macOS minutes count ten times)
         type: boolean
-        default: true
+        default: false
       run_quality:
         description: Run the full quality suite (disable only for manual packaging checks)
         type: boolean
         default: true
-  pull_request:
-    paths:
-      - ".github/workflows/native-platforms.yml"
-      - "Cargo.lock"
-      - "Cargo.toml"
-      - "build.rs"
-      - "packaging/**"
-      - "resources/**"
-      - "scripts/**"
   push:
     tags:
       - "v*.*.*"
