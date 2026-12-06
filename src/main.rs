@@ -1349,16 +1349,9 @@ fn bundled_language_for_locale(locale: &str) -> Option<&'static str> {
     (!is_traditional).then_some("zh_Hans")
 }
 
-/// The app's privacy policy on flectar.com, in the UI language when the site
-/// has that translation and in English otherwise.
-fn privacy_policy_url(language: &str) -> &'static str {
-    match language {
-        "es" => "https://flectar.com/es/mail/privacy/",
-        "ru" => "https://flectar.com/ru/mail/privacy/",
-        "tr" => "https://flectar.com/tr/mail/privacy/",
-        "zh_Hans" => "https://flectar.com/zh-hans/mail/privacy/",
-        _ => "https://flectar.com/mail/privacy/",
-    }
+/// The app's privacy policy, which is the same page in every language.
+fn privacy_policy_url(_language: &str) -> &'static str {
+    "https://github.com/berksemerci/postexa/blob/main/PRIVACY.md"
 }
 
 fn apply_language(app: &AppWindow, preference: &str) {
@@ -8964,17 +8957,13 @@ mod tests {
     }
 
     #[test]
-    fn privacy_policy_opens_in_the_ui_language() {
-        for (language, url) in [
-            ("en", "https://flectar.com/mail/privacy/"),
-            ("es", "https://flectar.com/es/mail/privacy/"),
-            ("ru", "https://flectar.com/ru/mail/privacy/"),
-            ("tr", "https://flectar.com/tr/mail/privacy/"),
-            ("zh_Hans", "https://flectar.com/zh-hans/mail/privacy/"),
-            // A catalog the site has no translated policy for.
-            ("de", "https://flectar.com/mail/privacy/"),
-        ] {
-            assert_eq!(privacy_policy_url(language), url, "{language}");
+    fn privacy_policy_is_the_same_page_in_every_language() {
+        for language in ["en", "es", "ru", "tr", "zh_Hans", "de"] {
+            assert_eq!(
+                privacy_policy_url(language),
+                "https://github.com/berksemerci/postexa/blob/main/PRIVACY.md",
+                "{language}"
+            );
         }
     }
 
