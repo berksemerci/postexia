@@ -2,7 +2,7 @@
 
 use crate::{
     AccountPresentationSettings, AccountRow, AppTheme, AppWindow, InboxState, InvitationSettings,
-    MessageColors, PAGE_SIZE, SyncUi, Updates,
+    MessageColors, PAGE_SIZE, Updates,
     account_controller::apply_connected_account_rows,
     avatar_initials,
     calendar::{
@@ -606,7 +606,6 @@ pub(crate) enum StartupUpdate {
 }
 
 const MAX_PENDING_THREAD_UPDATES: usize = 2_048;
-const MAX_PENDING_PAIRING_STEPS: usize = 16;
 
 /// An account's latest sync state, as its last `AccountState` event told it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -637,26 +636,6 @@ pub(crate) struct PendingCoreUpdates {
     pub(crate) server_only_changed: bool,
     pub(crate) calendar_changed: bool,
     pub(crate) contacts_changed: bool,
-    pub(crate) device_sync: DeviceSyncUpdates,
-}
-
-/// What Flectar Mail Sync reported since the window last looked.
-#[derive(Default)]
-pub(crate) struct DeviceSyncUpdates {
-    /// Where sync stands, as last reported.
-    pub(crate) status: Option<flectar_mail_core::device_sync::DeviceSyncStatus>,
-    /// Steps of adding a device, by pairing, oldest first. A pairing the
-    /// user ended can still report one; the window keeps only its own.
-    pub(crate) pairing: Vec<(u64, flectar_mail_core::device_sync::PairingEvent)>,
-    /// Another device changed synced preferences.
-    pub(crate) settings_changed: bool,
-    /// Another device changed accounts.
-    pub(crate) accounts_changed: bool,
-    /// Another device blocked a sender, or stopped blocking one.
-    pub(crate) blocked_changed: bool,
-    /// Events were lost, so the accounts are read again, without saying
-    /// another device changed them.
-    pub(crate) accounts_reread: bool,
 }
 
 impl PendingCoreUpdates {
@@ -786,7 +765,6 @@ pub(crate) fn spawn_core_event_listener(
     let mut events = core.subscribe_events();
     // Weak, so the loop still ends when the core and its event bus are gone.
     let stores = Arc::downgrade(&core.file_core());
-    let accounts_changed = core.account_change_notice();
     runtime.spawn(async move {
         use tokio::sync::broadcast::error::RecvError;
 
@@ -897,59 +875,7 @@ pub(crate) fn spawn_core_event_listener(
                         .server_only_changed = true;
                     true
                 }
-                Ok(CoreEvent::DeviceSync(status)) => {
-                    pending
-                        .lock()
-                        .unwrap_or_else(|poisoned| poisoned.into_inner())
-                        .device_sync
-                        .status = Some(*status);
-                    true
-                }
-                Ok(CoreEvent::DeviceSyncPairing { pairing, event }) => {
-                    let mut pending = pending
-                        .lock()
-                        .unwrap_or_else(|poisoned| poisoned.into_inner());
-                    let steps = &mut pending.device_sync.pairing;
-                    // A pairing has a handful of steps; never let a stalled
-                    // window queue more.
-                    if steps.len() == MAX_PENDING_PAIRING_STEPS {
-                        steps.remove(0);
-                    }
-                    steps.push((pairing, event));
-                    true
-                }
-                Ok(CoreEvent::SettingsChanged) => {
-                    pending
-                        .lock()
-                        .unwrap_or_else(|poisoned| poisoned.into_inner())
-                        .device_sync
-                        .settings_changed = true;
-                    true
-                }
-                Ok(CoreEvent::BlockedSendersChanged) => {
-                    pending
-                        .lock()
-                        .unwrap_or_else(|poisoned| poisoned.into_inner())
-                        .device_sync
-                        .blocked_changed = true;
-                    true
-                }
-                Ok(CoreEvent::AccountsChanged) => {
-                    // Before the window reads the accounts again, so a
-                    // snapshot read earlier can't put back what changed.
-                    accounts_changed.note();
-                    pending
-                        .lock()
-                        .unwrap_or_else(|poisoned| poisoned.into_inner())
-                        .device_sync
-                        .accounts_changed = true;
-                    true
-                }
                 Err(RecvError::Lagged(_)) => {
-                    // Settings and accounts may have changed by sync, and
-                    // the status it reported is lost: read them again.
-                    accounts_changed.note();
-                    let status = stores.upgrade().map(|core| core.device_sync_status());
                     let mut pending = pending
                         .lock()
                         .unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -957,12 +883,6 @@ pub(crate) fn spawn_core_event_listener(
                     pending.all_mail_changed = true;
                     pending.calendar_changed = true;
                     pending.contacts_changed = true;
-                    if status.is_some() {
-                        pending.device_sync.status = status;
-                    }
-                    pending.device_sync.settings_changed = true;
-                    pending.device_sync.blocked_changed = true;
-                    pending.device_sync.accounts_reread = true;
                     true
                 }
                 Ok(_) => false,
@@ -992,8 +912,6 @@ pub(crate) fn apply_settings(app: &AppWindow, settings: &Settings) {
     app.global::<MessageColors>()
         .set_preference(settings.message_appearance.as_str().into());
     apply_reading(app, settings);
-    app.global::<SyncUi>()
-        .set_sync_sign_ins(settings.sync_sign_ins);
     crate::mail_rules::apply_cleanup(
         app,
         settings.empty_trash_after_days,

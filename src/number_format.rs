@@ -1,6 +1,5 @@
 //! Numbers written the way the UI language writes them, as CLDR has it:
-//! "4,812" in English, "4.812" in German, "4 812" in Russian, and prices
-//! such as "€4.50" in English and "4,50 €" in Spanish.
+//! "4,812" in English, "4.812" in German, "4 812" in Russian.
 
 use std::cell::Cell;
 
@@ -83,45 +82,6 @@ fn money_format(language: &str) -> Money {
     }
 }
 
-/// The symbol `language` writes for `currency`, an upper-case ISO 4217
-/// code, as CLDR has it; `None` where it writes the code.
-fn currency_symbol(language: &str, currency: &str) -> Option<&'static str> {
-    Some(match (currency, language) {
-        ("EUR", _) => "€",
-        ("USD", "da" | "it") => return None,
-        ("USD", "es" | "nl" | "zh_Hans") => "US$",
-        ("USD", "fr") => "$US",
-        ("USD", _) => "$",
-        ("GBP", "es") => return None,
-        ("GBP", "fr") => "£GB",
-        ("GBP", _) => "£",
-        ("JPY", "es" | "fr" | "it") => return None,
-        ("JPY", "da" | "nl" | "zh_Hans") => "JP¥",
-        ("JPY", "ja") => "￥",
-        ("JPY", _) => "¥",
-        _ => return None,
-    })
-}
-
-/// Digits after the decimal point in an amount Stripe gives in the
-/// currency's smallest unit.
-fn minor_digits(currency: &str) -> u32 {
-    // Stripe's zero-decimal currencies, but for UGX, which it still counts
-    // in hundredths, as it does ISK.
-    const NONE: [&str; 15] = [
-        "BIF", "CLP", "DJF", "GNF", "JPY", "KMF", "KRW", "MGA", "PYG", "RWF", "VND", "VUV", "XAF",
-        "XOF", "XPF",
-    ];
-    const THREE: [&str; 6] = ["BHD", "JOD", "KWD", "LYD", "OMR", "TND"];
-    if NONE.contains(&currency) {
-        0
-    } else if THREE.contains(&currency) {
-        3
-    } else {
-        2
-    }
-}
-
 /// Write numbers the way `language`, a bundled translation's code, does.
 pub(crate) fn set_language(language: &str) {
     GROUPING.with(|current| current.set(grouping(language)));
@@ -131,40 +91,6 @@ pub(crate) fn set_language(language: &str) {
         .copied()
         .unwrap_or("en");
     LANGUAGE.with(|current| current.set(known));
-}
-
-/// An amount of money the way the UI language writes it: "€4.50" in
-/// English, "4,50 €" in Spanish, "€ 4,50" in Dutch. `amount` is in the
-/// currency's smallest unit, as Stripe counts it, and `currency` is its ISO
-/// 4217 code. A whole amount leaves its decimals out, as price tags do.
-pub(crate) fn money(amount: u64, currency: &str) -> String {
-    let currency = currency.to_ascii_uppercase();
-    let language = LANGUAGE.with(Cell::get);
-    let format = money_format(language);
-    let digits = minor_digits(&currency);
-    let unit = 10u64.pow(digits);
-    let mut number = count(amount / unit);
-    if !amount.is_multiple_of(unit) {
-        number.push(format.decimal);
-        number.push_str(&format!(
-            "{:0width$}",
-            amount % unit,
-            width = digits as usize
-        ));
-    }
-    let symbol = currency_symbol(language, &currency).unwrap_or(&currency);
-    // A code such as "CHF" keeps a space from the number, as CLDR's
-    // currency spacing has it.
-    let space = match format.space {
-        "" if format.symbol_first && symbol.ends_with(char::is_alphabetic) => "\u{a0}",
-        "" if !format.symbol_first && symbol.starts_with(char::is_alphabetic) => "\u{a0}",
-        space => space,
-    };
-    if format.symbol_first {
-        format!("{symbol}{space}{number}")
-    } else {
-        format!("{number}{space}{symbol}")
-    }
 }
 
 /// A count, such as of messages, with its digits grouped.
@@ -235,40 +161,6 @@ mod tests {
         assert_eq!(count(4812), "4\u{a0}812");
         set_language("zh_Hans");
         assert_eq!(count(1_000_000), "1,000,000");
-    }
-
-    #[test]
-    fn prices_are_written_the_way_the_language_writes_them() {
-        set_language("en");
-        assert_eq!(money(400, "eur"), "€4");
-        assert_eq!(money(450, "EUR"), "€4.50");
-        assert_eq!(money(4805, "usd"), "$48.05");
-        assert_eq!(money(400, "chf"), "CHF\u{a0}4");
-        assert_eq!(money(123_456, "eur"), "€1,234.56");
-        set_language("es");
-        assert_eq!(money(450, "eur"), "4,50\u{a0}€");
-        assert_eq!(money(450, "usd"), "4,50\u{a0}US$");
-        assert_eq!(money(400, "gbp"), "4\u{a0}GBP");
-        set_language("ru");
-        assert_eq!(money(333, "eur"), "3,33\u{a0}€");
-        set_language("nl");
-        assert_eq!(money(450, "eur"), "€\u{a0}4,50");
-        set_language("tr");
-        assert_eq!(money(450, "eur"), "€4,50");
-        set_language("fr");
-        assert_eq!(money(450, "usd"), "4,50\u{a0}$US");
-        set_language("ja");
-        assert_eq!(money(500, "jpy"), "￥500");
-        // Units without decimals, and with three.
-        set_language("en");
-        assert_eq!(money(500, "jpy"), "¥500");
-        assert_eq!(money(4500, "kwd"), "KWD\u{a0}4.500");
-        assert_eq!(money(4000, "kwd"), "KWD\u{a0}4");
-        // Stripe still counts Ugandan shillings in hundredths.
-        assert_eq!(money(500_000, "ugx"), "UGX\u{a0}5,000");
-        // A language without a translation of its own writes as English.
-        set_language("xx");
-        assert_eq!(money(450, "eur"), "€4.50");
     }
 
     #[test]

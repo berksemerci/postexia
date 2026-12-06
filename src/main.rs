@@ -102,8 +102,6 @@ mod photo_shrink;
 mod plain_text_view;
 pub mod platform;
 mod preview_controls;
-pub mod qr_scanner;
-pub use qr_scanner::{QrScannerHost, ScanError, ScanFuture, ScanResult, ScanTexts};
 mod read_marking;
 mod read_receipts;
 mod reader_clipboard;
@@ -142,7 +140,6 @@ mod sidebar_model;
 mod single_instance;
 mod startup;
 mod startup_metrics;
-mod sync_controller;
 mod tabs;
 #[cfg(test)]
 mod tall_surface_tests;
@@ -1721,9 +1718,6 @@ pub struct PlatformContext {
     /// The system's spell checker, where the app has none of its own for the
     /// platform: Android's. `None` elsewhere.
     pub spelling: Option<Arc<dyn SpellingHost>>,
-    /// The phone's QR code scanner, for pairing devices in Flectar Mail
-    /// Sync. `None` on computers, which show codes but don't scan them.
-    pub qr_scanner: Option<Arc<dyn QrScannerHost>>,
     pub paths: Paths,
     pub documents: Arc<dyn documents::DocumentProvider>,
     pub credentials: flectar_mail_core::accounts::credentials::CredentialStoreHandle,
@@ -1742,7 +1736,6 @@ impl PlatformContext {
             privacy_consent: PrivacyConsent::default(),
             app_language: AppLanguage::default(),
             spelling: None,
-            qr_scanner: None,
             documents: documents::default_provider(),
             credentials,
             oauth_redirects: Arc::new(
@@ -1767,7 +1760,6 @@ impl PlatformContext {
             privacy_consent: PrivacyConsent::default(),
             app_language: AppLanguage::default(),
             spelling: None,
-            qr_scanner: None,
             documents,
             credentials,
             oauth_redirects,
@@ -3787,7 +3779,6 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
     // that replaces its temporary snippet with the real body.
     let pending_core_updates = Arc::new(Mutex::new(PendingCoreUpdates::default()));
     let core_updates_wake = UiWake::new(app.as_weak(), |app| app.invoke_drain_core_updates());
-    let device_sync = Rc::new(sync_controller::SyncController::default());
 
     // Long-running account and OAuth work always stays on Tokio. This bridge
     // applies only small, already-materialized results on the Slint thread.
@@ -4462,8 +4453,6 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
     let contacts_loaded_for_core = Rc::clone(&contacts_loaded);
     let contacts_loading_for_core = Rc::clone(&contacts_loading);
     let contact_state_for_core_updates = Rc::clone(&contact_state);
-    let device_sync_for_core_updates = Rc::clone(&device_sync);
-    let ui_task_tx_for_device_sync = ui_task_tx.clone();
     app.on_drain_core_updates(move || {
         let pending = {
             let mut pending = pending_core_updates_for_ui
@@ -4632,15 +4621,6 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
             {
                 app.invoke_load_contacts();
             }
-        }
-        if let Some(app) = mail_update_app.upgrade() {
-            device_sync_for_core_updates.apply(
-                &app,
-                &mail_update_state,
-                &mail_update_runtime,
-                &ui_task_tx_for_device_sync,
-                pending.device_sync,
-            );
         }
         // Conversation windows show their mail whichever view the main
         // window shows.
@@ -4973,7 +4953,6 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
     let startup_runtime = runtime.clone();
     let startup_pending_core_updates = Arc::clone(&pending_core_updates);
     let startup_core_wake = core_updates_wake.clone();
-    let startup_device_sync = Rc::clone(&device_sync);
     let startup_notification_host = platform.notifications.clone();
     let startup_app = app.as_weak();
     let startup_paths_for_ui = platform.paths.clone();
@@ -5162,7 +5141,6 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                         Arc::clone(&startup_pending_core_updates),
                         startup_core_wake.clone(),
                     );
-                    startup_device_sync.attach(&app, &core);
                     notifications::spawn_dispatcher(
                         &startup_runtime,
                         core.file_core(),
@@ -7777,7 +7755,6 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
     );
 
     import_controller::register_import_callbacks(&app, &platform.documents, &state, &runtime);
-    device_sync.register(&app, &state, &runtime, &platform);
 
     register_renderer_input_callbacks(
         &ReaderRef::main(&app),

@@ -2692,10 +2692,6 @@ pub enum CancelledSend {
     NotScheduled,
     /// The send is cancelled.
     Cancelled,
-    /// The send is cancelled here, but another of the user's devices may
-    /// still send it: it holds the send, may be sending it right now, or
-    /// can't hear of the cancel yet.
-    MayStillGoOut,
 }
 
 /// The drafts a move or permanent deletion leaves where they are because they
@@ -3776,10 +3772,6 @@ pub struct Settings {
     /// Show which account each mail-list row belongs to with a color marker.
     #[serde(default)]
     pub show_account_badges: bool,
-    /// Flectar Mail Sync carries passwords and sign-ins between the user's
-    /// devices too, end-to-end encrypted, so accounts arrive signed in.
-    #[serde(default = "default_true")]
-    pub sync_sign_ins: bool,
     /// Per-account marker color (hex), keyed by stringified account id.
     /// Missing = the UI derives a stable hue from the address.
     #[serde(default)]
@@ -4119,7 +4111,6 @@ impl Default for Settings {
             signature_defaults: std::collections::HashMap::new(),
             account_themes: std::collections::HashMap::new(),
             show_account_badges: false,
-            sync_sign_ins: true,
             account_colors: std::collections::HashMap::new(),
             mail_profiles: Vec::new(),
             saved_searches: Vec::new(),

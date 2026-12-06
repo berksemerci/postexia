@@ -155,23 +155,6 @@ pub enum CoreEvent {
     ContactsUpdated {
         account_id: i64,
     },
-    /// Settings changed outside the settings screens, such as by another
-    /// device through Flectar Mail Sync.
-    SettingsChanged,
-    /// Accounts were added or changed outside the account screens, such as
-    /// by another device through Flectar Mail Sync. Sync never removes one.
-    AccountsChanged,
-    /// Another device blocked a sender, or stopped blocking one, through
-    /// Flectar Mail Sync.
-    BlockedSendersChanged,
-    /// Where Flectar Mail Sync stands on this device.
-    DeviceSync(Box<crate::device_sync::DeviceSyncStatus>),
-    /// Progress of adding a device to Flectar Mail Sync, in the pairing the call
-    /// that started it returned.
-    DeviceSyncPairing {
-        pairing: u64,
-        event: crate::device_sync::PairingEvent,
-    },
 }
 
 /// Events the bus keeps for subscribers that fall behind. The channel

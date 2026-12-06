@@ -93,13 +93,11 @@ import { ConfirmationDialog } from "components/confirmation-dialog.slint";
 import { SettingsDialog } from "dialogs/settings-dialog.slint";
 import { AccountImport, ImportDialog } from "dialogs/import-dialog.slint";
 export { LocalMailUi } from "local-mail.slint";
-export { SyncUi, SyncDeviceRow } from "device-sync.slint";
 export { SavedSearchUi } from "saved-searches.slint";
 export { ServerSearchUi } from "server-search.slint";
 export { Numbers } from "numbers.slint";
 export { TextLinks } from "text-links.slint";
 import { LocalMailUi } from "local-mail.slint";
-import { JoinDeviceDialog, SyncUi } from "device-sync.slint";
 export { AccountImport, ImportAccountRow, ImportFailureRow, ImportFindingRow, ImportMailRow, ImportProfileRow } from "dialogs/import-dialog.slint";
 export { AutoReplies } from "auto-replies.slint";
 import { AutoReplies } from "auto-replies.slint";
@@ -587,7 +585,6 @@ export global I18n {
         if (key == "Could not save account order: {}") { return @tr("Could not save account order: {}", argument); }
         if (key == "Mail history updated. Background sync is adjusting now.") { return @tr("Mail history updated. Background sync is adjusting now."); }
         if (key == "Account removed from this device.") { return @tr("Account removed from this device."); }
-        if (key == "Accounts updated from your other devices.") { return @tr("Accounts updated from your other devices."); }
         if (key == "Account removed. Mail refresh will retry.") { return @tr("Account removed. Mail refresh will retry."); }
         if (key == "Account removed; local cleanup needs a retry: {}") { return @tr("Account removed; local cleanup needs a retry: {}", argument); }
         if (key == "Could not remove account: {}") { return @tr("Could not remove account: {}", argument); }
@@ -828,7 +825,6 @@ export global I18n {
         if (key == "Could not send the message: {}") { return @tr("Could not send the message: {}", argument); }
         if (key == "Could not cancel the send: {}") { return @tr("Could not cancel the send: {}", argument); }
         if (key == "Send cancelled. The message is a draft again.") { return @tr("Send cancelled. The message is a draft again."); }
-        if (key == "Send cancelled here, but another of your devices may still send it.") { return @tr("Send cancelled here, but another of your devices may still send it."); }
         if (key == "This message is no longer scheduled.") { return @tr("This message is no longer scheduled."); }
         if (key == "A scheduled message stays where it is until it's sent. Cancel send to move it.") { return @tr("A scheduled message stays where it is until it's sent. Cancel send to move it."); }
         if (key == "A message that is being sent can't be moved.") { return @tr("A message that is being sent can't be moved."); }
@@ -837,8 +833,6 @@ export global I18n {
         if (key == "Reminds you {} if nobody replies") { return @tr("Reminds you {} if nobody replies", argument); }
         if (key == "Could not set the reminder: {}") { return @tr("Could not set the reminder: {}", argument); }
         if (key == "Reminder removed.") { return @tr("Reminder removed."); }
-        if (key == "Save recovery code") { return @tr("Save recovery code"); }
-        if (key == "Text files") { return @tr("Text files"); }
         if (key == "No folder to copy this mail to.") { return @tr("No folder to copy this mail to."); }
         if (key == "Attaching the original's files…") { return @tr("Attaching the original's files…"); }
         if (key == "Could not attach the original's files: {}") { return @tr("Could not attach the original's files: {}", argument); }
@@ -1509,9 +1503,6 @@ export component AppWindow inherits Window {
     // The Rust renderer reads these bindings during Slint's WGPU rendering
     // callback and reflows Blitz at the current logical viewport size.
     private property <bool> settings-open: root.active_view == "settings";
-    // The join dialog was opened from the welcome screen, which has no
-    // Settings to show it in.
-    private property <bool> welcome-join;
     changed settings-open => {
         // Leaving Settings destroys the dialog before its own change handlers
         // run, so an unsaved palette and open forms are discarded here. The
@@ -1808,7 +1799,6 @@ export component AppWindow inherits Window {
         || WhenUi.open
         || SavedSearchUi.stage != ""
         || root.folder-dialog-open
-        || (root.welcome-join && SyncUi.dialog == "join" && !(root.has-mail && root.settings-open))
         || (!root.compact-layout && (ComposerUi.modal || root.calendar-editor-shown || MailAttachments.open));
     // The views report where their own dialogs open. Only the view on screen
     // counts, since a view that goes away can't take its report back.
@@ -3297,42 +3287,10 @@ export component AppWindow inherits Window {
             root.start_oauth(provider);
         }
         cancel-oauth => { root.cancel_oauth(); }
-        join-sync(method) => {
-            root.welcome-join = true;
-            SyncUi.join-method = method;
-            SyncUi.dialog = "join";
-            if method == "qr" {
-                SyncUi.join-show-qr();
-            } else if method == "scan" {
-                SyncUi.scan();
-            }
-        }
         import-accounts => { root.import_accounts(); }
         privacy-policy-url: root.privacy-policy-url;
         open-link(url) => { root.open_email_link(url); }
     }
-    // Joining from the welcome screen: the dialog stays until it's closed,
-    // also once the accounts that arrive replace the welcome screen. Settings
-    // shows its own copy, and exists only once there is mail.
-    if root.welcome-join && SyncUi.dialog == "join" && !(root.has-mail && root.settings-open) : JoinDeviceDialog {
-        x: root.content-x;
-        y: root.content-y;
-        width: root.content-width;
-        height: root.content-height;
-        compact: root.compact-layout;
-        surface: root.surface;
-        panel-border-color: root.border-subtle;
-        title-color: root.title-color;
-        body-text: root.body-text;
-        secondary-text: root.secondary-text;
-        fill: root.page-bg;
-        closed => {
-            root.welcome-join = false;
-            SyncUi.dialog = "";
-            SyncUi.cancel-pairing();
-        }
-    }
-
     // Keep the progressively painted shell inert until its callbacks have a
     // core behind them. This disappears as soon as the first page lands.
     if !root.startup_ready : TouchArea {
