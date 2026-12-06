@@ -3846,8 +3846,10 @@ pub struct AiAnswer {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct TranslationSettings {
-    /// "deepl", "libretranslate" or "model", the AI server in `Settings::ai`,
-    /// or "" while none is set up.
+    /// "libretranslate" or "model", the AI server in `Settings::ai`,
+    /// or "" while none is set up. A saved name this version doesn't know,
+    /// such as the removed "deepl", loads as "".
+    #[serde(deserialize_with = "known_translation_service")]
     pub service: String,
     /// The language messages are translated into, as a language tag such as
     /// "de" or "pt-BR". "" follows the app's language.
@@ -3863,6 +3865,17 @@ pub struct TranslationSettings {
     pub libretranslate_url: String,
     /// The language a message being written was last translated into.
     pub compose_target: String,
+}
+
+fn known_translation_service<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let name = String::deserialize(deserializer)?;
+    Ok(match name.as_str() {
+        "libretranslate" | "model" => name,
+        _ => String::new(),
+    })
 }
 
 impl Default for TranslationSettings {

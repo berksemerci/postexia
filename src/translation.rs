@@ -10,7 +10,7 @@ use flectar_mail_core::Core;
 use flectar_mail_core::error::CoreError;
 use flectar_mail_core::models::TranslationSettings;
 use flectar_mail_core::translate::{
-    DEEPL, LIBRETRANSLATE, LanguageChoice, MODEL, MessageTranslation, ReaderLanguages,
+    LIBRETRANSLATE, LanguageChoice, MODEL, MessageTranslation, ReaderLanguages,
     TranslationError,
 };
 use slint::SharedString;
@@ -18,7 +18,7 @@ use slint::SharedString;
 mod names;
 
 /// The services in Settings' order, after None.
-const SERVICES: [&str; 3] = [DEEPL, LIBRETRANSLATE, MODEL];
+const SERVICES: [&str; 2] = [LIBRETRANSLATE, MODEL];
 
 /// What the bar knows of the open message.
 #[derive(Default)]

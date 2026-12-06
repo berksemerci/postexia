@@ -1,13 +1,6 @@
 //! The translation services (#240), as their own documentation describes
 //! them. See `translate/mod.rs` for what is sent and when.
 //!
-//! DeepL: `Authorization: DeepL-Auth-Key`, free keys (ending in `:fx`) on
-//! api-free.deepl.com, at most 50 texts and 128 KiB a request, tags kept with
-//! `tag_handling=xml` and the v2 algorithm, the subject as `context`, which
-//! isn't billed. 429 and 5xx are retried with backoff, 456 means the
-//! period's characters are used up
-//! (developers.deepl.com/docs/best-practices/error-handling).
-//!
 //! LibreTranslate: `q` as a list, `source: "auto"`, plain text, the key in
 //! the body. Its HTML mode isn't used, as it unescapes text into markup and
 //! splits sentences at every link.
@@ -21,10 +14,6 @@ use crate::http_body;
 use serde_json::{Value, json};
 use std::time::Duration;
 
-/// DeepL takes at most 50 texts and 128 KiB in one request. Some room is
-/// left for the rest of the request.
-const DEEPL_TEXTS: usize = 50;
-const DEEPL_BYTES: usize = 100 * 1024;
 const LIBRE_TEXTS: usize = 25;
 /// Characters of text in one request to a model. Ollama's default context
 /// is 4,096 tokens, and the answer has to fit too.
@@ -36,11 +25,6 @@ const LONGEST_WAIT: Duration = Duration::from_secs(30);
 
 #[derive(Clone, Debug)]
 pub(crate) enum Service {
-    DeepL {
-        key: String,
-        /// The API's address, from the key, or a test server's.
-        base: String,
-    },
     LibreTranslate {
         url: String,
         key: String,
@@ -70,18 +54,6 @@ pub(crate) struct Translated {
 }
 
 impl Service {
-    pub(crate) fn deepl(key: String) -> Self {
-        let base = if key.trim_end().ends_with(":fx") {
-            "https://api-free.deepl.com"
-        } else {
-            "https://api.deepl.com"
-        };
-        Service::DeepL {
-            key,
-            base: base.to_owned(),
-        }
-    }
-
     /// Whether the service keeps the numbered tags around words, so links
     /// and bold text keep their place in a sentence.
     pub(crate) fn keeps_tags(&self) -> bool {
@@ -92,14 +64,13 @@ impl Service {
     /// shown as another's.
     pub(crate) fn id(&self) -> String {
         match self {
-            Service::DeepL { .. } => "deepl".to_owned(),
             Service::LibreTranslate { url, .. } => format!("libretranslate {url}"),
             Service::Model { url, model, .. } => format!("model {url} {model}"),
         }
     }
 
     /// Translates `pieces` into `target`. `context` is the subject, which
-    /// helps DeepL and a model with short pieces.
+    /// helps a model with short pieces.
     pub(crate) async fn translate(
         &self,
         pieces: &[Piece],
@@ -115,22 +86,6 @@ impl Service {
             .filter(|&index| !pieces[index].text.trim().is_empty())
             .collect();
         match self {
-            Service::DeepL { key, base } => {
-                for batch in batches(&wanted, pieces, DEEPL_TEXTS, DEEPL_BYTES)? {
-                    let texts: Vec<&str> = batch.iter().map(|&i| pieces[i].text.as_str()).collect();
-                    let (translated, source) =
-                        deepl_translate(base, key, &texts, target, context).await?;
-                    if translated.len() != batch.len() {
-                        return Err(TranslationError::Service(
-                            "DeepL returned a different number of texts".into(),
-                        ));
-                    }
-                    for (&index, text) in batch.iter().zip(translated) {
-                        out.texts[index] = text;
-                    }
-                    out.source = out.source.or(source);
-                }
-            }
             Service::LibreTranslate { url, key } => {
                 let limit = libre_char_limit(url).await;
                 for batch in batches(&wanted, pieces, LIBRE_TEXTS, usize::MAX)? {
@@ -170,7 +125,6 @@ impl Service {
     /// The languages the service translates into.
     pub(crate) async fn targets(&self) -> Result<Vec<Target>, TranslationError> {
         match self {
-            Service::DeepL { key, base } => deepl_targets(base, key).await,
             Service::LibreTranslate { url, .. } => libre_targets(url).await,
             Service::Model { .. } => Ok(Vec::new()),
         }
@@ -245,12 +199,11 @@ fn join(base: &str, path: &str) -> Result<url::Url, TranslationError> {
 
 enum Auth<'a> {
     None,
-    DeepL(&'a str),
     Bearer(&'a str),
 }
 
 /// Sends a request, waiting and trying again on 429 and server errors as
-/// DeepL asks, honouring `Retry-After`.
+/// services ask, honouring `Retry-After`.
 async fn send(
     url: url::Url,
     auth: Auth<'_>,
@@ -268,10 +221,6 @@ async fn send(
         .timeout(timeout);
         request = match auth {
             Auth::None => request,
-            Auth::DeepL(key) => request.header(
-                reqwest::header::AUTHORIZATION,
-                format!("DeepL-Auth-Key {}", key.trim()),
-            ),
             Auth::Bearer(key) if key.trim().is_empty() => request,
             Auth::Bearer(key) => request.bearer_auth(key.trim()),
         };
@@ -332,110 +281,6 @@ fn parse_json(body: &str) -> Result<Value, TranslationError> {
     serde_json::from_str(body).map_err(|_| {
         TranslationError::Service("The service sent an answer that isn't JSON.".into())
     })
-}
-
-// ---- DeepL ----------------------------------------------------------------
-
-async fn deepl_translate(
-    base: &str,
-    key: &str,
-    texts: &[&str],
-    target: &str,
-    context: &str,
-) -> Result<(Vec<String>, Option<String>), TranslationError> {
-    let mut body = json!({
-        "text": texts,
-        "target_lang": target,
-        "tag_handling": "xml",
-        // Accounts that first used tag handling before December 2025 still
-        // default to the old algorithm.
-        "tag_handling_version": "v2",
-        // Pieces are whole paragraphs; sentences are split at punctuation.
-        "split_sentences": "nonewlines",
-    });
-    if !context.trim().is_empty() {
-        body["context"] = json!(context.trim());
-    }
-    let (status, text) = send(
-        join(base, "v2/translate")?,
-        Auth::DeepL(key),
-        Some(&body),
-        Duration::from_secs(120),
-    )
-    .await?;
-    if status != 200 {
-        return Err(status_error(status, &text));
-    }
-    let value = parse_json(&text)?;
-    let translations = value["translations"]
-        .as_array()
-        .ok_or_else(|| TranslationError::Service("DeepL sent no translations.".into()))?;
-    let source = translations
-        .iter()
-        .find_map(|item| item["detected_source_language"].as_str())
-        .map(super::detect::primary);
-    Ok((
-        translations
-            .iter()
-            .map(|item| item["text"].as_str().unwrap_or_default().to_owned())
-            .collect(),
-        source,
-    ))
-}
-
-async fn deepl_targets(base: &str, key: &str) -> Result<Vec<Target>, TranslationError> {
-    let (status, text) = send(
-        join(base, "v3/languages?resource=translate_text")?,
-        Auth::DeepL(key),
-        None,
-        Duration::from_secs(30),
-    )
-    .await?;
-    if status == 200 {
-        let value = parse_json(&text)?;
-        let list = value
-            .as_array()
-            .or_else(|| value["languages"].as_array())
-            .cloned()
-            .unwrap_or_default();
-        return Ok(list
-            .iter()
-            .filter(|item| item["usable_as_target"].as_bool().unwrap_or(true))
-            .filter_map(|item| {
-                Some(Target {
-                    code: item["lang"].as_str()?.to_owned(),
-                    name: item["name"].as_str().unwrap_or_default().to_owned(),
-                })
-            })
-            .collect());
-    }
-    if status != 404 {
-        return Err(status_error(status, &text));
-    }
-    // Before the v3 list, and on servers without it.
-    let (status, text) = send(
-        join(base, "v2/languages?type=target")?,
-        Auth::DeepL(key),
-        None,
-        Duration::from_secs(30),
-    )
-    .await?;
-    if status != 200 {
-        return Err(status_error(status, &text));
-    }
-    Ok(parse_json(&text)?
-        .as_array()
-        .map(|list| {
-            list.iter()
-                .filter_map(|item| {
-                    Some(Target {
-                        code: item["language"].as_str()?.to_owned(),
-                        name: item["name"].as_str().unwrap_or_default().to_owned(),
-                    })
-                })
-                .collect()
-        })
-        .unwrap_or_default())
 }
 
 // ---- LibreTranslate -------------------------------------------------------

@@ -1,4 +1,4 @@
-//! Translating messages through a service the user sets up (#240): DeepL,
+//! Translating messages through a service the user sets up (#240):
 //! LibreTranslate or any server that speaks the OpenAI chat API, local
 //! models included. Nothing leaves the device until the user picks a service
 //! and asks for a translation, or asks for a language to be translated
@@ -31,14 +31,13 @@ mod test_server;
 mod text;
 
 /// The services, as `TranslationSettings::service` names them.
-pub const DEEPL: &str = "deepl";
 pub const LIBRETRANSLATE: &str = "libretranslate";
 pub const MODEL: &str = "model";
 
 /// How long a translation is kept. Outlook keeps its translations 15 days.
 const KEPT_FOR_MS: i64 = 15 * 24 * 60 * 60 * 1000;
 /// The most characters one message sends, so a huge newsletter doesn't
-/// spend a month of DeepL's free characters at once.
+/// spend a lot of a service's characters at once.
 const MOST_CHARACTERS: usize = 100_000;
 /// How long a service's list of languages is kept.
 const TARGETS_KEPT_FOR: Duration = Duration::from_secs(24 * 60 * 60);
@@ -176,7 +175,6 @@ pub enum LanguageChoice {
 
 fn key_slot(service: &str) -> Result<KeySlot> {
     match service {
-        DEEPL => Ok(KeySlot::DeeplKey),
         LIBRETRANSLATE => Ok(KeySlot::LibreTranslateKey),
         // A model is the AI server's, with its key.
         MODEL => Ok(KeySlot::AiApiKey),
@@ -236,34 +234,13 @@ fn parts(tag: &str) -> (String, Option<String>, Option<String>) {
 
 /// The code a service takes for the language the user wants, from the
 /// service's own list when there is one: the same tag, else the same
-/// language and script or region, else the language. DeepL needs a variant
-/// of English and Portuguese, LibreTranslate and DeepL a script of Chinese.
+/// language and script or region, else the language. LibreTranslate needs a script of Chinese.
 fn service_target(service: &Service, wanted: &str, targets: &[Target]) -> String {
     let (primary, script, region) = parts(wanted);
     let traditional =
         script.as_deref() == Some("hant") || matches!(region.as_deref(), Some("TW" | "HK" | "MO"));
     let fixed = match (service, primary.as_str()) {
         (Service::Model { .. }, _) => return wanted.trim().to_owned(),
-        (Service::DeepL { .. }, "en") => {
-            if matches!(
-                region.as_deref(),
-                Some("GB" | "IE" | "AU" | "NZ" | "ZA" | "IN" | "SG" | "HK" | "MT")
-            ) {
-                "en-GB".to_owned()
-            } else {
-                "en-US".to_owned()
-            }
-        }
-        (Service::DeepL { .. }, "pt") => {
-            if matches!(
-                region.as_deref(),
-                Some("PT" | "AO" | "MZ" | "CV" | "GW" | "ST" | "TL" | "MO")
-            ) {
-                "pt-PT".to_owned()
-            } else {
-                "pt-BR".to_owned()
-            }
-        }
         (Service::LibreTranslate { .. }, "pt") if region.as_deref() == Some("BR") => {
             "pt-BR".to_owned()
         }
@@ -581,13 +558,6 @@ impl Core {
         };
         let not_set_up = || CoreError::from(TranslationError::NotSetUp);
         match settings.service.as_str() {
-            DEEPL => {
-                let key = key(KeySlot::DeeplKey).await?;
-                if key.trim().is_empty() {
-                    return Err(not_set_up());
-                }
-                Ok(Service::deepl(key))
-            }
             LIBRETRANSLATE if !settings.libretranslate_url.trim().is_empty() => {
                 Ok(Service::LibreTranslate {
                     url: settings.libretranslate_url.trim().to_owned(),
@@ -696,8 +666,7 @@ impl Core {
             .await
             .unwrap_or_default()
         };
-        // DeepL bills text in the language it's translated into all the
-        // same. The whole message counts, so a document forwarded under a
+        // Text already in the target language is not sent. The whole message counts, so a document forwarded under a
         // note in the user's language is still translated.
         if whole.is_some_and(|language| language == detect::primary(&target)) {
             return Err(TranslationError::SameLanguage.into());

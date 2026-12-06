@@ -1862,7 +1862,7 @@ mod tests {
             empty_junk_after_days: 30,
             ..Default::default()
         };
-        settings.translation.service = "deepl".into();
+        settings.translation.service = "model".into();
         settings.ai.url = "http://localhost:11434/v1".into();
         settings.ai.model = "local".into();
         let crafted = serde_json::json!({
@@ -1883,7 +1883,7 @@ mod tests {
         assert!(!settings.load_remote_images);
         assert_eq!(settings.empty_trash_after_days, 0);
         assert_eq!(settings.empty_junk_after_days, 30);
-        assert_eq!(settings.translation.service, "deepl");
+        assert_eq!(settings.translation.service, "model");
         assert_eq!(settings.ai.url, "http://localhost:11434/v1");
         assert_eq!(settings.ai.model, "local");
         assert_eq!(
