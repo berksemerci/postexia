@@ -1432,16 +1432,8 @@ async fn send_action(
         "smtp send: dispatching",
     );
     let submitted = {
-        match smtp::send_raw_before(
-            config,
-            &auth,
-            &from,
-            &recipients,
-            &raw,
-            None,
-            end_of_data(),
-        )
-        .await
+        match smtp::send_raw_before(config, &auth, &from, &recipients, &raw, None, end_of_data())
+            .await
         {
             Err(CoreError::Auth(_)) if config.auth_kind == AuthKind::Oauth2 => {
                 // AUTH rejection happens before MAIL FROM/DATA, so it is safe

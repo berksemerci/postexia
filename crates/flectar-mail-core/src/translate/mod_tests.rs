@@ -358,11 +358,7 @@ async fn without_a_service_nothing_is_offered_or_sent() {
     })
     .await
     .unwrap();
-    for settings in [
-        set_up(""),
-        set_up(LIBRETRANSLATE),
-        set_up(MODEL),
-    ] {
+    for settings in [set_up(""), set_up(LIBRETRANSLATE), set_up(MODEL)] {
         core.set_translation_settings(settings).await.unwrap();
         let error = core
             .translate_message(message_id, english_reader())
@@ -400,18 +396,32 @@ async fn languages_go_on_one_list_at_most_and_keys_are_kept_per_service() {
     assert_eq!(saved.always, ["fr"]);
     assert_eq!(saved.never, ["nb"]);
 
-    assert!(!core.translation_key_saved(LIBRETRANSLATE.into()).await.unwrap());
+    assert!(
+        !core
+            .translation_key_saved(LIBRETRANSLATE.into())
+            .await
+            .unwrap()
+    );
     core.set_translation_key(LIBRETRANSLATE.into(), " key:fx ".into())
         .await
         .unwrap();
     core.set_translation_key(MODEL.into(), "token".into())
         .await
         .unwrap();
-    assert!(core.translation_key_saved(LIBRETRANSLATE.into()).await.unwrap());
+    assert!(
+        core.translation_key_saved(LIBRETRANSLATE.into())
+            .await
+            .unwrap()
+    );
     core.set_translation_key(LIBRETRANSLATE.into(), String::new())
         .await
         .unwrap();
-    assert!(!core.translation_key_saved(LIBRETRANSLATE.into()).await.unwrap());
+    assert!(
+        !core
+            .translation_key_saved(LIBRETRANSLATE.into())
+            .await
+            .unwrap()
+    );
     assert!(core.translation_key_saved(MODEL.into()).await.unwrap());
     assert!(
         core.set_translation_key("other".into(), "x".into())
@@ -438,7 +448,17 @@ fn old_translations_are_pruned_when_one_is_kept() {
         now - KEPT_FOR_MS - 1,
     )
     .unwrap();
-    keep(&conn, new, "en", "libretranslate", None, None, Some("y"), now).unwrap();
+    keep(
+        &conn,
+        new,
+        "en",
+        "libretranslate",
+        None,
+        None,
+        Some("y"),
+        now,
+    )
+    .unwrap();
     let left: Vec<i64> = conn
         .prepare("SELECT message_id FROM message_translations")
         .unwrap()

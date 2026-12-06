@@ -5030,8 +5030,7 @@ impl Core {
         };
         tracing::info!(moved, "blocked a sender");
         // The block follows the user to their other devices.
-        if newly_blocked {
-        }
+        if newly_blocked {}
         Ok(BlockResult {
             address,
             action_ids,
@@ -5048,8 +5047,7 @@ impl Core {
             .db
             .write(move |conn| repo::blocked::unblock(conn, &address))
             .await?;
-        if unblocked {
-        }
+        if unblocked {}
         Ok(())
     }
 
@@ -6179,8 +6177,7 @@ impl Core {
             self.nudge(Some(acc), || SyncCmd::RunActions).await;
         }
         // Snoozes follow the user to their other devices.
-        if matches!(args.kind, ActionKind::Snooze | ActionKind::Unsnooze) {
-        }
+        if matches!(args.kind, ActionKind::Snooze | ActionKind::Unsnooze) {}
         if matches!(args.kind, ActionKind::Spam | ActionKind::NotSpam) {
             let ids = action_ids.clone();
             let moved = self
@@ -6763,7 +6760,12 @@ impl Core {
     }
 
     /// Move a scheduled send to `send_at`.
-    pub async fn reschedule_send(&self, _action_id: i64, draft_id: i64, send_at: i64) -> Result<()> {
+    pub async fn reschedule_send(
+        &self,
+        _action_id: i64,
+        draft_id: i64,
+        send_at: i64,
+    ) -> Result<()> {
         self.queue_send(QueueSendArgs {
             draft_id,
             send_at: Some(send_at),
