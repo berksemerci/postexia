@@ -49,3 +49,8 @@
 /packaging/flatpak/secret-portal-test/build/
 /packaging/flatpak/secret-portal-test/.flatpak-builder/
 /packaging/flatpak/secret-portal-test/Cargo.lock
+
+# Local environment files (OAuth registrations, secrets)
+.env
+.env.*
+!.env.example
