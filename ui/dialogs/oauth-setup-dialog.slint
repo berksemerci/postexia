@@ -137,10 +137,6 @@ export component OAuthSetupDialog inherits Rectangle {
                             text: @tr("Leave the client ID blank to use default keys, if available. Keys are shared with Settings.");
                             color: AppTheme.secondary; font-size: TypeScale.caption; wrap: word-wrap;
                         }
-                        Text {
-                            text: @tr("With Flectar Mail Sync, your other devices of this kind get these keys too.");
-                            color: AppTheme.secondary; font-size: TypeScale.caption; wrap: word-wrap;
-                        }
                         if root.save-error != "" : Text {
                             text: root.save-error;
                             color: AppTheme.destructive; font-size: TypeScale.caption; wrap: word-wrap;

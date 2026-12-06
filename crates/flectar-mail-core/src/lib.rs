@@ -13,7 +13,6 @@ pub mod carddav;
 mod cleanup;
 pub mod config;
 pub mod db;
-pub mod device_sync;
 pub mod embed;
 pub mod error;
 mod event_reminders;
@@ -1070,7 +1069,6 @@ pub struct Core {
     metered: Arc<net::metered::Metered>,
     /// Flectar Mail Sync: this device's setup kept the same on the user's other
     /// devices.
-    device_sync: Arc<device_sync::Service>,
     /// Set once the startup has started the account workers.
     accounts_started: Arc<tokio::sync::watch::Sender<bool>>,
     /// When each account's last complete sync before this start began: mail
@@ -1191,7 +1189,6 @@ impl Core {
             transfers: Arc::new(tokio::sync::Notify::new()),
             prefetch: Arc::new(tokio::sync::Notify::new()),
             metered: Arc::default(),
-            device_sync: Arc::new(device_sync::Service::new()),
             accounts_started: Arc::new(tokio::sync::watch::Sender::new(false)),
             missed_since: Arc::new(std::sync::Mutex::new(Some(missed_since))),
             server_found: Arc::default(),
@@ -1456,12 +1453,6 @@ impl Core {
         {
             let c = core.clone();
             tokio::spawn(async move { c.prefetch_loop().await });
-        }
-
-        // Flectar Mail Sync, when this device has it on.
-        {
-            let c = core.clone();
-            tokio::spawn(async move { c.device_sync_loop().await });
         }
 
         // Trash and Junk emptied of what sat there too long, as the user set.
@@ -1871,7 +1862,6 @@ impl Core {
         // Lists of accounts, such as the sidebar's, show the new name, and
         // the user's other devices get it.
         self.bus.emit(CoreEvent::MailUpdated { thread_ids: vec![] });
-        self.device_sync_now();
         Ok(())
     }
 
@@ -3001,8 +2991,6 @@ impl Core {
             }
             return Err(error);
         }
-        // A new or changed password goes to the user's other devices.
-        self.share_fresh_sign_in(id).await;
 
         if is_new_account
             && let Err(error) = self
@@ -3041,7 +3029,6 @@ impl Core {
     pub fn notify_ui_ready(&self) {
         events::sync_diagnostic("ui_ready", None, "notified");
         self.ui_ready.notify_one();
-        self.device_sync.notify_ui_ready();
     }
 
     /// Start the account workers now, without waiting for a window to report
@@ -3359,16 +3346,6 @@ impl Core {
         Ok(())
     }
 
-    /// A password or sign-in was entered here: Flectar Mail Sync shares it
-    /// with the user's other devices.
-    async fn share_fresh_sign_in(&self, account_id: i64) {
-        let _ = self
-            .db
-            .write(move |conn| repo::sign_ins::mark_fresh(conn, account_id))
-            .await;
-        self.device_sync_now();
-    }
-
     /// Store the tokens and profile of a sign-in for an existing account.
     /// When the provider spells the account's address differently, such as
     /// Gmail's dotted form of an imported login, the account takes that
@@ -3423,9 +3400,6 @@ impl Core {
         // could not be stored.
         if respelled {
             self.restart_actor(account_id).await;
-        }
-        if stored.is_ok() {
-            self.share_fresh_sign_in(account_id).await;
         }
         stored
     }
@@ -3833,11 +3807,6 @@ impl Core {
     /// database connections usable. This is the in-app equivalent of a fresh
     /// profile; it deliberately does not touch anything on provider servers.
     pub async fn delete_all_local_data(&self) -> Result<()> {
-        // Leave Flectar Mail Sync first: deleting accounts, templates and
-        // settings while it runs would delete them on every device.
-        if let Err(error) = self.device_sync_leave_for_reset().await {
-            tracing::warn!(%error, "could not turn Flectar Mail Sync off");
-        }
         let account_ids = self
             .db
             .read(|conn| {
@@ -5062,7 +5031,6 @@ impl Core {
         tracing::info!(moved, "blocked a sender");
         // The block follows the user to their other devices.
         if newly_blocked {
-            self.device_sync_now();
         }
         Ok(BlockResult {
             address,
@@ -5081,7 +5049,6 @@ impl Core {
             .write(move |conn| repo::blocked::unblock(conn, &address))
             .await?;
         if unblocked {
-            self.device_sync_now();
         }
         Ok(())
     }
@@ -6213,7 +6180,6 @@ impl Core {
         }
         // Snoozes follow the user to their other devices.
         if matches!(args.kind, ActionKind::Snooze | ActionKind::Unsnooze) {
-            self.device_sync_now();
         }
         if matches!(args.kind, ActionKind::Spam | ActionKind::NotSpam) {
             let ids = action_ids.clone();
@@ -6568,16 +6534,14 @@ impl Core {
         Ok(cancelled)
     }
 
-    /// A send that won't go out takes its reply reminder with it, on every
-    /// device.
+    /// A send that won't go out takes its reply reminder with it.
     async fn forget_reply_reminder(&self, draft_id: i64) {
         match self
             .db
             .write(move |conn| repo::reply_reminders::forget_draft(conn, draft_id))
             .await
         {
-            Ok(true) => self.device_sync_now(),
-            Ok(false) => {}
+            Ok(_) => {}
             Err(error) => tracing::warn!(%error, "could not forget a reply reminder"),
         }
     }
@@ -6732,7 +6696,6 @@ impl Core {
         self.bus.emit(CoreEvent::MailUpdated {
             thread_ids: vec![thread_id],
         });
-        self.device_sync_now();
         Ok(())
     }
 
@@ -6753,7 +6716,6 @@ impl Core {
             self.bus.emit(CoreEvent::MailUpdated {
                 thread_ids: vec![thread_id],
             });
-            self.device_sync_now();
         }
         Ok(())
     }
@@ -6766,8 +6728,7 @@ impl Core {
     }
 
     /// Stop a draft's scheduled send. The message stays a draft, to edit or
-    /// schedule again. Says whether a send was waiting, and whether another
-    /// of the user's devices may still send it.
+    /// schedule again. Says whether a send was waiting.
     pub async fn cancel_scheduled_send(&self, draft_id: i64) -> Result<CancelledSend> {
         // One the mail server holds is cancelled there.
         if let Some(action) = self
@@ -6779,20 +6740,14 @@ impl Core {
             self.forget_reply_reminder(draft_id).await;
             return Ok(CancelledSend::Cancelled);
         }
-        let group = self.group_view().await;
-        let (cancelled, thread, shared) = self
+        let (cancelled, thread) = self
             .db
             .write(move |conn| {
                 let tx = conn.transaction()?;
                 let cancelled = repo::actions::cancel_draft_send(&tx, draft_id, now_ms())?;
-                // Cancelled on every device that hears of it.
-                let shared = match cancelled {
-                    Some(action) => device_sync::stop_shared_send(&tx, action, &group, now_ms())?,
-                    None => None,
-                };
                 let thread = repo::messages::get_row(&tx, draft_id)?.and_then(|row| row.thread_id);
                 tx.commit()?;
-                Ok((cancelled.is_some(), thread, shared))
+                Ok((cancelled.is_some(), thread))
             })
             .await?;
         if let Some(thread) = thread {
@@ -6800,27 +6755,15 @@ impl Core {
                 thread_ids: vec![thread],
             });
         }
-        if shared.is_some() {
-            self.device_sync_now();
-        }
         if !cancelled {
             return Ok(CancelledSend::NotScheduled);
         }
         self.forget_reply_reminder(draft_id).await;
-        Ok(if shared == Some(true) {
-            CancelledSend::MayStillGoOut
-        } else {
-            CancelledSend::Cancelled
-        })
+        Ok(CancelledSend::Cancelled)
     }
 
-    /// Move a scheduled send to `send_at`. Another device's message changes
-    /// only its time, through its record: this device's copy of it may lack
-    /// what only that device has, such as attachments.
-    pub async fn reschedule_send(&self, action_id: i64, draft_id: i64, send_at: i64) -> Result<()> {
-        if self.retime_others_send(action_id, send_at).await? {
-            return Ok(());
-        }
+    /// Move a scheduled send to `send_at`.
+    pub async fn reschedule_send(&self, _action_id: i64, draft_id: i64, send_at: i64) -> Result<()> {
         self.queue_send(QueueSendArgs {
             draft_id,
             send_at: Some(send_at),
@@ -6830,43 +6773,10 @@ impl Core {
         .map(|_| ())
     }
 
-    /// Change when another device's shared send goes out, through its
-    /// record. Returns whether `action_id` was one.
-    async fn retime_others_send(&self, action_id: i64, send_at: i64) -> Result<bool> {
-        let Some(me) = self.sync_device() else {
-            return Ok(false);
-        };
-        let changed = self
-            .db
-            .write(move |conn| {
-                let Some(send) = repo::synced_sends::by_action(conn, action_id)?.filter(|send| {
-                    send.state == repo::synced_sends::SCHEDULED && send.origin != me
-                }) else {
-                    return Ok(false);
-                };
-                repo::synced_sends::reschedule(conn, &send.sync_id, send_at, now_ms())?;
-                conn.execute(
-                    "UPDATE pending_actions SET payload = json_set(payload, '$.sendAt', ?2)
-                     WHERE id = ?1 AND state = 'pending'",
-                    rusqlite::params![action_id, send_at],
-                )?;
-                Ok(true)
-            })
-            .await?;
-        if changed {
-            self.device_sync_now();
-        }
-        Ok(changed)
-    }
-
     /// "Send now": make a queued send due immediately (skip the remaining undo
     /// window) and nudge its actor; one that failed is queued again. Returns
     /// false if it was already sent or cancelled.
     pub async fn send_now(&self, action_id: i64) -> Result<bool> {
-        // Another device's message goes out from there, as it is.
-        if self.retime_others_send(action_id, now_ms()).await? {
-            return Ok(true);
-        }
         // One the mail server holds is taken back, then sent now.
         let held = self
             .db
@@ -6915,30 +6825,6 @@ impl Core {
                 remind_at: None,
             })
             .await?;
-            return Ok(true);
-        }
-        // A send shared with the user's other devices goes out once this
-        // device's claim on it reaches the server.
-        let shared = self
-            .db
-            .write(move |conn| {
-                let Some(send) = repo::synced_sends::by_action(conn, action_id)?
-                    .filter(|send| send.state == repo::synced_sends::SCHEDULED)
-                else {
-                    return Ok(false);
-                };
-                let now = now_ms();
-                repo::synced_sends::reschedule(conn, &send.sync_id, now, now)?;
-                conn.execute(
-                    "UPDATE pending_actions SET payload = json_set(payload, '$.sendAt', ?2)
-                     WHERE id = ?1 AND state = 'pending'",
-                    rusqlite::params![action_id, now],
-                )?;
-                Ok(true)
-            })
-            .await?;
-        if shared {
-            self.device_sync_now();
             return Ok(true);
         }
         let account_id = self
@@ -7578,7 +7464,7 @@ impl Core {
     }
 
     /// Delete a draft, and stop its scheduled send. Says whether a send was
-    /// waiting, and whether another of the user's devices may still send it.
+    /// waiting.
     pub async fn delete_draft(&self, draft_id: i64) -> Result<CancelledSend> {
         // Deleting the Email would not stop the mail server's hold on it
         // (RFC 8621 §7): the hold is cancelled first.
@@ -7590,8 +7476,7 @@ impl Core {
             self.unhold_send(action).await?;
         }
         self.forget_reply_reminder(draft_id).await;
-        let group = self.group_view().await;
-        let (thread_id, nudge_account, staged_paths, stopped, shared) = self
+        let (thread_id, nudge_account, staged_paths, stopped) = self
             .db
             .write(move |conn| {
                 let row = conn
@@ -7656,16 +7541,7 @@ impl Core {
                      WHERE message_id=?1 AND kind='send' AND state='pending'",
                     rusqlite::params![draft_id, now_ms()],
                 )?;
-                // Cancelled on every device that hears of it.
-                let mut stopped = (!sends.is_empty()).then_some(CancelledSend::Cancelled);
-                let mut shared = false;
-                for action in sends {
-                    let may_go_out = device_sync::stop_shared_send(conn, action, &group, now_ms())?;
-                    shared |= may_go_out.is_some();
-                    if may_go_out == Some(true) {
-                        stopped = Some(CancelledSend::MayStillGoOut);
-                    }
-                }
+                let stopped = (!sends.is_empty()).then_some(CancelledSend::Cancelled);
 
                 let mut nudge_account = None;
                 let mut staged_paths = Vec::new();
@@ -7752,7 +7628,7 @@ impl Core {
                 if let Some(tid) = row.1 {
                     repo::threads::recompute(conn, tid)?;
                 }
-                Ok((row.1, nudge_account, staged_paths, stopped, shared))
+                Ok((row.1, nudge_account, staged_paths, stopped))
             })
             .await?;
         for path in staged_paths {
@@ -7765,9 +7641,6 @@ impl Core {
         }
         if let Some(account_id) = nudge_account {
             self.nudge(Some(account_id), || SyncCmd::RunActions).await;
-        }
-        if shared {
-            self.device_sync_now();
         }
         Ok(match (held, stopped) {
             (_, Some(stopped)) => stopped,
@@ -7847,12 +7720,6 @@ impl Core {
         crate::mail_security::Gpg::default()
             .preflight(&policy, &sender, &recipients)
             .await?;
-        // With Flectar Mail Sync, a scheduled send can go out from any of
-        // the user's devices: a Gmail or JMAP draft waits on the mail
-        // server, and an IMAP or POP3 message travels in its record. A
-        // protected draft never reaches the mail server, so a Gmail or JMAP
-        // one stays with this device; an IMAP or POP3 one travels already
-        // signed and encrypted, and other devices send it without the keys.
         // A JMAP server that holds scheduled mail sends it even with every
         // device off, from the account's Scheduled mailbox.
         let server_hold = match (protocol, args.send_at) {
@@ -7863,23 +7730,6 @@ impl Core {
             }
             _ => false,
         };
-        let share_as = match protocol {
-            // A held message stays this device's send: shared, it would be
-            // uploaded again from this device's copy.
-            MailProtocol::Gmail | MailProtocol::Jmap
-                if args.send_at.is_some()
-                    && !policy.enabled()
-                    && !server_hold
-                    && held_email.is_none() =>
-            {
-                self.shared_send_device()
-            }
-            MailProtocol::Imap | MailProtocol::Pop3 if args.send_at.is_some() => {
-                self.shared_send_device()
-            }
-            _ => None,
-        };
-        let uploads_drafts = matches!(protocol, MailProtocol::Gmail | MailProtocol::Jmap);
         let settings = self.db.read(|conn| repo::settings::get(conn)).await?;
         let dispatch_at = args
             .send_at
@@ -7887,12 +7737,10 @@ impl Core {
 
         let draft_id = args.draft_id;
         let scheduled = args.send_at.is_some();
-        let shared = share_as.is_some();
         let remind_at = args.remind_at;
-        let (action_id, account_id, thread_id, unshared) = self
+        let (action_id, account_id, thread_id) = self
             .db
             .write(move |conn| {
-                let mut unshared = false;
                 let row = repo::messages::get_row(conn, draft_id)?
                     .ok_or_else(|| CoreError::NotFound("draft".into()))?;
                 // "Remind me if no reply" names the message by the
@@ -7904,14 +7752,6 @@ impl Core {
                     }
                     Ok(())
                 };
-                if let Some(me) = &share_as {
-                    let tx = conn.transaction()?;
-                    let action =
-                        schedule_shared_send(&tx, &row, &policy, dispatch_at, me, uploads_drafts)?;
-                    remind(&tx)?;
-                    tx.commit()?;
-                    return Ok((action, row.account_id, row.thread_id, false));
-                }
                 let tx = conn.transaction()?;
                 remind(&tx)?;
                 let conn = &tx;
@@ -7956,22 +7796,6 @@ impl Core {
                     if state == "inflight" || taken {
                         return Err(CoreError::Other("this message is being sent".into()));
                     }
-                    // Shared with the other devices before, it is this
-                    // device's own send now: they forget it, or it would
-                    // still go out at the old time.
-                    if let Some(send) = repo::synced_sends::by_action(conn, action_id)?
-                        .filter(|send| send.state == repo::synced_sends::SCHEDULED)
-                    {
-                        repo::synced_sends::set_state(
-                            conn,
-                            &send.sync_id,
-                            repo::synced_sends::CANCELLED,
-                            None,
-                            now_ms(),
-                        )?;
-                        repo::synced_sends::set_action(conn, &send.sync_id, None)?;
-                        unshared = true;
-                    }
                     conn.execute(
                         "UPDATE pending_actions SET state = 'pending', not_before = ?2,
                                 payload = ?3, attempts = 0, last_error = NULL
@@ -7979,7 +7803,7 @@ impl Core {
                         rusqlite::params![action_id, not_before, payload.to_string()],
                     )?;
                     tx.commit()?;
-                    return Ok((action_id, row.account_id, row.thread_id, unshared));
+                    return Ok((action_id, row.account_id, row.thread_id));
                 }
                 let aid = repo::actions::enqueue(
                     conn,
@@ -7991,30 +7815,15 @@ impl Core {
                     Some(not_before),
                 )?;
                 tx.commit()?;
-                Ok((aid, row.account_id, row.thread_id, unshared))
+                Ok((aid, row.account_id, row.thread_id))
             })
             .await?;
-        if remind_at.is_some() || unshared {
-            self.device_sync_now();
-        }
         // A scheduled draft joins the Scheduled view.
         if let (true, Some(thread)) = (scheduled, thread_id) {
             self.bus.emit(CoreEvent::MailUpdated {
                 thread_ids: vec![thread],
             });
         }
-        if shared {
-            // Upload the draft, and share the schedule. The send goes out
-            // once one device claims it.
-            self.nudge(Some(account_id), || SyncCmd::RunActions).await;
-            self.device_sync_now();
-            return Ok(QueueSendResult {
-                action_id,
-                draft_id,
-                dispatch_at,
-            });
-        }
-
         // Fire exactly when the send comes due instead of waiting for the
         // scheduler's next tick (up to TICK_SECS of extra slop, which made even
         // an immediate send feel sluggish). The scheduler still covers restarts
@@ -11129,7 +10938,6 @@ impl Core {
             })
             .await?;
         // Templates follow the user to their other devices.
-        self.device_sync_now();
         Ok(saved)
     }
 
@@ -11137,7 +10945,6 @@ impl Core {
         self.db
             .write(move |conn| repo::snippets::delete(conn, id))
             .await?;
-        self.device_sync_now();
         Ok(())
     }
 
@@ -11743,7 +11550,7 @@ impl Core {
     pub async fn set_settings(&self, settings: Settings) -> Result<()> {
         let oauth_settings = settings.clone();
         let now_ms = chrono::Utc::now().timestamp_millis();
-        let synced = self
+        let reminders = self
             .db
             .write(move |conn| {
                 let tx = conn.transaction()?;
@@ -11769,23 +11576,13 @@ impl Core {
                     now_ms,
                 )?;
                 repo::settings::set(&tx, &settings)?;
-                // App keys saved here go to this user's other devices.
-                let app_keys = device_sync::note_app_keys_saved(&tx, &previous, &settings)?;
                 tx.commit()?;
-                let reminders = previous.event_reminders != settings.event_reminders
-                    || previous.default_reminders != settings.default_reminders;
-                Ok((
-                    device_sync::synced_settings_changed(&previous, &settings) || app_keys,
-                    reminders,
-                ))
+                Ok(previous.event_reminders != settings.event_reminders
+                    || previous.default_reminders != settings.default_reminders)
             })
             .await?;
-        let (synced, reminders) = synced;
         // Keep the resolver in the same order as persisted writes.
         apply_oauth_settings(&oauth_settings);
-        if synced {
-            self.device_sync_now();
-        }
         if reminders {
             self.bus.emit(CoreEvent::RemindersChanged);
         }
@@ -12256,7 +12053,7 @@ impl Core {
         if let Some(id) = &microsoft {
             oauth::providers::validate_custom_client_id(Provider::Microsoft, id)?;
         }
-        let (settings, app_keys) = self
+        let settings = self
             .db
             .write(move |conn| {
                 let tx = conn.transaction()?;
@@ -12276,16 +12073,11 @@ impl Core {
                     settings.ms_client_secret.clear();
                 }
                 repo::settings::set(&tx, &settings)?;
-                // App keys saved here go to this user's other devices.
-                let app_keys = device_sync::note_app_keys_saved(&tx, &previous, &settings)?;
                 tx.commit()?;
                 apply_oauth_settings(&settings);
-                Ok((settings, app_keys))
+                Ok(settings)
             })
             .await?;
-        if app_keys {
-            self.device_sync_now();
-        }
         Ok(settings)
     }
 
@@ -12951,12 +12743,7 @@ async fn stage_draft_attachment(
     Ok((dst.to_string_lossy().into_owned(), size, true))
 }
 
-/// Schedule `draft` to go out at `send_at` from whichever of the user's
-/// devices claims it first, through Flectar Mail Sync, as device `me`.
-/// This device holds its send until then; the draft's latest edit uploads
-/// first, under a Message-ID the other devices find it by. Scheduling a
-/// shared draft again moves it. Returns the send's action id.
-/// The Message-ID a draft goes out with, which other devices find it by:
+/// The Message-ID a draft goes out with:
 /// one is chosen now if it has none. Returns it bare, and whether it is new.
 fn name_draft(conn: &rusqlite::Connection, draft_id: i64) -> Result<(String, bool)> {
     let from: Option<String> = conn.query_row(
@@ -13000,105 +12787,6 @@ fn server_holds(conn: &rusqlite::Connection, draft_id: i64, send_at: i64) -> Res
     Ok(held.is_some_and(|(max_delayed_send, scheduled)| {
         scheduled && jmap::held::can_hold(max_delayed_send, send_at, now_ms())
     }))
-}
-
-fn schedule_shared_send(
-    conn: &rusqlite::Connection,
-    draft: &repo::messages::MessageRow,
-    policy: &crate::mail_security::MailSecurity,
-    send_at: i64,
-    me: &str,
-    uploads_drafts: bool,
-) -> Result<i64> {
-    let now = now_ms();
-    let draft_id = draft.id;
-    let (message_id, unnamed) = name_draft(conn, draft_id)?;
-    let upload_waiting: bool = conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM pending_actions
-           WHERE message_id = ?1 AND kind = 'save_draft' AND state IN ('pending', 'inflight'))",
-        rusqlite::params![draft_id],
-        |row| row.get(0),
-    )?;
-    // A Gmail or JMAP draft goes up again with its new Message-ID.
-    if unnamed && !upload_waiting && uploads_drafts {
-        repo::actions::enqueue(
-            conn,
-            draft.account_id,
-            "save_draft",
-            Some(draft_id),
-            draft.thread_id,
-            &serde_json::json!({ "draftId": draft_id }),
-            None,
-        )?;
-    }
-    let payload = serde_json::json!({
-        "draftId": draft_id,
-        "mailSecurity": policy,
-        "scheduled": true,
-        "sendAt": send_at,
-    });
-    // One the mail server took is still on its way.
-    let queued: Option<(i64, String, bool)> = conn
-        .query_row(
-            &format!(
-                "SELECT id, state, {} FROM pending_actions
-                 WHERE message_id = ?1 AND kind = 'send'
-                   AND state IN ('pending', 'inflight', 'failed')
-                 ORDER BY id DESC LIMIT 1",
-                repo::actions::SEND_TAKEN
-            ),
-            rusqlite::params![draft_id],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
-        )
-        .optional()?;
-    let action_id = match queued {
-        Some((_, state, taken)) if state == "inflight" || taken => {
-            return Err(CoreError::Other("this message is being sent".into()));
-        }
-        Some((action_id, _, _)) => {
-            conn.execute(
-                "UPDATE pending_actions SET state = 'pending', not_before = ?2, payload = ?3,
-                        attempts = 0, last_error = NULL, finished_at = NULL
-                 WHERE id = ?1",
-                rusqlite::params![action_id, repo::actions::HELD, payload.to_string()],
-            )?;
-            action_id
-        }
-        None => repo::actions::enqueue(
-            conn,
-            draft.account_id,
-            "send",
-            Some(draft_id),
-            draft.thread_id,
-            &payload,
-            Some(repo::actions::HELD),
-        )?,
-    };
-    let sync_id = match repo::synced_sends::by_action(conn, action_id)? {
-        Some(send) => {
-            repo::synced_sends::reschedule(conn, &send.sync_id, send_at, now)?;
-            // An IMAP or POP3 message is shared again as it is now.
-            if !uploads_drafts {
-                repo::synced_sends::set_mime(conn, &send.sync_id, None, None, now)?;
-                repo::synced_sends::put_file(conn, &send.sync_id, None, None)?;
-            }
-            send.sync_id
-        }
-        None => repo::synced_sends::create(
-            conn,
-            draft.account_id,
-            &message_id,
-            send_at,
-            me,
-            action_id,
-            now,
-        )?,
-    };
-    conn.execute(
-        "UPDATE pending_actions SET payload = json_set(payload, '$.syncedSend', ?2) WHERE id = ?1",
-        rusqlite::params![action_id, sync_id],
-    )?;
-    Ok(action_id)
 }
 
 /// How long cancelling a send the mail server holds waits for the server.
@@ -14381,82 +14069,6 @@ mod held_send_tests {
             CancelledSend::Cancelled
         );
         assert!(core.scheduled_sends().await.unwrap().is_empty());
-    }
-
-    /// A draft scheduled to go out from any of the user's devices: its send
-    /// held here, and its shared record.
-    async fn shared(core: &Core) -> (i64, i64, String) {
-        core.db
-            .write(|conn| {
-                crate::db::testutil::seed_account(conn);
-                conn.execute(
-                    "INSERT INTO messages (id, account_id, folder_id, message_id, subject,
-                                           from_addr, date, is_read, is_draft)
-                     VALUES (71, 1, 1, 'later@test.dev', 'Later', 'me@test.dev', 1, 1, 1)",
-                    [],
-                )?;
-                let send_at = now_ms() + 3_600_000;
-                let action = repo::actions::enqueue(
-                    conn,
-                    1,
-                    "send",
-                    Some(71),
-                    None,
-                    &serde_json::json!({"draftId": 71, "scheduled": true, "sendAt": send_at}),
-                    Some(repo::actions::HELD),
-                )?;
-                let sync_id = repo::synced_sends::create(
-                    conn,
-                    1,
-                    "later@test.dev",
-                    send_at,
-                    "aa",
-                    action,
-                    now_ms(),
-                )?;
-                Ok((71, action, sync_id))
-            })
-            .await
-            .unwrap()
-    }
-
-    #[tokio::test]
-    async fn stopping_a_send_the_other_devices_cant_hear_of_says_it_may_still_go_out() {
-        // Without Flectar Mail Sync, the cancel reaches no other device.
-        for delete in [false, true] {
-            let tmp = tempfile::tempdir().unwrap();
-            let core = Core::start(Paths::for_tests(tmp.path())).await.unwrap();
-            let (draft, action, sync_id) = shared(&core).await;
-            let stopped = if delete {
-                core.delete_draft(draft).await.unwrap()
-            } else {
-                core.cancel_scheduled_send(draft).await.unwrap()
-            };
-            assert_eq!(stopped, CancelledSend::MayStillGoOut);
-            assert!(core.scheduled_sends().await.unwrap().is_empty());
-            // Cancelled for the others, and still linked here, so the end
-            // another device reports reaches this device.
-            let send = core
-                .db
-                .read(move |conn| repo::synced_sends::get(conn, &sync_id))
-                .await
-                .unwrap()
-                .unwrap();
-            assert_eq!(
-                (send.state.as_str(), send.action_id),
-                (repo::synced_sends::CANCELLED, Some(action))
-            );
-        }
-
-        // Nothing waits for a second try.
-        let tmp = tempfile::tempdir().unwrap();
-        let core = Core::start(Paths::for_tests(tmp.path())).await.unwrap();
-        let (draft, _, _) = shared(&core).await;
-        core.cancel_scheduled_send(draft).await.unwrap();
-        assert_eq!(
-            core.cancel_scheduled_send(draft).await.unwrap(),
-            CancelledSend::NotScheduled
-        );
     }
 }
 

@@ -68,7 +68,6 @@ public final class SystemTrustTest {
      */
     @Test
     public void publicServersWithoutOcspRespondersAreTrusted() throws Exception {
-        assertTrusted("mail-sync.flectar.com", 443);
         assertTrusted("imap.gmail.com", 993);
     }
 

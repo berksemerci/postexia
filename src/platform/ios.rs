@@ -2,7 +2,6 @@
 //! build.rs; this module owns their Rust side.
 mod documents;
 mod oauth;
-mod qr_scanner;
 mod security;
 mod spelling;
 
@@ -213,7 +212,6 @@ pub fn launch_context() -> Result<crate::PlatformContext, flectar_mail_core::err
         app_language: crate::AppLanguage::default(),
         // The app's own, through crate::platform::spell_checker.
         spelling: None,
-        qr_scanner: Some(Arc::new(qr_scanner::IosQrScanner)),
         paths: flectar_mail_core::config::Paths::new(
             root.join("Library/Application Support/Flectar"),
             root.join("Library/Caches/Flectar"),
@@ -277,59 +275,4 @@ pub(crate) fn show_app_icon(icon: AppIcon) {
 /// iOS reaches system fonts through the fontique system backend.
 pub(crate) fn email_fonts() -> Option<&'static super::EmailFonts> {
     None
-}
-
-/// Whether this build may send people to the web checkout for Flectar Mail Sync.
-/// Sideloaded builds may; an App Store build would need Apple's in-app
-/// purchases.
-pub(crate) fn sells_sync() -> bool {
-    true
-}
-
-/// How this device appears in Flectar Mail Sync's device list: "iPhone" or
-/// "iPad". iOS reports no host name, and the name the user gave the device
-/// needs an entitlement Apple grants case by case.
-pub(crate) fn device_description() -> flectar_mail_core::device_sync::DeviceDescription {
-    flectar_mail_core::device_sync::DeviceDescription {
-        name: device_family().unwrap_or_default(),
-        platform: "ios".to_owned(),
-    }
-}
-
-/// The kind of device, from its hardware model such as "iPhone16,1".
-fn device_family() -> Option<String> {
-    let name = c"hw.machine";
-    let mut size = 0;
-    // SAFETY: a null buffer asks only for the size.
-    let sized = unsafe {
-        libc::sysctlbyname(
-            name.as_ptr(),
-            std::ptr::null_mut(),
-            &mut size,
-            std::ptr::null_mut(),
-            0,
-        )
-    };
-    if sized != 0 || size == 0 {
-        return None;
-    }
-    let mut buffer = vec![0u8; size];
-    // SAFETY: `buffer` holds `size` bytes, as the call asked.
-    let read = unsafe {
-        libc::sysctlbyname(
-            name.as_ptr(),
-            buffer.as_mut_ptr().cast(),
-            &mut size,
-            std::ptr::null_mut(),
-            0,
-        )
-    };
-    if read != 0 {
-        return None;
-    }
-    let machine = CStr::from_bytes_until_nul(&buffer).ok()?.to_str().ok()?;
-    let family = machine.trim_end_matches(|c: char| c.is_ascii_digit() || c == ',');
-    ["iPhone", "iPad", "iPod"]
-        .contains(&family)
-        .then(|| family.to_owned())
 }

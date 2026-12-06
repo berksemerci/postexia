@@ -1143,50 +1143,6 @@ async fn sent_uids(session: &mut Session, message_id: &str) -> Result<Vec<u32>> 
     Ok(found)
 }
 
-/// Whether the account's mail server shows a message went out, or `None`
-/// where it can't tell. A copy in Sent says it did. Only a server that files
-/// every message sent through it in Sent can say one didn't (Gmail and
-/// Microsoft 365 document that they do); elsewhere a missing copy proves
-/// nothing, and POP3 keeps no Sent on the server.
-async fn went_out(ctx: &SyncCtx, config: &AccountConfig, message_id: &str) -> Result<Option<bool>> {
-    if config.mail_protocol != MailProtocol::Imap {
-        return Ok(None);
-    }
-    let account_id = config.id;
-    let Some(sent) = ctx
-        .db
-        .read(move |conn| repo::folders::by_role(conn, account_id, roles::SENT))
-        .await?
-    else {
-        return Ok(None);
-    };
-    let mut session = crate::sync::engine::connect(ctx, config).await?;
-    imap::select(&mut session, &sent.path).await?;
-    let copies = sent_uids(&mut session, message_id).await;
-    let _ = session.logout().await;
-    let files_sent_mail = !config
-        .settings
-        .sent_copy_policy
-        .should_append(config.provider);
-    Ok(match copies?.is_empty() {
-        false => Some(true),
-        true if files_sent_mail => Some(false),
-        true => None,
-    })
-}
-
-/// When a shared send must have gone out by: the end of this device's claim
-/// on it. Past it another device may take the send over.
-async fn send_deadline(ctx: &SyncCtx, action_id: i64) -> Result<Option<i64>> {
-    ctx.db
-        .read(move |conn| {
-            Ok(repo::synced_sends::by_action(conn, action_id)?
-                .and_then(|send| send.may_send_until)
-                .filter(|until| *until != repo::actions::HELD))
-        })
-        .await
-}
-
 async fn finish_sent_filing(
     ctx: &SyncCtx,
     action: &repo::actions::PendingAction,
@@ -1384,56 +1340,6 @@ pub(crate) async fn build_outgoing(
     })
 }
 
-/// Another device's IMAP or POP3 message, as its shared record carries it,
-/// dated now: it goes out from this device as it would have from that one.
-async fn shared_outgoing(db: &crate::db::Db, account_id: i64, sync_id: &str) -> Result<Outgoing> {
-    let sync_id = sync_id.to_owned();
-    let mime = db
-        .read(move |conn| repo::synced_sends::mime(conn, &sync_id))
-        .await?
-        .ok_or_else(|| CoreError::NotFound("the scheduled message from another device".into()))?;
-    let raw = crate::mime::with_date(&mime, &chrono::Local::now().to_rfc2822());
-    let parsed = crate::mime::parse_message(&raw)?;
-    let headers = parsed.headers;
-    let from = headers
-        .from
-        .map(|address| address.email)
-        .ok_or_else(|| CoreError::Other("the scheduled message has no sender".into()))?;
-    let requested = from.clone();
-    db.read(move |conn| {
-        repo::sender_identities::get_verified(conn, account_id, &requested)?.ok_or_else(|| {
-            CoreError::Other(format!(
-                "{requested} is not an authorized sender identity for this account"
-            ))
-        })
-    })
-    .await?;
-    let message_id = headers
-        .message_id
-        .map(|id| format!("<{id}>"))
-        .ok_or_else(|| CoreError::Other("the scheduled message has no Message-ID".into()))?;
-    let attachment_count = parsed
-        .attachments
-        .iter()
-        .filter(|file| !file.is_inline)
-        .count();
-    let recipients = headers
-        .to
-        .iter()
-        .chain(headers.cc.iter())
-        .chain(headers.bcc.iter())
-        .map(|address| address.email.clone())
-        .collect();
-    Ok(Outgoing {
-        message_id,
-        raw,
-        from,
-        recipients,
-        security_recipients: Vec::new(),
-        attachment_count,
-    })
-}
-
 async fn send_action(
     ctx: &SyncCtx,
     config: &AccountConfig,
@@ -1459,13 +1365,7 @@ async fn send_action(
     }
     tracing::info!(account_id = config.id, draft_id, "smtp send: starting");
     let account_id = config.id;
-    // Another device's message, kept here as a draft: it goes out as that
-    // device built it, protected there if at all.
-    let shared = action.payload["asIs"].as_bool() == Some(true);
-    let outgoing = match action.payload["syncedSend"].as_str().filter(|_| shared) {
-        Some(sync_id) => shared_outgoing(&ctx.db, account_id, sync_id).await?,
-        None => build_outgoing(&ctx.db, &ctx.paths, account_id, draft_id).await?,
-    };
+    let outgoing = build_outgoing(&ctx.db, &ctx.paths, account_id, draft_id).await?;
     let Outgoing {
         message_id: msg_id,
         raw,
@@ -1474,12 +1374,9 @@ async fn send_action(
         security_recipients,
         attachment_count,
     } = outgoing;
-    let raw = if shared {
-        raw
-    } else {
+    let raw =
         crate::mail_security::protect_draft(&ctx.db, config.id, draft_id, raw, security_recipients)
-            .await?
-    };
+            .await?;
     // Persist the exact protected MIME before SMTP. It gives retries a stable
     // Message-ID and lets Sent filing run independently after delivery without
     // retaining composer attachments or rebuilding encrypted content.
@@ -1515,21 +1412,6 @@ async fn send_action(
         return Err(CoreError::Smtp("no recipients".into()));
     }
 
-    // Another of the user's devices may have handed this message over
-    // already: it goes out only if the mail server shows it didn't.
-    let already_sent = if action.payload["checkFirst"].as_bool() == Some(true) {
-        match went_out(ctx, config, &msg_id).await? {
-            Some(sent) => sent,
-            None => {
-                return Err(CoreError::SendUncertain(
-                    "another of your devices may have sent this message already, and its mail server can't show whether it did".into(),
-                ));
-            }
-        }
-    } else {
-        false
-    };
-    let deadline = send_deadline(ctx, action.id).await?;
     // From the end of its message on, the server may take it: a note of
     // that is saved first, to stable storage, so a send that stops before
     // the server's reply comes, as when the app stops, is never sent again
@@ -1547,19 +1429,16 @@ async fn send_action(
         host = %config.smtp_host,
         port = config.smtp_port,
         recipients = recipients.len(),
-        already_sent,
         "smtp send: dispatching",
     );
-    let submitted = if already_sent {
-        Ok(())
-    } else {
+    let submitted = {
         match smtp::send_raw_before(
             config,
             &auth,
             &from,
             &recipients,
             &raw,
-            deadline,
+            None,
             end_of_data(),
         )
         .await
@@ -1583,7 +1462,7 @@ async fn send_action(
                     &from,
                     &recipients,
                     &raw,
-                    deadline,
+                    None,
                     end_of_data(),
                 )
                 .await
