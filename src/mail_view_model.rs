@@ -2028,7 +2028,6 @@ mod tests {
                 &messages,
                 Some(selected),
                 &HashSet::new(),
-                &HashMap::new(),
                 &[],
                 &presentation,
             )
@@ -2086,7 +2085,7 @@ mod tests {
         sent.preview = "Tuesday works for me.".into();
         sent.is_outgoing = true;
 
-        let rows = make_thread_rows(&[received, sent], 1, &HashMap::new(), &[]);
+        let rows = make_thread_rows(&[received, sent], 1, &[]);
 
         assert_eq!(rows.len(), 2);
         assert_eq!(rows[0].sender, "Maya");
@@ -2230,7 +2229,6 @@ mod tests {
             &[email],
             None,
             &HashSet::new(),
-            &HashMap::new(),
             &[],
             &presentation,
         );
@@ -2496,7 +2494,6 @@ mod tests {
             std::slice::from_ref(email),
             None,
             &HashSet::new(),
-            &HashMap::new(),
             &[],
             &AccountPresentationSettings::default(),
         )
@@ -2674,7 +2671,6 @@ mod tests {
             &[email],
             None,
             &HashSet::new(),
-            &HashMap::new(),
             &labels,
             &AccountPresentationSettings::default(),
         );

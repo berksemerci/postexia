@@ -171,7 +171,7 @@ mod tests {
         .map(source_name);
         assert_eq!(
             names,
-            ["provider", "database", "mail-host", "dns", "website"]
+            ["provider", "mail-host", "dns", "website"]
         );
         assert_eq!(
             lookup_domain("Ada@Example.ORG").as_deref(),

@@ -84,11 +84,8 @@ fn account_removal_clears_deleted_models_and_preserves_surviving_selection() {
             .iter()
             .map(move |scope| (removed, *scope))
     }) {
-        let (fav, _) = bounded_ui_channel();
         let (avatars, _) = bounded_ui_channel();
         let mut state = InboxState::empty(
-            None,
-            UiSender::new(fav, UiWake::new(app.as_weak(), |_| {})),
             None,
             UiSender::new(avatars, UiWake::new(app.as_weak(), |_| {})),
             false,
