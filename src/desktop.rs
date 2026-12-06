@@ -23,9 +23,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(code) = flectar_mail::pdf_preview::run_worker_if_requested() {
         std::process::exit(code);
     }
-    #[cfg(desktop)]
+    #[cfg(all(desktop, feature = "agent-access"))]
     if let Some(code) = flectar_mail::agents::run_bridge_if_requested() {
         std::process::exit(code);
+    }
+    // Without agent access built in, `mcp` is not a command: nothing starts
+    // and no endpoint is opened.
+    #[cfg(all(desktop, not(feature = "agent-access")))]
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("mcp")) {
+        eprintln!("This build has no agent access, so `mcp` is not available.");
+        std::process::exit(2);
     }
     #[cfg(linux_desktop)]
     if let Some(code) = flectar_mail::spelling::run_index_worker_if_requested() {

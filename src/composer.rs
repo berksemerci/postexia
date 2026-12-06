@@ -157,7 +157,7 @@ pub(super) struct ComposeSession {
     window_picker: RefCell<Option<when_picker::PickerState>>,
     /// The draft an AI agent asked to send, which this composer shows the
     /// user to check (#237).
-    #[cfg(desktop)]
+    #[cfg(all(desktop, feature = "agent-access"))]
     reviewing: Cell<Option<i64>>,
 }
 
@@ -295,7 +295,7 @@ pub(super) fn install(
         dropped: RefCell::default(),
     });
     COMPOSERS.with(|slot| *slot.borrow_mut() = Some(Rc::clone(&composers)));
-    #[cfg(desktop)]
+    #[cfg(all(desktop, feature = "agent-access"))]
     crate::agents::on_send_review(|draft_id, agent| {
         let posted = slint::invoke_from_event_loop(move || {
             let opened = with_composers(|composers| composers.review_send(draft_id, &agent));
@@ -877,7 +877,7 @@ impl Composers {
             remind_at: Cell::new(None),
             #[cfg(desktop)]
             window_picker: RefCell::default(),
-            #[cfg(desktop)]
+            #[cfg(all(desktop, feature = "agent-access"))]
             reviewing: Cell::new(None),
         });
         session.connect();
@@ -1281,7 +1281,7 @@ impl Composers {
     /// Opens draft `draft_id`, which the AI agent `agent` asked to send, for
     /// the user to check and send themselves (#237). False when it couldn't
     /// open.
-    #[cfg(desktop)]
+    #[cfg(all(desktop, feature = "agent-access"))]
     fn review_send(self: &Rc<Self>, draft_id: i64, agent: &str) -> bool {
         if let Some(open) = self.holding_draft(draft_id) {
             open.bring_forward();
@@ -1298,7 +1298,7 @@ impl Composers {
 
     /// Opens `draft`, which an AI agent asked to send, in a window of its
     /// own, so a message the main window holds stays as it is.
-    #[cfg(desktop)]
+    #[cfg(all(desktop, feature = "agent-access"))]
     fn show_review(self: &Rc<Self>, draft: SaveDraftArgs, agent: &str) -> bool {
         let (Some(app), Some(draft_id)) = (self.app.upgrade(), draft.draft_id) else {
             return false;
@@ -1317,7 +1317,7 @@ impl Composers {
     }
 
     /// Notes over `session` that `agent` asked to send it.
-    #[cfg(desktop)]
+    #[cfg(all(desktop, feature = "agent-access"))]
     fn mark_review(&self, session: &ComposeSession, draft_id: i64, agent: &str) -> bool {
         let (Some(app), Some(host)) = (self.app.upgrade(), session.host()) else {
             return false;
@@ -2052,7 +2052,7 @@ impl ComposeSession {
         if self.disposed.replace(true) {
             return;
         }
-        #[cfg(desktop)]
+        #[cfg(all(desktop, feature = "agent-access"))]
         if let Some(draft_id) = self.reviewing.take() {
             crate::agents::review_ended(draft_id);
         }
@@ -5397,6 +5397,7 @@ mod tests {
         assert!(!window.global::<MotionSettings>().get_reduced());
     }
 
+    #[cfg(all(desktop, feature = "agent-access"))]
     #[test]
     fn a_draft_an_agent_asks_to_send_opens_in_a_window_of_its_own() {
         let Setup {
