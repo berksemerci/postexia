@@ -39,11 +39,8 @@ fn automatic_selection_hydrates_and_reader_controls_are_responsive_and_keyboard_
         .build()
         .unwrap();
     let dir = tempfile::tempdir().unwrap();
-    let (fav, _) = bounded_ui_channel();
     let (avatars, _) = bounded_ui_channel();
     let mut state = InboxState::empty(
-        None,
-        UiSender::new(fav, UiWake::new(app.as_weak(), |_| {})),
         None,
         UiSender::new(avatars, UiWake::new(app.as_weak(), |_| {})),
         false,
@@ -931,11 +928,8 @@ impl SoftwareReader {
             .build()
             .unwrap();
         let cache = tempfile::tempdir().unwrap();
-        let (favicons, _) = bounded_ui_channel();
         let (avatars, _) = bounded_ui_channel();
         let mut state = InboxState::empty(
-            None,
-            UiSender::new(favicons, UiWake::new(app.as_weak(), |_| {})),
             None,
             UiSender::new(avatars, UiWake::new(app.as_weak(), |_| {})),
             false,

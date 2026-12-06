@@ -185,7 +185,8 @@ impl CurrentUserOnly {
 /// Which process the app may talk to over a pipe it opens.
 #[derive(Clone, Copy)]
 pub(crate) enum Peer {
-    /// Any process of the current user.
+    /// Any process of the current user. Only the agent-access bridge uses it.
+    #[cfg_attr(not(feature = "agent-access"), allow(dead_code))]
     SameUser,
     /// A process of the current user in this process's session, whose
     /// windows the same person sees.

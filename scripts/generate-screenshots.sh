@@ -19,7 +19,7 @@ command -v slint-viewer >/dev/null 2>&1 || {
   exit 1
 }
 command -v cargo >/dev/null 2>&1 || {
-  echo "Cargo is required to generate sender favicons and window controls" >&2
+  echo "Cargo is required to generate window controls" >&2
   exit 1
 }
 command -v jq >/dev/null 2>&1 || {
@@ -45,11 +45,7 @@ sed \
   "$pdf_preview_light" > "$pdf_preview_dark"
 
 favicon_dir="$temporary_dir/favicons"
-mapfile -t sender_addresses < <(
-  jq -r '[.selected_address, (.emails[].address), (.thread_messages[]? | select(.outgoing | not) | .address)] | unique[]' "$fixture"
-)
-cargo run --quiet --example generate-screenshot-favicons -- \
-  "$favicon_dir" "${sender_addresses[@]}"
+mkdir -p "$favicon_dir"
 
 prepare_data() {
   local output_name="$1"

@@ -1343,11 +1343,8 @@ mod tests {
             .build()
             .unwrap();
         let dir = tempfile::tempdir().unwrap();
-        let (favicons, _) = bounded_ui_channel();
         let (avatars, _) = bounded_ui_channel();
         let state = Rc::new(RefCell::new(InboxState::empty(
-            None,
-            UiSender::new(favicons, UiWake::new(app.as_weak(), |_| {})),
             None,
             UiSender::new(avatars, UiWake::new(app.as_weak(), |_| {})),
             false,
@@ -1520,11 +1517,8 @@ mod tests {
         };
         let scheduled = || runtime.block_on(core.scheduled_sends()).unwrap().len();
 
-        let (favicons, _) = bounded_ui_channel();
         let (avatars, _) = bounded_ui_channel();
         let state = Rc::new(RefCell::new(InboxState::empty(
-            None,
-            UiSender::new(favicons, UiWake::new(app.as_weak(), |_| {})),
             None,
             UiSender::new(avatars, UiWake::new(app.as_weak(), |_| {})),
             false,

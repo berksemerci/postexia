@@ -776,9 +776,6 @@ pub(super) fn restore_account_backup(
     app.set_notification_sound_enabled(settings.sound_enabled);
     app.set_unread_badge_enabled(settings.unread_badge_enabled);
     crate::settings_controller::apply_event_reminders(app, &settings);
-    app.global::<Updates>()
-        .set_enabled(settings.check_for_updates);
-    crate::updates::set_enabled(settings.check_for_updates);
     app.set_notification_scope(settings.notification_scope.clone().into());
     app.set_sync_interval_minutes(settings.sync_interval_minutes as i32);
     app.set_undo_send_seconds(i32::try_from(settings.undo_send_seconds.clamp(0, 30)).unwrap_or(10));
@@ -1779,8 +1776,6 @@ pub(super) fn register_data_management_callbacks(
                         &app,
                         &flectar_mail_core::models::Settings::default(),
                     );
-                    app.global::<Updates>().set_enabled(true);
-                    crate::updates::set_enabled(true);
                     app.set_notification_scope("important".into());
                     app.set_sync_interval_minutes(5);
                     app.set_undo_send_seconds(10);
@@ -1867,7 +1862,7 @@ mod tests {
             empty_junk_after_days: 30,
             ..Default::default()
         };
-        settings.translation.service = "deepl".into();
+        settings.translation.service = "model".into();
         settings.ai.url = "http://localhost:11434/v1".into();
         settings.ai.model = "local".into();
         let crafted = serde_json::json!({
@@ -1888,7 +1883,7 @@ mod tests {
         assert!(!settings.load_remote_images);
         assert_eq!(settings.empty_trash_after_days, 0);
         assert_eq!(settings.empty_junk_after_days, 30);
-        assert_eq!(settings.translation.service, "deepl");
+        assert_eq!(settings.translation.service, "model");
         assert_eq!(settings.ai.url, "http://localhost:11434/v1");
         assert_eq!(settings.ai.model, "local");
         assert_eq!(

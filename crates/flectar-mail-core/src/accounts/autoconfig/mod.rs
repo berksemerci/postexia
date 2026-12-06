@@ -1,21 +1,20 @@
 //! Finds a new account's server settings from its email address, the way
 //! the IETF mailmaint autoconfig draft (draft-ietf-mailmaint-autoconfig)
-//! orders the lookups: the mail provider's own configuration file, then
-//! Thunderbird's public provider database (ISPDB). All lookups start at
-//! once, and a result is used only when every lookup ranked above it has
-//! failed, as Thunderbird and Thunderbird for Android do.
+//! orders the lookups: the mail provider's own configuration file, over
+//! HTTPS. No third-party database is asked, and nothing goes over plain
+//! HTTP. All lookups start at once, and a result is used only when every
+//! lookup ranked above it has failed.
 //!
-//! When neither has the domain, the domain's mail server (MX) points to the
+//! When the domain has none, the domain's mail server (MX) points to the
 //! provider that hosts its mail, and that provider's configuration is looked
 //! up the same way (the draft's section 4.3).
 //!
 //! The calendar and contacts servers for an address are found the same
 //! way, or through the domain's DNS records for them (`dav`).
 //!
-//! A file fetched over plain HTTP could have been altered on the way, and a
-//! DNS answer could be forged, so such results are marked untrusted and the
-//! user confirms them before connecting (the draft's sections 5.1, 7.2 and
-//! 7.3).
+//! A DNS answer could be forged, so a provider found through the domain's
+//! MX record is marked untrusted and the user confirms it before connecting
+//! (the draft's sections 5.1, 7.2 and 7.3).
 
 mod dav;
 mod parse;
@@ -32,11 +31,7 @@ use crate::models::{ConnectionSecurity, MailProtocol};
 use crate::net::dns;
 use crate::net::proxy::{self, Owner, Route};
 
-/// Thunderbird's public provider database, as Thunderbird for Android, KMail
-/// and Evolution query it.
-const ISPDB: &str = "https://autoconfig.thunderbird.net/v1.1/";
 const PROVIDER_TIMEOUT: Duration = Duration::from_secs(5);
-const DATABASE_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// A mail server a configuration file names.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -72,8 +67,6 @@ pub(crate) struct Config {
 pub enum Source {
     /// The provider's own configuration file.
     Provider,
-    /// Thunderbird's provider database.
-    Database,
     /// The configuration of the provider whose server takes the domain's
     /// mail, found through the domain's MX record.
     MailHost,
@@ -83,9 +76,8 @@ pub enum Source {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Discovery {
     pub source: Source,
-    /// False when the file came over plain HTTP or was found through DNS,
-    /// so it could have been altered on the way. The user confirms such
-    /// settings first.
+    /// False when the file was found through DNS, which could have been
+    /// forged. The user confirms such settings first.
     pub trusted: bool,
     /// For `Source::MailHost`, the registrable domain of the server that
     /// takes the address's mail.
@@ -152,8 +144,7 @@ impl Lookup {
 }
 
 /// Where to look for `domain`'s configuration, highest priority first: the
-/// draft's URLs 1.1 to 1.4, Thunderbird's well-known URL over HTTP as
-/// Thunderbird and Thunderbird for Android still try it, then the database.
+/// draft's HTTPS URLs 1.1 to 1.3.
 /// The email address isn't sent: the draft makes it optional, and servers
 /// must answer without it.
 pub(crate) fn lookups(domain: &str) -> Vec<Lookup> {
@@ -170,15 +161,6 @@ pub(crate) fn lookups(domain: &str) -> Vec<Lookup> {
         provider(format!(
             "https://{domain}/.well-known/autoconfig/mail/config-v1.1.xml"
         )),
-        provider(format!("http://autoconfig.{domain}/mail/config-v1.1.xml")),
-        provider(format!(
-            "http://{domain}/.well-known/autoconfig/mail/config-v1.1.xml"
-        )),
-        Lookup {
-            url: format!("{ISPDB}{domain}"),
-            source: Source::Database,
-            timeout: DATABASE_TIMEOUT,
-        },
     ]
 }
 
@@ -199,9 +181,6 @@ pub(crate) fn mail_host_lookups(full: &str, base: &str) -> Vec<Lookup> {
                 PROVIDER_TIMEOUT,
             ));
         }
-    }
-    for domain in [full, base] {
-        lookups.push(lookup(format!("{ISPDB}{domain}"), DATABASE_TIMEOUT));
     }
     lookups.dedup();
     lookups

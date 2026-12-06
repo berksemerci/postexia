@@ -25,7 +25,7 @@ fn set_up(service: &str) -> TranslationSettings {
 #[test]
 fn the_bar_is_offered_for_languages_the_user_doesnt_read() {
     let languages = english_reader();
-    let settings = set_up(DEEPL);
+    let settings = set_up(LIBRETRANSLATE);
     let offer = offer_for(Some("de"), &settings, &languages);
     assert_eq!(
         offer,
@@ -50,7 +50,7 @@ fn the_bar_is_offered_for_languages_the_user_doesnt_read() {
     // The offer can be turned off.
     let quiet = TranslationSettings {
         offer: false,
-        ..set_up(DEEPL)
+        ..set_up(LIBRETRANSLATE)
     };
     assert!(!offer_for(Some("de"), &quiet, &languages).offer);
 }
@@ -82,23 +82,22 @@ fn always_and_never_decide_per_language() {
 #[test]
 fn the_target_is_the_chosen_language_else_the_app_s() {
     let languages = english_reader();
-    assert_eq!(wanted_target(&set_up(DEEPL), &languages), "en-US");
+    assert_eq!(wanted_target(&set_up(LIBRETRANSLATE), &languages), "en-US");
     let chosen = TranslationSettings {
         target: "pt-BR".into(),
-        ..set_up(DEEPL)
+        ..set_up(LIBRETRANSLATE)
     };
     assert_eq!(wanted_target(&chosen, &languages), "pt-BR");
     // A German speaker with a German target isn't offered German mail.
     let german = TranslationSettings {
         target: "de".into(),
-        ..set_up(DEEPL)
+        ..set_up(LIBRETRANSLATE)
     };
     assert!(!offer_for(Some("de"), &german, &languages).offer);
 }
 
 #[test]
 fn each_service_gets_its_own_code_for_a_language() {
-    let deepl = Service::deepl("k".into());
     let libre = Service::LibreTranslate {
         url: "https://lt.example".into(),
         key: String::new(),
@@ -108,20 +107,19 @@ fn each_service_gets_its_own_code_for_a_language() {
         model: "m".into(),
         key: String::new(),
     };
-    for (wanted, deepl_code, libre_code) in [
-        ("en", "en-US", "en"),
-        ("en-GB", "en-GB", "en"),
-        ("en_AU", "en-GB", "en"),
-        ("pt", "pt-BR", "pt"),
-        ("pt-PT", "pt-PT", "pt"),
-        ("pt-BR", "pt-BR", "pt-BR"),
-        ("zh-CN", "zh-Hans", "zh-Hans"),
-        ("zh_Hant", "zh-Hant", "zh-Hant"),
-        ("zh-TW", "zh-Hant", "zh-Hant"),
-        ("de-AT", "de", "de"),
-        ("nn", "nb", "nb"),
+    for (wanted, libre_code) in [
+        ("en", "en"),
+        ("en-GB", "en"),
+        ("en_AU", "en"),
+        ("pt", "pt"),
+        ("pt-PT", "pt"),
+        ("pt-BR", "pt-BR"),
+        ("zh-CN", "zh-Hans"),
+        ("zh_Hant", "zh-Hant"),
+        ("zh-TW", "zh-Hant"),
+        ("de-AT", "de"),
+        ("nn", "nb"),
     ] {
-        assert_eq!(service_target(&deepl, wanted, &[]), deepl_code, "{wanted}");
         assert_eq!(service_target(&libre, wanted, &[]), libre_code, "{wanted}");
     }
     assert_eq!(service_target(&model, "pt-BR", &[]), "pt-BR");
@@ -140,9 +138,9 @@ fn each_service_gets_its_own_code_for_a_language() {
             name: "Spanish (Latin American)".into(),
         },
     ];
-    assert_eq!(service_target(&deepl, "de-ch", &targets), "de-CH");
-    assert_eq!(service_target(&deepl, "de-AT", &targets), "de");
-    assert_eq!(service_target(&deepl, "es-MX", &targets), "es-419");
+    assert_eq!(service_target(&libre, "de-ch", &targets), "de-CH");
+    assert_eq!(service_target(&libre, "de-AT", &targets), "de");
+    assert_eq!(service_target(&libre, "es-MX", &targets), "es-419");
 }
 
 /// A core with account 1 and a message, id returned, with these bodies.
@@ -362,7 +360,6 @@ async fn without_a_service_nothing_is_offered_or_sent() {
     .unwrap();
     for settings in [
         set_up(""),
-        set_up(DEEPL),
         set_up(LIBRETRANSLATE),
         set_up(MODEL),
     ] {
@@ -385,7 +382,7 @@ async fn languages_go_on_one_list_at_most_and_keys_are_kept_per_service() {
     core.set_translation_settings(TranslationSettings {
         always: vec!["de-DE".into(), "de".into(), "fr".into()],
         never: vec!["FR".into(), "nn-NO".into()],
-        ..set_up(DEEPL)
+        ..set_up(LIBRETRANSLATE)
     })
     .await
     .unwrap();
@@ -403,18 +400,18 @@ async fn languages_go_on_one_list_at_most_and_keys_are_kept_per_service() {
     assert_eq!(saved.always, ["fr"]);
     assert_eq!(saved.never, ["nb"]);
 
-    assert!(!core.translation_key_saved(DEEPL.into()).await.unwrap());
-    core.set_translation_key(DEEPL.into(), " key:fx ".into())
+    assert!(!core.translation_key_saved(LIBRETRANSLATE.into()).await.unwrap());
+    core.set_translation_key(LIBRETRANSLATE.into(), " key:fx ".into())
         .await
         .unwrap();
     core.set_translation_key(MODEL.into(), "token".into())
         .await
         .unwrap();
-    assert!(core.translation_key_saved(DEEPL.into()).await.unwrap());
-    core.set_translation_key(DEEPL.into(), String::new())
+    assert!(core.translation_key_saved(LIBRETRANSLATE.into()).await.unwrap());
+    core.set_translation_key(LIBRETRANSLATE.into(), String::new())
         .await
         .unwrap();
-    assert!(!core.translation_key_saved(DEEPL.into()).await.unwrap());
+    assert!(!core.translation_key_saved(LIBRETRANSLATE.into()).await.unwrap());
     assert!(core.translation_key_saved(MODEL.into()).await.unwrap());
     assert!(
         core.set_translation_key("other".into(), "x".into())
@@ -434,14 +431,14 @@ fn old_translations_are_pruned_when_one_is_kept() {
         &conn,
         old,
         "en",
-        "deepl",
+        "libretranslate",
         Some("de"),
         Some("<p>x</p>"),
         None,
         now - KEPT_FOR_MS - 1,
     )
     .unwrap();
-    keep(&conn, new, "en", "deepl", None, None, Some("y"), now).unwrap();
+    keep(&conn, new, "en", "libretranslate", None, None, Some("y"), now).unwrap();
     let left: Vec<i64> = conn
         .prepare("SELECT message_id FROM message_translations")
         .unwrap()

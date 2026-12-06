@@ -55,11 +55,8 @@ fn drops_resolve_by_scope_not_by_mailbox_name() {
             Arc::new(flectar_mail_core::oauth::redirect::LoopbackRedirectBroker::default()),
         ))
         .unwrap();
-    let (favicons, _) = bounded_ui_channel();
     let (avatars, _) = bounded_ui_channel();
     let mut state = InboxState::empty(
-        None,
-        UiSender::new(favicons, UiWake::new(app.as_weak(), |_| {})),
         None,
         UiSender::new(avatars, UiWake::new(app.as_weak(), |_| {})),
         false,

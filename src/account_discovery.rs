@@ -214,7 +214,6 @@ fn apply(app: &AppWindow, email: &str, domain: &str, found: Option<&Discovery>) 
     notice.set_source(
         match discovery.source {
             Source::Provider => "provider",
-            Source::Database => "database",
             Source::MailHost => "mail-host",
         }
         .into(),
