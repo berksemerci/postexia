@@ -5025,7 +5025,6 @@ impl Core {
             }
         };
         tracing::info!(moved, "blocked a sender");
-        if newly_blocked {}
         Ok(BlockResult {
             address,
             action_ids,
@@ -5038,11 +5037,9 @@ impl Core {
         let Some(address) = repo::blocked::normalized(address) else {
             return Ok(());
         };
-        let unblocked = self
-            .db
+        self.db
             .write(move |conn| repo::blocked::unblock(conn, &address))
             .await?;
-        if unblocked {}
         Ok(())
     }
 
@@ -6171,7 +6168,6 @@ impl Core {
         for acc in touched_accounts {
             self.nudge(Some(acc), || SyncCmd::RunActions).await;
         }
-        if matches!(args.kind, ActionKind::Snooze | ActionKind::Unsnooze) {}
         if matches!(args.kind, ActionKind::Spam | ActionKind::NotSpam) {
             let ids = action_ids.clone();
             let moved = self

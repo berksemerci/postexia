@@ -559,12 +559,11 @@ async fn run(request: ActionRequest) -> ActionResult {
             return ActionResult::stopped(epoch, ids(), Stopped::Tells(message));
         }
     }
-    let result = collect_results(epoch, operations, move |target, operation| {
+    collect_results(epoch, operations, move |target, operation| {
         let core = core.clone();
         async move { operation.perform(&core, target).await }
     })
-    .await;
-    result
+    .await
 }
 
 /// What the moves and deletions of a batch would leave where it is because
