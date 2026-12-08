@@ -1374,11 +1374,10 @@ fn senders<'a>(mail: impl Iterator<Item = &'a NewMailNotification>) -> Vec<Strin
 fn message_alert(mail: &NewMailNotification, words: &FixedWords) -> Alert {
     let sender = mail.sender.trim();
     let subject = mail.subject.trim();
-    let delete = if mail.can_archive {
-        (Act::Archive, words.archive.clone())
-    } else {
-        (Act::Delete, words.delete.clone())
-    };
+    let mut actions = vec![(Act::MarkRead, words.mark_read.clone())];
+    if mail.can_archive {
+        actions.push((Act::Archive, words.archive.clone()));
+    }
     Alert {
         id: AlertId::Message {
             account_id: mail.account_id,
@@ -1406,7 +1405,7 @@ fn message_alert(mail: &NewMailNotification, words: &FixedWords) -> Alert {
             message_id: Some(mail.message_id),
             event: None,
         },
-        actions: vec![(Act::MarkRead, words.mark_read.clone()), delete],
+        actions,
     }
 }
 
@@ -2137,10 +2136,7 @@ mod tests {
         assert_eq!(alert.body, "(No subject)");
         assert_eq!(
             alert.actions,
-            vec![
-                (Act::MarkRead, "Mark as read".into()),
-                (Act::Delete, "Delete".into())
-            ]
+            vec![(Act::MarkRead, "Mark as read".into())]
         );
         assert_eq!(
             alert.open,

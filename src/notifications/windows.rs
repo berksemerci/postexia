@@ -573,7 +573,7 @@ fn toast_xml(alert: &Alert) -> String {
             xml.push_str(&format!(
                 r#"<action content="{}" arguments="{}" activationType="{activation}"/>"#,
                 xml_escape(label),
-                xml_escape(&payload(alert.open, *act)),
+                xml_escape(&signed_payload(alert.open, *act)),
             ));
         }
         xml.push_str("</actions>");
@@ -624,6 +624,102 @@ fn xml_escape(text: &str) -> String {
     escaped
 }
 
+/// Marks the toasts of this run: a toast's buttons carry a tag only this
+/// process can make, so another process, or a toast of an earlier run, cannot
+/// make the app act on a message.
+fn secret() -> &'static [u8; 32] {
+    static SECRET: std::sync::OnceLock<[u8; 32]> = std::sync::OnceLock::new();
+    SECRET.get_or_init(|| {
+        let mut secret = [0_u8; 32];
+        // SAFETY: the buffer is writable for its length.
+        let status = unsafe {
+            windows_sys::Win32::Security::Cryptography::ProcessPrng(
+                secret.as_mut_ptr(),
+                secret.len(),
+            )
+        };
+        // ProcessPrng cannot fail on current Windows; without randomness no
+        // tag could be trusted, so none is made.
+        assert!(status != 0, "no random bytes for the notification secret");
+        secret
+    })
+}
+
+/// HMAC-SHA256 (RFC 2104).
+fn hmac_sha256(key: &[u8], message: &[u8]) -> [u8; 32] {
+    use sha2::{Digest, Sha256};
+    const BLOCK: usize = 64;
+    let mut block = [0_u8; BLOCK];
+    if key.len() > BLOCK {
+        block[..32].copy_from_slice(&Sha256::digest(key));
+    } else {
+        block[..key.len()].copy_from_slice(key);
+    }
+    let mut inner = Sha256::new();
+    inner.update(block.map(|byte| byte ^ 0x36));
+    inner.update(message);
+    let mut outer = Sha256::new();
+    outer.update(block.map(|byte| byte ^ 0x5c));
+    outer.update(inner.finalize());
+    outer.finalize().into()
+}
+
+/// Compare without stopping at the first difference.
+fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
+    left.len() == right.len()
+        && left
+            .iter()
+            .zip(right)
+            .fold(0_u8, |difference, (a, b)| difference | (a ^ b))
+            == 0
+}
+
+const TAG_SEPARATOR: &str = ";tag=";
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+fn sign_with(key: &[u8], payload: String) -> String {
+    let tag = hex(&hmac_sha256(key, payload.as_bytes()));
+    format!("{payload}{TAG_SEPARATOR}{tag}")
+}
+
+/// The arguments of a button: its payload and a tag over it.
+fn signed_payload(route: super::Route, act: Act) -> String {
+    sign_with(secret(), payload(route, act))
+}
+
+fn verify_with(key: &[u8], arguments: &str) -> Option<(super::Route, Act)> {
+    let Some((unsigned, tag)) = arguments.rsplit_once(TAG_SEPARATOR) else {
+        let (route, act) = parse_payload(arguments)?;
+        // Only opening needs no tag.
+        return (act == Act::Open).then_some((route, act));
+    };
+    let (route, act) = parse_payload(unsigned)?;
+    let expected = hex(&hmac_sha256(key, unsigned.as_bytes()));
+    if constant_time_eq(expected.as_bytes(), tag.as_bytes()) {
+        Some((route, act))
+    } else {
+        tracing::debug!("notifications: a button's tag does not match, opening instead");
+        Some((route, Act::Open))
+    }
+}
+
+/// The route and request of a click; one without a valid tag only opens the
+/// app.
+fn verified_payload(arguments: &str) -> Option<(super::Route, Act)> {
+    match verify_with(secret(), arguments) {
+        Some(found) => Some(found),
+        None => {
+            let (route, _) = parse_payload(arguments.rsplit_once(TAG_SEPARATOR)?.0)
+                .or_else(|| parse_payload(arguments))?;
+            tracing::debug!("notifications: an untagged action opens the app instead");
+            Some((route, Act::Open))
+        }
+    }
+}
+
 /// Hands a click on a toast, or one of its buttons, to the app: COM calls it
 /// on the toast thread, in this process or in one COM started for it.
 #[implement(INotificationActivationCallback)]
@@ -642,7 +738,7 @@ impl INotificationActivationCallback_Impl for Activator_Impl {
         }
         // SAFETY: COM passes a NUL-terminated string valid for the call.
         let arguments = unsafe { invokedargs.to_string() }.unwrap_or_default();
-        if let Some((route, act)) = parse_payload(&arguments) {
+        if let Some((route, act)) = verified_payload(&arguments) {
             respond(Response {
                 route,
                 act,
@@ -777,6 +873,62 @@ fn elevated() -> bool {
 mod tests {
     use super::*;
 
+    const KEY: &[u8] = b"test key";
+
+    fn route() -> super::super::Route {
+        super::super::Route {
+            account_id: 2,
+            thread_id: Some(5),
+            message_id: Some(70),
+            event: None,
+        }
+    }
+
+    #[test]
+    fn hmac_matches_the_rfc_4231_vector() {
+        let tag = hmac_sha256(&[0x0b; 20], b"Hi There");
+        assert_eq!(
+            hex(&tag),
+            "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"
+        );
+    }
+
+    #[test]
+    fn a_tagged_action_verifies() {
+        let arguments = sign_with(KEY, payload(route(), Act::Archive));
+        assert_eq!(verify_with(KEY, &arguments), Some((route(), Act::Archive)));
+    }
+
+    #[test]
+    fn a_tampered_action_only_opens() {
+        let arguments = sign_with(KEY, payload(route(), Act::MarkRead));
+        let other_message = arguments.replace(";70;", ";71;");
+        let (found, act) = verify_with(KEY, &other_message).unwrap();
+        assert_eq!(act, Act::Open);
+        assert_eq!(found.message_id, Some(71));
+        let other_act = arguments.replace(";read;", ";delete;");
+        assert!(matches!(verify_with(KEY, &other_act), Some((_, Act::Open))));
+        let other_key = verify_with(b"another key", &arguments);
+        assert!(matches!(other_key, Some((_, Act::Open))));
+    }
+
+    #[test]
+    fn an_action_without_a_tag_is_not_carried_out() {
+        assert_eq!(verify_with(KEY, &payload(route(), Act::Delete)), None);
+        assert_eq!(
+            verify_with(KEY, &payload(route(), Act::Open)),
+            Some((route(), Act::Open))
+        );
+        let arguments = format!("{};tag=", payload(route(), Act::Delete));
+        assert!(matches!(verify_with(KEY, &arguments), Some((_, Act::Open))));
+    }
+
+    #[test]
+    fn the_buttons_of_a_toast_carry_tags() {
+        let xml = toast_xml(&alert(None, true));
+        assert!(xml.contains(";tag="));
+    }
+
     fn alert(account: Option<&str>, sound: bool) -> Alert {
         Alert {
             id: AlertId::Message {
@@ -844,8 +996,8 @@ mod tests {
         assert!(xml.contains(r#"scenario="reminder""#));
         assert!(xml.contains(&format!(r#"<audio src="{REMINDER_SOUND}"/>"#)));
         assert!(xml.contains(r#"<text>Room 4</text>"#));
-        assert!(xml.contains(r#"content="Join" arguments="postexa-notification:1;join;2;;;8;0;1762592400000" activationType="foreground""#));
-        assert!(xml.contains(r#"content="Dismiss" arguments="postexa-notification:1;dismiss;2;;;8;0;1762592400000" activationType="background""#));
+        assert!(xml.contains(r#"content="Join" arguments="postexa-notification:1;join;2;;;8;0;1762592400000;tag="#));
+        assert!(xml.contains(r#"content="Dismiss" arguments="postexa-notification:1;dismiss;2;;;8;0;1762592400000;tag="#));
         assert_eq!(
             tag_and_group(reminder.id),
             ("reminder-8-0".into(), REMINDERS_GROUP.into())
