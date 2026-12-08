@@ -19,10 +19,10 @@ unsafe extern "C" {
 /// every read.
 static LOGGED: AtomicI32 = AtomicI32::new(0);
 
-/// Install the metered reader. Call before `flectar_mail::run`, which starts
+/// Install the metered reader. Call before `postexa::run`, which starts
 /// the watch.
 pub(super) fn install() {
-    flectar_mail::platform::configure_metered(metered);
+    postexa::platform::configure_metered(metered);
 }
 
 /// Whether the default network is metered. A read that fails counts as not

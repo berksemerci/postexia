@@ -1,7 +1,7 @@
 [
     {
         "type": "git",
-        "url": "https://github.com/flectar/mail-sync-client",
+        "url": "https://github.com/berksemerci/postexa-sync-client",
         "commit": "f09489df8b9c7c870e95a0421ec1818d0ff1eaf6",
         "dest": "flatpak-cargo/git/mail-sync-client-f09489d"
     },
@@ -2998,55 +2998,55 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/mail-sync-client-f09489d/crates/flectar-mail-sync-client\" \"cargo/vendor/flectar-mail-sync-client\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/mail-sync-client-f09489d/crates/postexa-sync-client\" \"cargo/vendor/postexa-sync-client\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nname = \"flectar-mail-sync-client\"\ndescription = \"Client of Flectar Mail Sync: sessions, membership, pairing and record sync\"\nlicense = \"Apache-2.0\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.92\"\nrepository = \"https://github.com/flectar/mail-sync-client\"\n\n[dependencies]\nflectar-mail-sync-crypto = { features = [\"kem\"], path = \"crates/flectar-mail-sync-crypto\", version = \"0.1.0\" }\nflectar-mail-sync-proto = { path = \"crates/flectar-mail-sync-proto\", version = \"0.1.0\" }\nfutures-util = { version = \"0.3\", default-features = false, features = [\"std\"] }\nreqwest = { version = \"0.13\", default-features = false, features = [\"json\", \"stream\"] }\nserde = { version = \"1.0.229\", features = [\"derive\"] }\nserde_json = \"1\"\nthiserror = \"2\"\ntokio = { features = [\"sync\", \"time\", \"macros\", \"rt-multi-thread\", \"net\", \"signal\", \"sync\", \"time\"], version = \"1.53\" }\ntracing = \"0.1\"\nurl = \"2\"\nzeroize = { version = \"1.9\", features = [\"derive\"] }\n\n[dev-dependencies]\nrustls = { version = \"0.23\", default-features = false, features = [\"ring\", \"std\", \"tls12\"] }\ntokio = { features = [\"macros\", \"rt-multi-thread\", \"net\", \"macros\", \"rt-multi-thread\", \"net\", \"signal\", \"sync\", \"time\"], version = \"1.53\" }\n\n[lints.rust]\nunsafe_code = \"forbid\"\nmissing_debug_implementations = \"warn\"\n\n[lints.clippy]\ndbg_macro = \"warn\"\ntodo = \"warn\"\nunwrap_used = \"warn\"\n",
-        "dest": "cargo/vendor/flectar-mail-sync-client",
+        "contents": "[package]\nname = \"postexa-sync-client\"\ndescription = \"Client of Postexa Sync: sessions, membership, pairing and record sync\"\nlicense = \"Apache-2.0\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.92\"\nrepository = \"https://github.com/berksemerci/postexa-sync-client\"\n\n[dependencies]\npostexa-sync-crypto = { features = [\"kem\"], path = \"crates/postexa-sync-crypto\", version = \"0.1.0\" }\npostexa-sync-proto = { path = \"crates/postexa-sync-proto\", version = \"0.1.0\" }\nfutures-util = { version = \"0.3\", default-features = false, features = [\"std\"] }\nreqwest = { version = \"0.13\", default-features = false, features = [\"json\", \"stream\"] }\nserde = { version = \"1.0.229\", features = [\"derive\"] }\nserde_json = \"1\"\nthiserror = \"2\"\ntokio = { features = [\"sync\", \"time\", \"macros\", \"rt-multi-thread\", \"net\", \"signal\", \"sync\", \"time\"], version = \"1.53\" }\ntracing = \"0.1\"\nurl = \"2\"\nzeroize = { version = \"1.9\", features = [\"derive\"] }\n\n[dev-dependencies]\nrustls = { version = \"0.23\", default-features = false, features = [\"ring\", \"std\", \"tls12\"] }\ntokio = { features = [\"macros\", \"rt-multi-thread\", \"net\", \"macros\", \"rt-multi-thread\", \"net\", \"signal\", \"sync\", \"time\"], version = \"1.53\" }\n\n[lints.rust]\nunsafe_code = \"forbid\"\nmissing_debug_implementations = \"warn\"\n\n[lints.clippy]\ndbg_macro = \"warn\"\ntodo = \"warn\"\nunwrap_used = \"warn\"\n",
+        "dest": "cargo/vendor/postexa-sync-client",
         "dest-filename": "Cargo.toml"
     },
     {
         "type": "inline",
         "contents": "{\"package\": null, \"files\": {}}",
-        "dest": "cargo/vendor/flectar-mail-sync-client",
+        "dest": "cargo/vendor/postexa-sync-client",
         "dest-filename": ".cargo-checksum.json"
     },
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/mail-sync-client-f09489d/crates/flectar-mail-sync-crypto\" \"cargo/vendor/flectar-mail-sync-crypto\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/mail-sync-client-f09489d/crates/postexa-sync-crypto\" \"cargo/vendor/postexa-sync-crypto\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nname = \"flectar-mail-sync-crypto\"\ndescription = \"Key schedule, record sealing and signed membership operations of Flectar Mail Sync\"\nlicense = \"Apache-2.0\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.92\"\nrepository = \"https://github.com/flectar/mail-sync-client\"\n\n[dependencies]\nbip39 = { version = \"3.0\", default-features = false, features = [\"std\"] }\nchacha20poly1305 = \"0.11\"\ned25519-dalek = \"3.0\"\ngetrandom = \"0.4\"\nhkdf = \"0.13\"\nhpke = { optional = true, version = \"0.15.1\", default-features = false, features = [\"alloc\", \"getrandom\", \"mlkem\", \"x25519\", \"chacha\", \"hkdfsha2\"] }\nhmac = \"0.13\"\nsha2 = \"0.11\"\nthiserror = \"2\"\nzeroize = { version = \"1.9\", features = [\"derive\"] }\n\n[features]\nkem = [\"dep:hpke\"]\n\n[dev-dependencies]\nhex = \"0.4\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\nmissing_debug_implementations = \"warn\"\n\n[lints.clippy]\ndbg_macro = \"warn\"\ntodo = \"warn\"\nunwrap_used = \"warn\"\n",
-        "dest": "cargo/vendor/flectar-mail-sync-crypto",
+        "contents": "[package]\nname = \"postexa-sync-crypto\"\ndescription = \"Key schedule, record sealing and signed membership operations of Postexa Sync\"\nlicense = \"Apache-2.0\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.92\"\nrepository = \"https://github.com/berksemerci/postexa-sync-client\"\n\n[dependencies]\nbip39 = { version = \"3.0\", default-features = false, features = [\"std\"] }\nchacha20poly1305 = \"0.11\"\ned25519-dalek = \"3.0\"\ngetrandom = \"0.4\"\nhkdf = \"0.13\"\nhpke = { optional = true, version = \"0.15.1\", default-features = false, features = [\"alloc\", \"getrandom\", \"mlkem\", \"x25519\", \"chacha\", \"hkdfsha2\"] }\nhmac = \"0.13\"\nsha2 = \"0.11\"\nthiserror = \"2\"\nzeroize = { version = \"1.9\", features = [\"derive\"] }\n\n[features]\nkem = [\"dep:hpke\"]\n\n[dev-dependencies]\nhex = \"0.4\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\nmissing_debug_implementations = \"warn\"\n\n[lints.clippy]\ndbg_macro = \"warn\"\ntodo = \"warn\"\nunwrap_used = \"warn\"\n",
+        "dest": "cargo/vendor/postexa-sync-crypto",
         "dest-filename": "Cargo.toml"
     },
     {
         "type": "inline",
         "contents": "{\"package\": null, \"files\": {}}",
-        "dest": "cargo/vendor/flectar-mail-sync-crypto",
+        "dest": "cargo/vendor/postexa-sync-crypto",
         "dest-filename": ".cargo-checksum.json"
     },
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git/mail-sync-client-f09489d/crates/flectar-mail-sync-proto\" \"cargo/vendor/flectar-mail-sync-proto\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/mail-sync-client-f09489d/crates/postexa-sync-proto\" \"cargo/vendor/postexa-sync-proto\""
         ]
     },
     {
         "type": "inline",
-        "contents": "[package]\nname = \"flectar-mail-sync-proto\"\ndescription = \"Wire types of the Flectar Mail Sync protocol\"\nlicense = \"Apache-2.0\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.92\"\nrepository = \"https://github.com/flectar/mail-sync-client\"\n\n[dependencies]\nbase64 = \"0.23\"\nserde = { version = \"1.0.229\", features = [\"derive\"] }\n\n[dev-dependencies]\nserde_json = \"1\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\nmissing_debug_implementations = \"warn\"\n\n[lints.clippy]\ndbg_macro = \"warn\"\ntodo = \"warn\"\nunwrap_used = \"warn\"\n",
-        "dest": "cargo/vendor/flectar-mail-sync-proto",
+        "contents": "[package]\nname = \"postexa-sync-proto\"\ndescription = \"Wire types of the Postexa Sync protocol\"\nlicense = \"Apache-2.0\"\nversion = \"0.1.0\"\nedition = \"2024\"\nrust-version = \"1.92\"\nrepository = \"https://github.com/berksemerci/postexa-sync-client\"\n\n[dependencies]\nbase64 = \"0.23\"\nserde = { version = \"1.0.229\", features = [\"derive\"] }\n\n[dev-dependencies]\nserde_json = \"1\"\n\n[lints.rust]\nunsafe_code = \"forbid\"\nmissing_debug_implementations = \"warn\"\n\n[lints.clippy]\ndbg_macro = \"warn\"\ntodo = \"warn\"\nunwrap_used = \"warn\"\n",
+        "dest": "cargo/vendor/postexa-sync-proto",
         "dest-filename": "Cargo.toml"
     },
     {
         "type": "inline",
         "contents": "{\"package\": null, \"files\": {}}",
-        "dest": "cargo/vendor/flectar-mail-sync-proto",
+        "dest": "cargo/vendor/postexa-sync-proto",
         "dest-filename": ".cargo-checksum.json"
     },
     {
@@ -12554,7 +12554,7 @@
     },
     {
         "type": "inline",
-        "contents": "[source.vendored-sources]\ndirectory = \"cargo/vendor\"\n\n[source.crates-io]\nreplace-with = \"vendored-sources\"\n\n[source.\"https://github.com/flectar/mail-sync-client\"]\ngit = \"https://github.com/flectar/mail-sync-client\"\nreplace-with = \"vendored-sources\"\nrev = \"f09489df8b9c7c870e95a0421ec1818d0ff1eaf6\"\n",
+        "contents": "[source.vendored-sources]\ndirectory = \"cargo/vendor\"\n\n[source.crates-io]\nreplace-with = \"vendored-sources\"\n\n[source.\"https://github.com/berksemerci/postexa-sync-client\"]\ngit = \"https://github.com/berksemerci/postexa-sync-client\"\nreplace-with = \"vendored-sources\"\nrev = \"f09489df8b9c7c870e95a0421ec1818d0ff1eaf6\"\n",
         "dest": "cargo",
         "dest-filename": "config"
     }

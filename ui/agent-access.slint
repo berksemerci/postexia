@@ -64,16 +64,10 @@ export global AgentAccess {
     in-out property <bool> can-send;
     callback set-can-send(bool);
 
-    // Connecting an agent's app: the apps there are instructions for, the
-    // chosen one's text to paste, where it goes, and whether the app can
-    // take it from a link instead.
-    in property <[string]> clients;
-    in-out property <int> client-index;
+    // Connecting an agent's app: the command that starts the server, as
+    // text to paste, and a short hint.
     in property <string> setup-text;
     in property <string> setup-hint;
-    in property <string> install-label;
-    callback choose-client(int);
-    callback install();
 
     // The newest entries first.
     in property <[AgentActivityEntry]> activity;

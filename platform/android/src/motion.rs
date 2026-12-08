@@ -1,4 +1,4 @@
-//! Bridge to FlectarActivity.animationsRemoved for the Reduce motion
+//! Bridge to PostexaActivity.animationsRemoved for the Reduce motion
 //! setting.
 use jni::{
     JavaVM,
@@ -34,7 +34,7 @@ pub fn install(app: &slint::android::AndroidApp) -> Result<(), String> {
             activity: Mutex::new(activity),
         })
         .map_err(|_| "Reduce motion bridge already initialized")?;
-    flectar_mail::platform::configure_reduce_motion(|| match animations_removed() {
+    postexa::platform::configure_reduce_motion(|| match animations_removed() {
         Ok(removed) => removed,
         Err(error) => {
             tracing::warn!(%error, "could not read the animation setting");

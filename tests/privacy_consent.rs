@@ -2,10 +2,10 @@
 //! withdrawn from Settings > About, and only after a confirmation. Hosts
 //! without such a consent offer no withdrawal at all.
 
-use flectar_mail::{AccountRow, AppWindow, MotionSettings};
 use i_slint_core::accessibility::{AccessibilityAction, AccessibleStringProperty};
 use i_slint_core::item_tree::ItemRc;
 use i_slint_core::window::WindowInner;
+use postexa::{AccountRow, AppWindow, MotionSettings};
 use slint::platform::{
     Platform, WindowAdapter,
     software_renderer::{MinimalSoftwareWindow, RepaintBufferType},

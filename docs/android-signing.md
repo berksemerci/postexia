@@ -1,12 +1,12 @@
 # Android signing and updates
 
-Every published APK uses `com.flectar.mail` and the certificate pinned in
+Every published APK uses `io.github.berksemerci.Postexa` and the certificate pinned in
 `platform/android/app-signing-certificate.sha256`. This includes alpha, beta,
 release-candidate, and stable versions, starting with beta 1. Keep the original
 private key **and certificate** for the lifetime of this update path. Alpha 6
 and alpha 7 used different identities and cannot update to this one.
 
-The certificate's historical subject (`Flectar Mail Test`) and alias
+The certificate's historical subject (`Postexa Test`) and alias
 (`androiddebugkey`) are names, not a measure of key security. The pin identifies
 the actual certificate. Re-encrypting the existing keystore with a strong
 password keeps the certificate and private key unchanged.
@@ -21,8 +21,8 @@ From the repository root:
 
 ```bash
 python3 scripts/configure-android-signing.py \
-  "$HOME/.local/share/flectar-mail/android/alpha-signing.keystore" \
-  --output "$HOME/.local/share/flectar-mail/android/app-signing.p12" \
+  "$HOME/.local/share/postexa/android/alpha-signing.keystore" \
+  --output "$HOME/.local/share/postexa/android/app-signing.p12" \
   --upload
 ```
 
@@ -42,10 +42,10 @@ and sets these four **environment secrets**:
 
 | Secret | Value |
 | --- | --- |
-| `FLECTAR_ANDROID_KEYSTORE_BASE64` | Base64 encoding of the re-encrypted keystore |
-| `FLECTAR_ANDROID_KEYSTORE_PASSWORD` | New keystore password |
-| `FLECTAR_ANDROID_KEY_ALIAS` | Existing alias, normally `androiddebugkey` |
-| `FLECTAR_ANDROID_KEY_PASSWORD` | New private-key password; same as the store password for this PKCS12 file |
+| `POSTEXA_ANDROID_KEYSTORE_BASE64` | Base64 encoding of the re-encrypted keystore |
+| `POSTEXA_ANDROID_KEYSTORE_PASSWORD` | New keystore password |
+| `POSTEXA_ANDROID_KEY_ALIAS` | Existing alias, normally `androiddebugkey` |
+| `POSTEXA_ANDROID_KEY_PASSWORD` | New private-key password; same as the store password for this PKCS12 file |
 
 An existing environment's protection rules are preserved. An environment with
 no branch restrictions is rejected. Review the environment's allowed branches
@@ -53,13 +53,13 @@ and tags when configuring a different repository. An empty edit field on
 GitHub does not show whether a stored secret has a value: saved secret values
 are not returned for inspection. Base64 is encoding, not encryption.
 
-The old repository secret `FLECTAR_ANDROID_TEST_KEYSTORE_BASE64` belongs to
+The old repository secret `POSTEXA_ANDROID_TEST_KEYSTORE_BASE64` belongs to
 older workflow revisions. After the four environment secrets are configured
 and the new workflows are merged, remove the old repository secret so the
 same private key is no longer available outside the protected environment:
 
 ```bash
-gh secret delete FLECTAR_ANDROID_TEST_KEYSTORE_BASE64 --repo flectar/mail
+gh secret delete POSTEXA_ANDROID_TEST_KEYSTORE_BASE64 --repo berksemerci/postexa
 ```
 
 Do not dispatch releases from older workflow revisions after this migration;
@@ -71,7 +71,7 @@ If upload fails after the new file was created, retry without re-encrypting:
 
 ```bash
 python3 scripts/configure-android-signing.py \
-  "$HOME/.local/share/flectar-mail/android/app-signing.p12" --upload
+  "$HOME/.local/share/postexa/android/app-signing.p12" --upload
 ```
 
 Enter the **new** password this time. To update the secrets manually after
@@ -79,11 +79,11 @@ configuring the environment:
 
 ```bash
 set -o pipefail
-base64 < "$HOME/.local/share/flectar-mail/android/app-signing.p12" |
-  gh secret set FLECTAR_ANDROID_KEYSTORE_BASE64 --repo flectar/mail --env android-release
-gh secret set FLECTAR_ANDROID_KEYSTORE_PASSWORD --repo flectar/mail --env android-release
-gh secret set FLECTAR_ANDROID_KEY_ALIAS --repo flectar/mail --env android-release
-gh secret set FLECTAR_ANDROID_KEY_PASSWORD --repo flectar/mail --env android-release
+base64 < "$HOME/.local/share/postexa/android/app-signing.p12" |
+  gh secret set POSTEXA_ANDROID_KEYSTORE_BASE64 --repo berksemerci/postexa --env android-release
+gh secret set POSTEXA_ANDROID_KEYSTORE_PASSWORD --repo berksemerci/postexa --env android-release
+gh secret set POSTEXA_ANDROID_KEY_ALIAS --repo berksemerci/postexa --env android-release
+gh secret set POSTEXA_ANDROID_KEY_PASSWORD --repo berksemerci/postexa --env android-release
 ```
 
 The final three commands prompt for the corresponding value. Do not pass
@@ -150,8 +150,8 @@ is only the default branch and `v*` tags, and an approval for every run.
 
 | Secret | Value |
 | --- | --- |
-| `FLECTAR_PLAY_UPLOAD_KEYSTORE_BASE64` | Base64 encoding of the upload keystore (PKCS12, alias `upload`) |
-| `FLECTAR_PLAY_UPLOAD_KEYSTORE_PASSWORD` | Its password, which is also the key's |
+| `POSTEXA_PLAY_UPLOAD_KEYSTORE_BASE64` | Base64 encoding of the upload keystore (PKCS12, alias `upload`) |
+| `POSTEXA_PLAY_UPLOAD_KEYSTORE_PASSWORD` | Its password, which is also the key's |
 
 Keep the upload keystore and its password in the same backup as the app
 signing key. Unlike the app signing key, an upload key that is lost or leaked
@@ -166,7 +166,7 @@ Developer API, with the notes in
 still counts the app as a draft, because it has never been published, it takes
 only draft releases, and the release then waits in Play Console to be rolled
 out. The track `none` only builds it, and the `.aab` stays in the
-`flectar-mail-google-play-<version>` artifact either way. Production stays a
+`postexa-google-play-<version>` artifact either way. Production stays a
 step in Play Console, where a release that passed testing is promoted. Play
 and GitHub share the version sequence above, and Play accepts each version
 code only once.
@@ -184,16 +184,16 @@ changes that are already in review.
 The workflows sign in through Workload Identity Federation, so there's no
 Google key to store or leak. Google exchanges the GitHub token of a job in
 this repository's `google-play` environment for a short-lived token of the
-service account `play-publisher@flectar-mail.iam.gserviceaccount.com`, in the
-Google Cloud project `flectar-mail`.
+service account `play-publisher@postexa.iam.gserviceaccount.com`, in the
+Google Cloud project `postexa`.
 
 | Environment variable | Value |
 | --- | --- |
-| `FLECTAR_PLAY_WORKLOAD_IDENTITY_PROVIDER` | `projects/<project number>/locations/global/workloadIdentityPools/github/providers/flectar-mail` |
-| `FLECTAR_PLAY_SERVICE_ACCOUNT` | `play-publisher@flectar-mail.iam.gserviceaccount.com` |
+| `POSTEXA_PLAY_WORKLOAD_IDENTITY_PROVIDER` | `projects/<project number>/locations/global/workloadIdentityPools/github/providers/postexa` |
+| `POSTEXA_PLAY_SERVICE_ACCOUNT` | `play-publisher@postexa.iam.gserviceaccount.com` |
 
 In Play Console, under **Manage account › Users and permissions**, the
-service account has no account permissions. For Flectar Mail it may view app
+service account has no account permissions. For Postexa it may view app
 information, manage the store presence, release to testing tracks and manage
 testing tracks, but not release to production. Until the app's first
 production release it also needs **Edit and delete draft apps**, because
@@ -208,23 +208,23 @@ Play Console with those permissions, and set the two variables from what it
 prints.
 
 ```bash
-PROJECT_ID=flectar-mail
+PROJECT_ID=postexa
 gcloud config set project "$PROJECT_ID"
 gcloud services enable androidpublisher.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com
-gcloud iam service-accounts create play-publisher --display-name="Flectar Mail Play publisher"
+gcloud iam service-accounts create play-publisher --display-name="Postexa Play publisher"
 gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
-gcloud iam workload-identity-pools providers create-oidc flectar-mail \
+gcloud iam workload-identity-pools providers create-oidc postexa \
   --location=global \
   --workload-identity-pool=github \
-  --display-name="flectar/mail" \
+  --display-name="berksemerci/postexa" \
   --issuer-uri="https://token.actions.githubusercontent.com" \
   --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.environment=assertion.environment" \
-  --attribute-condition="assertion.repository == 'flectar/mail' && assertion.environment == 'google-play'"
+  --attribute-condition="assertion.repository == 'berksemerci/postexa' && assertion.environment == 'google-play'"
 PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
 gcloud iam service-accounts add-iam-policy-binding "play-publisher@$PROJECT_ID.iam.gserviceaccount.com" \
   --role=roles/iam.workloadIdentityUser \
-  --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/flectar/mail"
-echo "projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/flectar-mail"
+  --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/berksemerci/postexa"
+echo "projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/postexa"
 ```
 
 Before shipping, verify an actual update on an emulator or test device:

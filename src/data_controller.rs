@@ -7,8 +7,8 @@
 
 use super::*;
 use chrono::Utc;
-use flectar_mail_core::accounts::{backup as account_backup, mailbox_key};
-use flectar_mail_core::models::{
+use postexa_core::accounts::{backup as account_backup, mailbox_key};
+use postexa_core::models::{
     MIN_WORKSPACE_LIST_PANE_WIDTH, MailExport, PortableAccountConfig, Settings,
     normalized_workspace_list_pane_width,
 };
@@ -162,7 +162,7 @@ fn storage_category(root: StorageRoot, relative: &std::path::Path) -> usize {
                 .file_name()
                 .and_then(|name| name.to_str())
                 .is_some_and(|name| {
-                    ["flectar-mail.db", "flectar-calendar.db", "flectar-files.db"]
+                    ["postexa.db", "postexa-calendar.db", "postexa-files.db"]
                         .iter()
                         .any(|database| {
                             name == *database
@@ -328,7 +328,7 @@ fn storage_rows(scan: &StorageScan) -> Vec<StorageUsageRow> {
         .collect()
 }
 
-/// Outcome of restoring a Flectar account backup.
+/// Outcome of restoring a Postexa account backup.
 pub(super) struct BackupRestore {
     pub(super) imported: usize,
     /// Accounts in the backup that this device already had.
@@ -337,12 +337,12 @@ pub(super) struct BackupRestore {
     pub(super) preferences: bool,
 }
 
-/// Restores a Flectar Mail account backup: account settings, profiles,
+/// Restores a Postexa account backup: account settings, profiles,
 /// colors, and preferences. Existing accounts are kept unchanged.
 /// The preferences a backup brings back into `settings`. A backup is only a
 /// file anyone can make, so none of them weakens privacy.
 fn restore_preferences(
-    settings: &mut flectar_mail_core::models::Settings,
+    settings: &mut postexa_core::models::Settings,
     preferences: &serde_json::Value,
 ) {
     if let Some(theme) = preferences.get("theme").and_then(|value| value.as_str())
@@ -359,7 +359,7 @@ fn restore_preferences(
     if let Some(icon) = preferences
         .get("appIcon")
         .and_then(|value| value.as_str())
-        .and_then(flectar_mail_core::models::AppIcon::parse)
+        .and_then(postexa_core::models::AppIcon::parse)
     {
         settings.app_icon = icon;
     }
@@ -405,28 +405,28 @@ fn restore_preferences(
     if let Some(preference) = preferences
         .get("messageAppearance")
         .and_then(|value| value.as_str())
-        .and_then(flectar_mail_core::models::MessageAppearance::parse)
+        .and_then(postexa_core::models::MessageAppearance::parse)
     {
         settings.message_appearance = preference;
     }
     if let Some(size) = preferences
         .get("interfaceTextSize")
         .and_then(|value| value.as_str())
-        .and_then(flectar_mail_core::models::InterfaceTextSize::parse)
+        .and_then(postexa_core::models::InterfaceTextSize::parse)
     {
         settings.interface_text_size = size;
     }
     if let Some(preference) = preferences
         .get("reduceMotion")
         .and_then(|value| value.as_str())
-        .and_then(flectar_mail_core::models::ReduceMotion::parse)
+        .and_then(postexa_core::models::ReduceMotion::parse)
     {
         settings.reduce_motion = preference;
     }
     if let Some(policy) = preferences
         .get("readReceipts")
         .and_then(|value| value.as_str())
-        .and_then(flectar_mail_core::models::ReadReceiptPolicy::parse)
+        .and_then(postexa_core::models::ReadReceiptPolicy::parse)
         // A backup, which is only a file anyone can make, never lets
         // receipts go out more readily than they do now.
         && receipt_eagerness(policy) <= receipt_eagerness(settings.read_receipts)
@@ -465,7 +465,7 @@ fn restore_preferences(
     if let Some(format) = preferences
         .get("timeFormat")
         .and_then(|value| value.as_str())
-        .and_then(flectar_mail_core::models::TimeFormat::parse)
+        .and_then(postexa_core::models::TimeFormat::parse)
     {
         settings.time_format = format;
     }
@@ -530,7 +530,7 @@ fn restore_preferences(
     // settings come back only for the server already set up, and no
     // more languages get translated without asking.
     if let Some(mut translation) = preferences.get("translation").and_then(|value| {
-        serde_json::from_value::<flectar_mail_core::models::TranslationSettings>(value.clone()).ok()
+        serde_json::from_value::<postexa_core::models::TranslationSettings>(value.clone()).ok()
     }) && translation.service == settings.translation.service
         && translation.libretranslate_url.trim() == settings.translation.libretranslate_url.trim()
     {
@@ -541,7 +541,7 @@ fn restore_preferences(
         settings.translation = translation;
     }
     if let Some(ai) = preferences.get("ai").and_then(|value| {
-        serde_json::from_value::<flectar_mail_core::models::AiSettings>(value.clone()).ok()
+        serde_json::from_value::<postexa_core::models::AiSettings>(value.clone()).ok()
     }) && ai.url.trim() == settings.ai.url.trim()
     {
         settings.ai = ai;
@@ -587,8 +587,8 @@ fn restore_preferences(
 }
 
 /// How readily read receipts go out under `policy`.
-fn receipt_eagerness(policy: flectar_mail_core::models::ReadReceiptPolicy) -> u8 {
-    use flectar_mail_core::models::ReadReceiptPolicy;
+fn receipt_eagerness(policy: postexa_core::models::ReadReceiptPolicy) -> u8 {
+    use postexa_core::models::ReadReceiptPolicy;
     match policy {
         ReadReceiptPolicy::Never => 0,
         ReadReceiptPolicy::Ask => 1,
@@ -611,7 +611,7 @@ pub(super) fn restore_account_backup(
         let backup: serde_json::Value =
             serde_json::from_slice(bytes).map_err(|error| format!("invalid JSON: {error}"))?;
         if backup.get("format").and_then(|value| value.as_str()) != Some(account_backup::FORMAT) {
-            return Err("this is not a Flectar Mail account backup".into());
+            return Err("this is not a Postexa account backup".into());
         }
         let Some(version) = backup.get("version").and_then(|value| value.as_u64()) else {
             return Err("this backup version is not supported".into());
@@ -799,7 +799,7 @@ fn backup_dialog(app: &AppWindow, title: UiMessage) -> documents::DocumentDialog
     documents::DocumentDialog {
         title: translated(app, &title).to_string(),
         filter: Some((
-            translated(app, &UiMessage::plain("Flectar Mail backup")).to_string(),
+            translated(app, &UiMessage::plain("Postexa backup")).to_string(),
             &["json"],
         )),
         directory: None,
@@ -814,7 +814,7 @@ async fn pick_database_snapshot_path(title: String) -> Option<PathBuf> {
         .await
         .map(|directory| {
             directory.path().join(format!(
-                "flectar-mail-snapshot-{}",
+                "postexa-snapshot-{}",
                 Local::now().format("%Y-%m-%d-%H%M%S")
             ))
         })
@@ -866,7 +866,7 @@ async fn stage_database_snapshot(
             .await
             .map_err(|error| format!("creating {}: {error}", root.display()))?;
         let name = format!(
-            "flectar-mail-snapshot-{}",
+            "postexa-snapshot-{}",
             Local::now().format("%Y-%m-%d-%H%M%S")
         );
         let directory = root.join(&name);
@@ -880,7 +880,7 @@ async fn stage_database_snapshot(
             archive_directory(
                 &directory,
                 &archive_for_zip,
-                flectar_mail_core::files::MAX_TRANSFER as u64,
+                postexa_core::files::MAX_TRANSFER as u64,
             )
         })
         .await
@@ -1046,7 +1046,7 @@ async fn stage_mail_export(
             archive_directory(
                 &directory,
                 &archive_for_zip,
-                flectar_mail_core::files::MAX_TRANSFER as u64,
+                postexa_core::files::MAX_TRANSFER as u64,
             )
         })
         .await
@@ -1144,11 +1144,11 @@ fn register_mail_export(
         let name = match accounts.as_slice() {
             [] => return,
             [(_, email)] => format!(
-                "flectar-mail-{}-{}",
+                "postexa-{}-{}",
                 export_folder_name(email),
                 Local::now().format("%Y-%m-%d-%H%M%S")
             ),
-            _ => format!("flectar-mail-{}", Local::now().format("%Y-%m-%d-%H%M%S")),
+            _ => format!("postexa-{}", Local::now().format("%Y-%m-%d-%H%M%S")),
         };
         // Everything after the picker; the desktop picker hands it the folder.
         let start = {
@@ -1332,7 +1332,7 @@ pub(super) fn register_data_management_callbacks(
         let paths = storage_paths.clone();
         let weak = app.as_weak();
         let spawn = std::thread::Builder::new()
-            .name("flectar-storage-scan".into())
+            .name("postexa-storage-scan".into())
             .spawn(move || {
                 let Some(scan) = scan_storage(&paths, &worker_generation, ticket) else {
                     return;
@@ -1474,10 +1474,10 @@ pub(super) fn register_data_management_callbacks(
             }
         };
         let name = format!(
-            "flectar-mail-backup-{}.json",
+            "postexa-backup-{}.json",
             Local::now().format("%Y-%m-%d")
         );
-        let dialog = backup_dialog(&app, UiMessage::plain("Export Flectar Mail account backup"));
+        let dialog = backup_dialog(&app, UiMessage::plain("Export Postexa account backup"));
         let request = documents::export_bytes(
             documents_for_backup.clone(),
             paths_for_backup.temp_dir(),
@@ -1709,7 +1709,7 @@ pub(super) fn register_data_management_callbacks(
                         state.selected_id = None;
                         state.rendered_id = None;
                         state.using_core = true;
-                        state.mark_read = flectar_mail_core::models::MarkRead::Immediately;
+                        state.mark_read = postexa_core::models::MarkRead::Immediately;
                     }
                     refresh_connected_accounts(&app, &data_reset_state);
                     let _ = render_current(&app, &data_reset_state, &data_reset_runtime);
@@ -1750,7 +1750,7 @@ pub(super) fn register_data_management_callbacks(
                     crate::text_size::apply(&app, Default::default());
                     crate::corners::apply(&app, Default::default());
                     app.global::<crate::ReadReceipts>().set_policy(
-                        flectar_mail_core::models::ReadReceiptPolicy::default()
+                        postexa_core::models::ReadReceiptPolicy::default()
                             .as_str()
                             .into(),
                     );
@@ -1774,7 +1774,7 @@ pub(super) fn register_data_management_callbacks(
                     app.set_unread_badge_enabled(true);
                     crate::settings_controller::apply_event_reminders(
                         &app,
-                        &flectar_mail_core::models::Settings::default(),
+                        &postexa_core::models::Settings::default(),
                     );
                     app.set_notification_scope("important".into());
                     app.set_sync_interval_minutes(5);
@@ -1795,7 +1795,7 @@ pub(super) fn register_data_management_callbacks(
                     app.set_storage_usage(ModelRc::default());
                     app.invoke_load_storage_usage();
                     app.set_sync_status(UiMessage::plain(
-                        "All local Flectar Mail data was deleted.",
+                        "All local Postexa data was deleted.",
                     ));
                 }
                 Err(error) => app.set_sync_status(UiMessage::detail(
@@ -1833,8 +1833,8 @@ pub(super) fn register_data_management_callbacks(
 /// the delay choices say only on or off.
 fn exported_mark_read(
     preferences: &serde_json::Value,
-) -> Option<flectar_mail_core::models::MarkRead> {
-    use flectar_mail_core::models::MarkRead;
+) -> Option<postexa_core::models::MarkRead> {
+    use postexa_core::models::MarkRead;
     match preferences.get("markRead") {
         Some(choice) => choice.as_str().and_then(MarkRead::parse),
         None => preferences
@@ -1856,7 +1856,7 @@ mod tests {
 
     #[test]
     fn a_backup_never_weakens_privacy() {
-        use flectar_mail_core::models::{ReadReceiptPolicy, Settings};
+        use postexa_core::models::{ReadReceiptPolicy, Settings};
         let mut settings = Settings {
             read_receipts: ReadReceiptPolicy::Ask,
             empty_junk_after_days: 30,
@@ -1906,7 +1906,7 @@ mod tests {
 
     #[test]
     fn backups_old_and_new_say_when_messages_count_as_read() {
-        use flectar_mail_core::models::MarkRead;
+        use postexa_core::models::MarkRead;
         let read = |json: &str| exported_mark_read(&serde_json::from_str(json).unwrap());
         assert_eq!(
             read(r#"{"markRead":"afterFiveSeconds"}"#),
@@ -2027,10 +2027,10 @@ mod tests {
     #[test]
     fn storage_database_category_requires_exact_database_or_sidecar() {
         for name in [
-            "flectar-mail.db",
-            "flectar-calendar.db-wal",
-            "flectar-files.db-shm",
-            "flectar-mail.db-journal",
+            "postexa.db",
+            "postexa-calendar.db-wal",
+            "postexa-files.db-shm",
+            "postexa.db-journal",
         ] {
             assert_eq!(
                 storage_category(StorageRoot::Data, name.as_ref()),
@@ -2038,9 +2038,9 @@ mod tests {
             );
         }
         for name in [
-            "flectar-mail.db.backup",
-            "flectar-files.db-old",
-            "other/flectar-mail.db",
+            "postexa.db.backup",
+            "postexa-files.db-old",
+            "other/postexa.db",
         ] {
             assert_eq!(
                 storage_category(StorageRoot::Data, name.as_ref()),

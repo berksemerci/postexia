@@ -1,7 +1,7 @@
 //! AI agents using mail through the Model Context Protocol (#237).
 //!
-//! `flectar-mail mcp` is a bridge that an agent's app starts. It speaks MCP
-//! over stdio and forwards each tool call to the running Flectar Mail over a
+//! `postexa mcp` is a bridge that an agent's app starts. It speaks MCP
+//! over stdio and forwards each tool call to the running Postexa over a
 //! local endpoint only this user can open, which the app opens only while
 //! agent access is on in Settings. So there is still one sync engine and one
 //! database writer, and the app alone decides what each call may see.
@@ -16,7 +16,7 @@ pub(crate) mod tools;
 pub use bridge::run_bridge_if_requested;
 pub(crate) use settings::register as register_settings;
 
-use flectar_mail_core::Core;
+use postexa_core::Core;
 use std::{
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
@@ -194,7 +194,7 @@ mod tests {
     fn the_user_checks_one_draft_an_agent_asks_to_send_at_a_time() {
         let reviews = Reviews::new();
         assert_eq!(
-            reviews.request(7, "Claude".into()),
+            reviews.request(7, "Assistant".into()),
             Err(ReviewRefused::NoComposer),
             "nothing can show it yet"
         );
@@ -204,27 +204,27 @@ mod tests {
             seen.lock().unwrap().push((draft_id, agent));
         }));
 
-        assert_eq!(reviews.request(7, "Claude".into()), Ok(()));
+        assert_eq!(reviews.request(7, "Assistant".into()), Ok(()));
         // Asked again, it comes forward again.
-        assert_eq!(reviews.request(7, "Claude".into()), Ok(()));
+        assert_eq!(reviews.request(7, "Assistant".into()), Ok(()));
         assert_eq!(
-            reviews.request(8, "Codex".into()),
+            reviews.request(8, "Helper".into()),
             Err(ReviewRefused::Checking(7))
         );
         // Another draft's end leaves this one in review.
         reviews.ended(8);
         assert_eq!(
-            reviews.request(8, "Codex".into()),
+            reviews.request(8, "Helper".into()),
             Err(ReviewRefused::Checking(7))
         );
         reviews.ended(7);
-        assert_eq!(reviews.request(8, "Codex".into()), Ok(()));
+        assert_eq!(reviews.request(8, "Helper".into()), Ok(()));
         assert_eq!(
             *opened.lock().unwrap(),
             [
-                (7, "Claude".into()),
-                (7, "Claude".into()),
-                (8, "Codex".into())
+                (7, "Assistant".into()),
+                (7, "Assistant".into()),
+                (8, "Helper".into())
             ]
         );
     }

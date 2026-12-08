@@ -1,4 +1,4 @@
-# Flectar Mail features
+# Postexa features
 
 A closer look at what the [README](../README.md) summarizes.
 
@@ -37,7 +37,7 @@ A closer look at what the [README](../README.md) summarizes.
 - [Translation](#translation)
 - [AI](#ai)
 - [AI agents](#ai-agents)
-- [Flectar Mail Sync](#flectar-mail-sync)
+- [Postexa Sync](#postexa-sync)
 - [Storage and backups](#storage-and-backups)
 - [Network and proxies](#network-and-proxies)
 - [Importing accounts and mail](#importing-accounts-and-mail)
@@ -95,7 +95,7 @@ list at that message when it is far down, with **Show earlier mail** above it.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../resources/screenshots/desktop-thread-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../resources/screenshots/desktop-thread-light.png">
-  <img src="../resources/screenshots/desktop-thread-light.png" alt="Flectar Mail conversation with incoming and replied messages">
+  <img src="../resources/screenshots/desktop-thread-light.png" alt="Postexa conversation with incoming and replied messages">
 </picture>
 
 ## Tabs
@@ -104,7 +104,7 @@ Keep several places open at once with browser-style tabs. Each tab remembers
 its own place: a mailbox, search, or open conversation, the calendar,
 contacts, files, or Settings, along with how far you scrolled the list and the
 message you were reading. Pick up where you left off the next time you open
-Flectar Mail.
+Postexa.
 
 | Action | How |
 | --- | --- |
@@ -128,7 +128,7 @@ Settings → General.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../resources/screenshots/desktop-tabs-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../resources/screenshots/desktop-tabs-light.png">
-  <img src="../resources/screenshots/desktop-tabs-light.png" alt="Flectar Mail with tabs for several conversations, the calendar, contacts, and files">
+  <img src="../resources/screenshots/desktop-tabs-light.png" alt="Postexa with tabs for several conversations, the calendar, contacts, and files">
 </picture>
 
 ## Conversation windows
@@ -178,7 +178,7 @@ or in folders it doesn't download. Each account's server brings up to 25 such
 messages, newest first, with any of its matches here that it passed on the
 way, and **Search further** brings the next. The messages come as their
 headers, and a message's text when it's opened. The list then shows them with
-the results here, in date order, until Flectar Mail quits. IMAP, JMAP and
+the results here, in date order, until Postexa quits. IMAP, JMAP and
 Gmail accounts can be searched this way, but not POP3 accounts or mail kept
 only on this device. IMAP servers can't look for attachments or file names,
 so with `has:attachment` or `filename:` their results also have mail without
@@ -195,7 +195,7 @@ search can show in one profile or in all of them.
 
 ## Checking for mail
 
-Flectar Mail checks every account for new mail on its own: as soon as the
+Postexa checks every account for new mail on its own: as soon as the
 server announces new mail, where it can, and otherwise every 5 minutes, or as
 often as **Check for new mail** in Settings → General says. To check now, press
 F5 for the accounts the mail view shows, or Shift+F5 or the refresh button
@@ -210,7 +210,7 @@ account's name in the sidebar; while motion is reduced, it pulses in place. When
 the server doesn't accept an account's sign-in, or its checks keep failing for a
 minute, a red marker takes its place. Click or tap the marker to see why, with
 **Try again** to check right away, or **Sign in again** when the sign-in needs
-renewing. After a check you asked for, the marker shows at once. Flectar Mail
+renewing. After a check you asked for, the marker shows at once. Postexa
 keeps trying a failing account on its own, and the marker goes away with the
 next check that works. When the sidebar is hidden, as on a phone, a red dot on
 the folders button says an account has a problem.
@@ -224,8 +224,8 @@ sidebar opens Settings on that card.
 Each account can check at its own pace. In its card in Settings → Accounts,
 **Check for new mail** keeps the interval from Settings → General, or checks
 every minute, 5, 15 or 30 minutes, or every hour, or only when the app starts
-and when you ask. **Instant updates** lets an IMAP or JMAP server tell Flectar
-Mail of new mail as soon as it arrives. Turned off, the account checks at its
+and when you ask. **Instant updates** lets an IMAP or JMAP server tell Postexa
+of new mail as soon as it arrives. Turned off, the account checks at its
 interval, which saves battery and data, and helps with a server that drops
 waiting connections. An account that checks only when you ask doesn't wait for
 updates either. **Server timeout** sets how long an IMAP, POP3 or JMAP account
@@ -254,9 +254,9 @@ cellular data, a hotspot or Low Data Mode, Android and HarmonyOS from mobile
 data or a network marked as metered, and Linux from the desktop portal or
 NetworkManager.
 
-A server can ask Flectar Mail to slow down, when an account has too many
+A server can ask Postexa to slow down, when an account has too many
 connections open or makes too many requests, or while another app is using a
-POP3 mailbox. Flectar Mail then waits before it asks that server again, for as
+POP3 mailbox. Postexa then waits before it asks that server again, for as
 long as the server said, or else for a minute that grows while the server keeps
 asking, up to an hour, and a little longer or shorter for each account so they
 don't all return at once. The account shows **Waiting for the server** with the
@@ -264,7 +264,7 @@ time it checks again, and a marker beside its name explains why. **Try now**
 checks at once, unless the server named its wait, as Gmail and Exchange often
 do. Asking again early would only make that wait longer. Changes you make
 meanwhile wait too and go to the server once it's ready. When an IMAP server
-turns down a connection for having too many open, Flectar Mail opens one fewer
+turns down a connection for having too many open, Postexa opens one fewer
 for downloading in the background from then on. When many accounts start
 together, they take turns connecting, and a few at a time download their older
 mail. When a server refuses an account's sign-in, as after its password
@@ -275,7 +275,7 @@ in. Signing in again, or opening a message, tries at once.
 
 ## Server settings for new accounts
 
-When you type the address of a new IMAP, POP3 or JMAP account, Flectar Mail
+When you type the address of a new IMAP, POP3 or JMAP account, Postexa
 looks up its servers. It asks the address's domain for its own configuration
 file, over HTTPS first and then over plain HTTP, and otherwise looks the domain
 up in the public provider database at autoconfig.thunderbird.net. When neither
@@ -312,7 +312,7 @@ account that sends, and it's never asked for read receipts. Its answers to
 invitations stay in its calendar without a reply by mail, it can't invite
 anyone, and it leaves a mailing list only through the list's web page.
 
-**IMAP sign-in**, **POP3 sign-in** and **SMTP sign-in** choose how Flectar Mail
+**IMAP sign-in**, **POP3 sign-in** and **SMTP sign-in** choose how Postexa
 signs in to each server. **Automatic** uses SASL PLAIN where the server offers
 it and the plain login command otherwise, or when PLAIN fails. **PLAIN** and
 **LOGIN** (**USER/PASS** for POP3) use only that way, for a server that offers
@@ -339,10 +339,10 @@ so choosing it for another frees it from the first.
 
 From then on, sent mail and drafts are saved in the chosen folders, and **Move
 to spam**, deleting and archiving move mail into them. The sidebar shows them
-under the names of what they hold. A chosen folder renamed in Flectar Mail keeps
+under the names of what they hold. A chosen folder renamed in Postexa keeps
 its place, one deleted gives it back to the server's folder, and with
 **Subscribed folders only** a chosen folder is listed though you haven't
-subscribed to it. Flectar Mail Sync takes the choices to your other devices.
+subscribed to it. Postexa Sync takes the choices to your other devices.
 
 ## Choosing folders
 
@@ -352,7 +352,7 @@ with the folders in it, and **Folders** in the account's card in Settings →
 Accounts lists every folder with a switch to show or hide it. A hidden folder
 also leaves the **Move to** list, and its mail still downloads and turns up in
 searches. The Inbox and the folders for sent mail, drafts and the like always
-show. A hidden folder renamed in Flectar Mail stays hidden, and Flectar Mail
+show. A hidden folder renamed in Postexa stays hidden, and Postexa
 Sync hides it on your other devices too. This works for IMAP, JMAP and POP3
 accounts.
 
@@ -403,19 +403,19 @@ and Bcc, where you see them and can take them out before sending. An address the
 message already goes to isn't added again. Choosing another sender swaps the
 copies for that sender's and keeps the addresses you typed, while a draft you
 open again keeps the ones it had. Read receipts, answers to invitations and
-other mail Flectar Mail sends for you get none. Flectar Mail Sync takes the
+other mail Postexa sends for you get none. Postexa Sync takes the
 copies to your other devices.
 
 ## New-mail notifications
 
-Flectar Mail lets you know when new mail reaches your Inbox while it's running,
+Postexa lets you know when new mail reaches your Inbox while it's running,
 and on Android and iOS when it checks in the background: one notification per
 message, with its sender and subject. When more than three messages reach one
 account at once, a single notification sums them up. Choose which mail notifies
 with **Desktop notifications** in Settings → Notifications (**New mail
 notifications** on Android and iOS): **Important mail**, the default, leaves out
 newsletters and other automated mail, **All new mail** includes it, and **Off**
-turns notifications off. On a computer, mail that came in while Flectar Mail
+turns notifications off. On a computer, mail that came in while Postexa
 wasn't running waits quietly in the Inbox, and mail that reaches the inbox
 you're looking at simply appears in the list.
 
@@ -428,27 +428,27 @@ with **Notification sounds** in Settings → Notifications. To keep getting
 notifications with the window closed, turn on **Keep running in system tray** in
 Settings → General, or **Keep running in the background** in the Flatpak.
 
-macOS asks for permission the first time Flectar Mail has a notification to
-show. If notifications are turned off for Flectar Mail in the system's settings,
+macOS asks for permission the first time Postexa has a notification to
+show. If notifications are turned off for Postexa in the system's settings,
 Settings → Notifications says so, and on Windows and macOS its **Open system
 settings** button goes straight there. On Linux, the desktop's notification
 server shows them, or the notification portal in the Flatpak, where the desktop
 also decides whether they play a sound.
 
-On Android, Flectar Mail asks for permission once an account is set up, as
+On Android, Postexa asks for permission once an account is set up, as
 Android 13 and later want apps to. It checks for new mail about every 15
 minutes in the background, which also tells you about mail that came in while
 the app was closed, and less often while the phone is idle. Android pauses the
-checks while Battery Saver is on or while Flectar Mail is restricted in the
+checks while Battery Saver is on or while Postexa is restricted in the
 background, which Settings → Notifications says, with a way to its settings.
 Mail that may play the sound arrives in the **New mail** channel and the rest in
 **New mail without sound**, which you can each change in Android's settings.
 
-On iOS, Flectar Mail asks for permission once an account is set up. It checks
+On iOS, Postexa asks for permission once an account is set up. It checks
 for new mail in the background when iOS lets it, which also tells you about mail
 that came in while the app was closed. iOS decides how often from how you use
 the app, so a notification can come well after its mail. It doesn't check while
-Low Power Mode is on or Background App Refresh is off for Flectar Mail, and it
+Low Power Mode is on or Background App Refresh is off for Postexa, and it
 may not until you open the app again after closing it in the app switcher.
 Settings → Notifications says when iOS isn't checking. Archiving or deleting
 from a notification asks you to unlock the device first.
@@ -458,7 +458,7 @@ same mail as notifications: Important mail, or every message with **All new
 mail**. The number stays until the mail is read, here or on another device;
 turn it off with **Unread count on the app icon** in Settings → Notifications.
 macOS shows it on the Dock and iOS on the Home Screen icon when badges are
-allowed for Flectar Mail in its notification settings, Windows on the taskbar
+allowed for Postexa in its notification settings, Windows on the taskbar
 button, and Linux on docks that show counts, such as KDE Plasma's, Ubuntu Dock
 and Dash to Dock, elementary OS's and Plank. With **Keep running in system
 tray** on, the tray icon shows the count too on Windows and Linux, so it stays
@@ -467,14 +467,14 @@ as well, except in GNOME, whose top bar has no tooltips.
 
 ## Event reminders
 
-On Windows, macOS and Linux, Flectar Mail reminds you of events before they
+On Windows, macOS and Linux, Postexa reminds you of events before they
 start while it's running, and on Android and iOS even when it isn't, with a
 notification that says when the event is and where. **Join** opens the event's
 online meeting, when it has one, **Snooze** shows the reminder again a few
 minutes later, and **Dismiss** takes it away. Click the reminder to see the
 event in the calendar. A reminder goes away by itself once the event ends, is
 moved, cancelled or deleted, or you decline it.
-When Flectar Mail starts after a reminder was due, it still shows it until the
+When Postexa starts after a reminder was due, it still shows it until the
 event ends.
 
 Events from Google, Microsoft and CalDAV calendars remind you when their
@@ -483,8 +483,8 @@ your own Outlook and CalDAV calendars, a reminder you dismiss or snooze is
 dismissed or snoozed on your other devices and in the calendar's other apps
 too, and one dismissed or snoozed in another app follows here where the
 calendar keeps track of that. In Google calendars, and in calendars someone
-shares with you, each device keeps its own. Events you make in Flectar Mail,
-and invitations from mail that only Flectar Mail keeps, use the **Default
+shares with you, each device keeps its own. Events you make in Postexa,
+and invitations from mail that only Postexa keeps, use the **Default
 reminders** in Settings → Notifications: 15 minutes before the event unless you
 change them, and none for all-day events. An event you make in a Google,
 Microsoft or CalDAV calendar takes them along, so the calendar's other apps
@@ -501,21 +501,21 @@ events in a calendar you can only read keep theirs.
 Reminders play a sound, once when several show together, which **Reminder
 sound** turns off, and **Event reminders** turns them all off. On Windows and
 most Linux desktops a reminder stays on screen until you answer it. On macOS it
-does when Flectar Mail's notifications use the **Alerts** style in System
+does when Postexa's notifications use the **Alerts** style in System
 Settings → Notifications. On Android it pops up at the top of the screen, in
 the **Event reminders** channel when it may play the sound and in **Event
 reminders without sound** otherwise, which you can each change in Android's
-settings. Flectar Mail checks your calendars in the background about every 15
+settings. Postexa checks your calendars in the background about every 15
 minutes, and less often while the phone is idle, so an event added, moved or
 cancelled on another device reminds you as it now is. While Android restricts
-Flectar Mail in the background, reminders come only while the app is open. On
-iOS a reminder stays on screen when Flectar Mail's **Banner Style** is
-**Persistent** in iOS Settings → Notifications. Flectar Mail schedules its next
+Postexa in the background, reminders come only while the app is open. On
+iOS a reminder stays on screen when Postexa's **Banner Style** is
+**Persistent** in iOS Settings → Notifications. Postexa schedules its next
 56 reminders with iOS, which shows each at its time even while the app is
 closed. It checks your calendars when iOS lets it, as it checks for new mail, so
 an event added, moved or cancelled on another device reminds you as it now is
 once it has checked. While Low Power Mode is on or Background App Refresh is off
-for Flectar Mail, the reminders it scheduled still come, and the rest wait until
+for Postexa, the reminders it scheduled still come, and the rest wait until
 you open the app. To get reminders on a computer with the window closed, turn on
 **Keep running in system tray** in Settings → General, or **Keep running in the
 background** in the Flatpak.
@@ -542,7 +542,7 @@ for Work and orange for Support.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../resources/screenshots/desktop-profiles-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../resources/screenshots/desktop-profiles-light.png">
-  <img src="../resources/screenshots/desktop-profiles-light.png" alt="Flectar Mail unified inbox with purple and orange profile color markers">
+  <img src="../resources/screenshots/desktop-profiles-light.png" alt="Postexa unified inbox with purple and orange profile color markers">
 </picture>
 
 ## Appearance
@@ -552,7 +552,7 @@ three-pane layout, switch to a streamlined minimal view, choose a light or dark
 theme, select a built-in color palette or create a custom one, and show or hide
 sender avatars. You can also give the app icon a different color: on the
 taskbar or Dock, in the system tray, in the Linux app launcher, and on Android
-and iOS home screens. On Windows, Flectar Mail's Start menu shortcut, taskbar
+and iOS home screens. On Windows, Postexa's Start menu shortcut, taskbar
 pins and desktop shortcuts change color with it.
 
 The full workspace keeps your folders, message list, and selected email visible
@@ -609,7 +609,7 @@ account beside the time.
 
 ## Frameless window
 
-Flectar Mail replaces the system title bar with window controls in the toolbar
+Postexa replaces the system title bar with window controls in the toolbar
 by default; turn off **Frameless window** in Settings → General → Interface to
 bring the system title bar back. Each platform keeps its own behavior: macOS
 keeps the native traffic lights, Windows keeps Snap Layouts and the system menu,
@@ -642,7 +642,7 @@ the browser.
 
 To bring contacts from another address book, a phone or Google Contacts,
 export them there as a vCard file and choose **Import contacts…** in the menu
-next to the contacts search. Flectar Mail reads vCard 2.1, 3.0 and 4.0 files,
+next to the contacts search. Postexa reads vCard 2.1, 3.0 and 4.0 files,
 tells how many contacts are new and how many you already have, and lets you
 leave the ones you have as they are, add what's new to them, or import them
 again as copies. With an account's contacts open, new contacts go to its
@@ -691,10 +691,10 @@ work account, only your organization get one. Gmail replies have a subject of
 their own, and Gmail answers each sender once, and again after four days, never
 answering mailing lists or spam. Outlook answers each sender once while replies
 are on, and replies that start on a first day need a last day too. The first
-save asks Google or Microsoft to let Flectar Mail change those settings, and
+save asks Google or Microsoft to let Postexa change those settings, and
 signing in again keeps that.
 
-The replies are kept on the server, so they go out while Flectar Mail is
+The replies are kept on the server, so they go out while Postexa is
 closed. Syncing reads them back, so replies set on the web show too, and a
 strip over the mail list says when they're on, with Turn off.
 
@@ -705,10 +705,10 @@ IMAP accounts whose server runs mail filters through ManageSieve, as Dovecot,
 Cyrus and Stalwart servers can, set them the same way, with a subject and
 days, for every sender, and so do JMAP accounts on servers that run mail
 filters, such as Stalwart and Cyrus. The server answers each sender once, and
-again after four days, and skips mailing lists, newsletters and spam. Flectar
-Mail keeps the replies in a filter script of its own, named flectar-mail,
+again after four days, and skips mailing lists, newsletters and spam. Postexa
+keeps the replies in a filter script of its own, named postexa,
 which other devices read back, and never edits your own filter scripts. When
-the server already runs one, Flectar Mail asks first, then sends the replies
+the server already runs one, Postexa asks first, then sends the replies
 and runs your script after them, unchanged, and turning replies off leaves
 your script running alone again. It won't combine them with a script that
 sends replies of its own. Other IMAP accounts and POP3 accounts get automatic
@@ -841,7 +841,7 @@ upload back, and a draft keeps its links.
 
 ## Spell check
 
-Flectar Mail underlines misspelled words as you write. On Windows, macOS, iOS
+Postexa underlines misspelled words as you write. On Windows, macOS, iOS
 and Android it uses the system's own spell checker, and on Linux the Hunspell
 dictionaries installed on your system, the ones other apps there use too.
 Right-click an underlined word for corrections, **Add to dictionary**, or
@@ -855,7 +855,7 @@ composer added aren't checked. Turn spell checking off with **Check spelling**
 in Settings → General, which also says when there's nothing to check with.
 
 On Windows and Linux, the **Spelling** submenu also chooses your languages.
-Flectar Mail starts with the display language you chose in Settings, if any,
+Postexa starts with the display language you chose in Settings, if any,
 and the languages your system is set to, and a word passes when any of the
 chosen languages has it, so mail in two languages needs no switching. On iOS it
 checks in the same display language and your preferred languages, from Settings
@@ -878,7 +878,7 @@ translations Flatpak installs for the languages your system uses.
 Checking keeps no dictionary in memory, and nothing is set up until you write.
 Windows and macOS check in a system process, and Android in the spell
 checker's own process, usually the keyboard's. On Linux, the first time a
-dictionary is used, a short-lived Flectar Mail process indexes its words into
+dictionary is used, a short-lived Postexa process indexes its words into
 the app's cache, and each check reads them from that file and lets go when it's
 done. Closing the last message lets go of the rest, except where the system
 keeps its spell checker in each app that has used it: on macOS about 0.4 MiB,
@@ -914,7 +914,7 @@ with **Undo send** in Settings → General. With it off, the composer stays open
 until the message is sent, and keeps it to fix if sending fails.
 
 If a message can't be sent, the notice says why, the message stays in Drafts,
-and **Open draft** brings it back to fix and send again. Quitting Flectar Mail
+and **Open draft** brings it back to fix and send again. Quitting Postexa
 during the delay sends the waiting messages right away rather than at the next
 start.
 
@@ -935,27 +935,27 @@ The clock beside **Send** in the composer schedules the message for
 time of your own. Scheduled messages wait in **Scheduled** in the sidebar.
 Open one to send it now, pick another time, or **Cancel send**, which makes it
 a draft again. Moving a scheduled message, or a conversation with one, to
-Trash cancels the send, so Flectar Mail asks first. **Undo** brings the mail
+Trash cancels the send, so Postexa asks first. **Undo** brings the mail
 back, but not the schedule. Other moves of a conversation leave its scheduled
 message where it is, and a scheduled message on its own moves only to Trash.
 Deleting a scheduled message for good, also by emptying Trash, cancels its
 send. A message that is being sent can't be deleted until it has gone out.
 
 The device you scheduled a message on sends it at its time, as long as
-Flectar Mail runs there. With **Keep running in system tray** (**Keep running
+Postexa runs there. With **Keep running in system tray** (**Keep running
 in the background** where there is no tray) in Settings → General, closing
-the window keeps it running. If Flectar Mail isn't running at the time, the
+the window keeps it running. If Postexa isn't running at the time, the
 message goes out as soon as it starts again. A JMAP server that holds
 scheduled mail itself, in a Scheduled mailbox, sends the message even with
 all your devices off.
 
-With [Flectar Mail Sync](#flectar-mail-sync), scheduled messages show on all
+With [Postexa Sync](#postexa-sync), scheduled messages show on all
 your devices, and any of them that is running sends a message when the device
 that scheduled it is off, whatever kind of account it is from. A message goes
 out once however many devices you have: a device sends only in its turn, and
 one that takes over a send another device may have started first makes sure
 it didn't go out already. When a mail server never confirms that it took a
-message, Flectar Mail doesn't send it again by itself, and the message shows
+message, Postexa doesn't send it again by itself, and the message shows
 **May have gone out. Check Sent first.** Look in Sent, then send it again or
 cancel it.
 
@@ -969,19 +969,19 @@ reply yet**.
 ## Unsubscribing
 
 Mail from a mailing list shows **This message is from a mailing list.** with
-**Unsubscribe** above the message, and its menu has **Unsubscribe…**. Flectar
-Mail asks first and says how the list takes the request.
+**Unsubscribe** above the message, and its menu has **Unsubscribe…**. Postexa
+asks first and says how the list takes the request.
 
-- If the sender signed a one-click request (RFC 8058), Flectar Mail sends it to
+- If the sender signed a one-click request (RFC 8058), Postexa sends it to
   the list's website itself. It does so only when your mail server reports a
   passing DKIM signature that covers the request, as the standard requires.
-- Otherwise, if the list takes requests by email, Flectar Mail sends one from
+- Otherwise, if the list takes requests by email, Postexa sends one from
   the address the list writes to, and it appears in Sent. **Review email**
   opens it as a new message to look over before sending.
 - Otherwise the list's unsubscribe page opens in your browser.
 
-Once the request is made, if more of the list's mail is in the inbox, Flectar
-Mail offers to archive it or move it to the trash, with Undo. A list is known by
+Once the request is made, if more of the list's mail is in the inbox, Postexa
+offers to archive it or move it to the trash, with Undo. A list is known by
 its List-Id, or by its sender when it has none. Mail in Spam never offers to
 unsubscribe, since answering spam tells its sender that the address is read.
 
@@ -989,10 +989,10 @@ unsubscribe, since answering spam tells its sender that the address is read.
 
 **Block sender…** in a message's menu asks first, then sends that address's
 mail to Spam in every account. What is in an inbox now moves there, with Undo,
-and Flectar Mail moves their new mail there as it receives it, without a
-notification. The list is kept in Flectar Mail, not by your mail provider, so
-other apps can show their new mail in the inbox until Flectar Mail checks for
-mail. Flectar Mail Sync keeps the list the same on all your devices.
+and Postexa moves their new mail there as it receives it, without a
+notification. The list is kept in Postexa, not by your mail provider, so
+other apps can show their new mail in the inbox until Postexa checks for
+mail. Postexa Sync keeps the list the same on all your devices.
 
 **Unblock sender** in the same menu, or **Unblock** in Settings → Contacts →
 Blocked senders, stops it. Mail already in Spam stays there.
@@ -1000,7 +1000,7 @@ Blocked senders, stops it. Mail already in Spam stays there.
 ## Rules
 
 Rules sort new mail as it arrives in an Inbox. Make them in Settings → Rules,
-where Flectar Mail tries them from the top. A rule looks at the sender, the
+where Postexa tries them from the top. A rule looks at the sender, the
 recipients, the subject, the mailing list, the size, any header such as
 X-Spam-Flag, the body or the attachments, and needs all or any of its
 conditions. Text is compared without regard to case, and a condition can also
@@ -1016,7 +1016,7 @@ Mail whose body isn't downloaded yet can't be checked by a rule on the body.
 **Create rule…** in a message's menu starts a rule for the mailing list the
 message came from, or for its sender.
 
-Flectar Mail runs rules on this device as it receives mail and before it
+Postexa runs rules on this device as it receives mail and before it
 notifies, so mail a rule moves away or marks read stays silent. A rule on the
 body, or on attachments where the server tells of them only with the body,
 fetches the message whole first and holds its notification until the rules are
@@ -1024,41 +1024,41 @@ done. Mail that came while the app was closed is sorted when it next checks for
 mail. What it finds when it first downloads an account stays where it is.
 
 Where an account's server runs Sieve filters, as many IMAP servers do and JMAP
-servers such as Stalwart and Cyrus, Flectar Mail puts its rules there too, so
+servers such as Stalwart and Cyrus, Postexa puts its rules there too, so
 they sort mail while the app is closed. They go into a script of its own beside
 the automatic replies, and filters you made elsewhere keep running after them
 once you allow it. The server takes the rules from the top for as long as it
-can do what each one asks just as Flectar Mail does. A rule that looks for a
+can do what each one asks just as Postexa does. A rule that looks for a
 pattern or for attachments stays in the app, and so do the rules after it,
 since the server sorts mail first.
 
 Gmail and Outlook keep filters and inbox rules of their own. Once you allow it
-in Settings → Rules, Flectar Mail adds one there for each rule the server runs
+in Settings → Rules, Postexa adds one there for each rule the server runs
 just as the app does, and never changes or deletes yours. Google and Microsoft
 document only some of their conditions precisely, so Gmail runs rules on the
 size of a message, and Outlook runs rules on a whole sender address, or a whole
 address in To or Cc, with one such condition or several of which any will do.
-Outlook runs them after your own rules, in Flectar Mail's order, each named
-"Flectar Mail:" and the rule's name. Microsoft also asks to let Flectar Mail
+Outlook runs them after your own rules, in Postexa's order, each named
+"Postexa:" and the rule's name. Microsoft also asks to let Postexa
 read your mail's basic details, which it uses only to find the folders rules
 move mail into. Gmail runs every filter that matches, so a rule after one that
 moves mail away or stops the rules stays in the app. A Gmail filter of yours
 that does just what a rule does stands in for it, and stays yours. When your
 own filters or inbox rules move some mail out of the Inbox and let these run on
-it too, Gmail or Outlook would sort mail Flectar Mail never sees, so it asks
+it too, Gmail or Outlook would sort mail Postexa never sees, so it asks
 before it puts its rules there.
 
 Each rule says where it runs, and its editor says why. Each device keeps its
 own rules. When the server already runs rules another device put there, or the
-ones Flectar Mail put there were changed elsewhere, Flectar Mail leaves them
+ones Postexa put there were changed elsewhere, Postexa leaves them
 until you choose to replace them. Gmail filters have no names, so there
-Flectar Mail knows only the filters this device made, and those another device
+Postexa knows only the filters this device made, and those another device
 made keep running beside them.
 
 Below the rules, **Clean up** empties Trash and Junk of mail that has been
 there for a week up to three months, as you choose. The time counts from when a
 message went into the folder, not from when it arrived, and starred mail and
-scheduled messages stay. Flectar Mail deletes such mail for good while it's
+scheduled messages stay. Postexa deletes such mail for good while it's
 open. Gmail and Outlook.com already empty both folders after 30 days on their
 own.
 
@@ -1072,7 +1072,7 @@ red mark in the mail list, also for a conversation with such a message in it.
 
 ## Read receipts
 
-Some senders ask to be notified when you read their message. Flectar Mail sends
+Some senders ask to be notified when you read their message. Postexa sends
 no such read receipt unless you choose otherwise with **Read receipts** in
 Settings → General. **Never send**, the default, leaves the requests
 unanswered. **Ask each time** shows the request above the message, with **Send
@@ -1117,7 +1117,7 @@ opens the event in the calendar.
 Your answer reaches the organizer once, from wherever the event is kept.
 Microsoft and Google calendars answer through their own service, a CalDAV
 server that schedules for your address tells the organizer itself, and
-otherwise Flectar Mail emails a reply from the address the invitation was sent
+otherwise Postexa emails a reply from the address the invitation was sent
 to.
 
 **Add invitations to my calendar** in Settings → General decides which
@@ -1138,7 +1138,7 @@ from blocked senders, stay out of your calendar, so their card has no answers.
 An invitation to one occurrence of a repeating event, such as one meeting of a
 weekly series moved to another day, is answered for that occurrence alone.
 Invitations can also be answered from **My response** in an event's details in
-the calendar, and for an occurrence of a repeating event Flectar Mail asks
+the calendar, and for an occurrence of a repeating event Postexa asks
 whether the answer is for **This event** or **All events**.
 
 In the calendar, an invitation waiting for your answer is outlined, and
@@ -1155,14 +1155,14 @@ An event's own web page shows under **Link**.
 
 ## Translation
 
-Flectar Mail translates messages in other languages through a service you
+Postexa translates messages in other languages through a service you
 choose in Settings → Translation. DeepL works with your own API key,
 LibreTranslate with your own server or libretranslate.com, and a model with the
 AI server you set up in Settings → AI. Nothing is sent anywhere until you
 translate a message, or ask for a language to be translated always.
 
 When a message is in a language you don't read, a bar above it offers to
-translate it. Flectar Mail finds the language on your device, and counts the
+translate it. Postexa finds the language on your device, and counts the
 app's language and your system's languages as the ones you read. The bar's menu
 translates a language always, or never offers it again. **Translate message**
 in a message's menu works on any message. The translation shows in place of
@@ -1186,7 +1186,7 @@ translate.
 
 ## AI
 
-Flectar Mail can summarize conversations, suggest replies and help with what
+Postexa can summarize conversations, suggest replies and help with what
 you write, with an AI server you set up in Settings → AI. Any server with the
 OpenAI chat API works, such as Ollama or LM Studio on your computer, or a hosted
 one with your API key. Nothing is preset, and nothing is sent until you use one
@@ -1221,8 +1221,8 @@ local network gets less at a time, as local models read less at once.
 Settings → AI agents lets an AI app on your computer, such as a desktop
 assistant or a local model, read your mail through the Model Context Protocol
 (MCP). This is separate from the AI features in Settings → AI, and access
-stays off until you turn it on. The agent's app starts `flectar-mail mcp`, which hands each request to
-Flectar Mail while it runs, so mail still syncs in one place.
+stays off until you turn it on. The agent's app starts `postexa mcp`, which hands each request to
+Postexa while it runs, so mail still syncs in one place.
 
 Agents can list your accounts, folders and labels, list and search messages,
 read messages and conversations as plain text, search contacts and list
@@ -1250,7 +1250,7 @@ With Ask to send on, an agent can ask to send a draft. It opens in a window of
 its own, with a note naming the agent, and it's sent only if you send it. One
 draft opens at a time, and a message you're writing stays as it is.
 
-The page shows how to add Flectar Mail to Claude Desktop, Claude Code, VS Code,
+The page shows how to add Postexa to Claude Desktop, Claude Code, VS Code,
 Cursor, Zed, LM Studio and Codex, with links that add it to VS Code and LM
 Studio, and the command any other app needs. Its activity log lists what each
 agent did, without message content, and undoes what an agent changed for a
@@ -1260,12 +1260,12 @@ What a message says comes from its sender. Agents are told to treat mail as
 data, and message text reaches them between markers that say so, but no agent
 is immune to instructions hidden in mail, so give agents only what they need.
 
-## Flectar Mail Sync
+## Postexa Sync
 
-Flectar Mail Sync keeps your accounts, preferences, signatures, profiles,
+Postexa Sync keeps your accounts, preferences, signatures, profiles,
 templates, blocked senders, snoozes, reply reminders and scheduled messages
 the same on all your devices. Everything is end-to-end
-encrypted before it leaves a device, so not even Flectar Mail can read it, and
+encrypted before it leaves a device, so not even Postexa can read it, and
 there is no account to create: a 24-word recovery code brings sync back on a
 new device. Your mail, contacts and calendars keep syncing with your mail
 provider as before.
@@ -1293,8 +1293,8 @@ Sign-in settings go to your devices of the same kind too, so you type them once
 for each kind of device. **Passwords and sign-ins** in Settings → Sync turns
 all of this on or off for every device.
 
-Flectar Mail Sync is a paid service, with a free trial, that pays for the
-servers it runs on. Each contribution to Flectar Mail earns a free year of it,
+Postexa Sync is a paid service, with a free trial, that pays for the
+servers it runs on. Each contribution to Postexa earns a free year of it,
 see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Mail on this device
@@ -1332,12 +1332,12 @@ can import.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../resources/screenshots/desktop-storage-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../resources/screenshots/desktop-storage-light.png">
-  <img src="../resources/screenshots/desktop-storage-light.png" alt="Flectar Mail Storage settings with local usage, mail on this device, database snapshot, and account backup controls">
+  <img src="../resources/screenshots/desktop-storage-light.png" alt="Postexa Storage settings with local usage, mail on this device, database snapshot, and account backup controls">
 </picture>
 
 ## Network and proxies
 
-Settings → Network chooses how Flectar Mail reaches its servers. By default it
+Settings → Network chooses how Postexa reaches its servers. By default it
 follows the system's proxy settings. Mail servers then go through the system's
 SOCKS proxy, if one is set, and everything else through the system's web
 proxy. Web proxies often refuse connections to mail servers, so mail goes
@@ -1362,7 +1362,7 @@ proxy of its own, which its calendars, contacts and files follow too.
 With a proxy in use, every connection goes through it, from mail, calendars,
 contacts, files and signing in to pictures in messages, sender icons,
 translation and the update check. When the proxy can't be reached, or turns a
-connection down, Flectar Mail says so and doesn't connect without it. Proxy
+connection down, Postexa says so and doesn't connect without it. Proxy
 settings belong to the network a device is on, so backups leave them out.
 
 ## Importing accounts and mail
@@ -1370,14 +1370,14 @@ settings belong to the network a device is on, so backups leave them out.
 The same import also brings accounts over from Thunderbird (a profile folder,
 its Tools › Export archive, or `prefs.js`) and from Thunderbird for Android or
 K-9 Mail (`.k9s` settings exports). You review each account before anything is
-added: settings Flectar Mail can't reproduce, such as an Exchange server, are
+added: settings Postexa can't reproduce, such as an Exchange server, are
 explained instead of changed silently, and POP3 accounts keep their rule for
 removing mail from the server. Existing accounts are never modified, and
 passwords are never imported.
 
 Saved mail comes over the same way: Thunderbird's Local Folders and the mail
 its POP3 accounts downloaded, mbox files such as a Google Takeout export or
-Flectar Mail's own, `.eml` messages, maildir folders, Apple Mail mailboxes, and
+Postexa's own, `.eml` messages, maildir folders, Apple Mail mailboxes, and
 ZIP archives of them. You pick the files, several at once if you like, then the
 folders, with Trash and Junk left out unless you check them, and the folder
 structure and read and starred states come along. Mail that's already there is
@@ -1389,19 +1389,19 @@ Gmail account, into a folder of its own there.
 
 ## HTML rendering
 
-To keep the client fully native and its memory use low, Flectar Mail renders
+To keep the client fully native and its memory use low, Postexa renders
 email HTML with [Blitz](https://github.com/DioxusLabs/blitz), a Rust HTML/CSS
 renderer from the Dioxus team, instead of embedding a browser or WebView.
 
-As far as we know, Flectar Mail is one of the first projects using Blitz for
+As far as we know, Postexa is one of the first projects using Blitz for
 arbitrary, real-world email HTML. Email markup contains plenty of unusual HTML
 and CSS, so this pushes the renderer into demanding territory. We currently
 carry several patches on top of Blitz and hope to upstream as much of that work
 as possible over time.
 
 If you find an email that renders incorrectly, please
-[report it](https://github.com/flectar/mail/issues). This approach is still
-experimental, but it is also a major reason Flectar Mail can remain so
+[report it](https://github.com/berksemerci/postexa/issues). This approach is still
+experimental, but it is also a major reason Postexa can remain so
 lightweight compared with WebView-based clients built with frameworks such as
 Tauri or Wails.
 

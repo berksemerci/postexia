@@ -1,13 +1,13 @@
 //! The mail account form shows what it will submit: values reset or filled in
 //! after the user typed reach the fields, and closing Settings closes the form.
 
-use flectar_mail::AppWindow;
 use i_slint_core::accessibility::{
     AccessibilityAction, AccessibleStringProperty, SupportedAccessibilityAction,
 };
 use i_slint_core::item_tree::{ItemRc, ParentItemTraversalMode};
 use i_slint_core::items::Clip;
 use i_slint_core::window::WindowInner;
+use postexa::AppWindow;
 use slint::ComponentHandle;
 use slint::platform::{
     Platform, WindowAdapter,

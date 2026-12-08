@@ -8,19 +8,19 @@ use crate::{
     AgentAccess as AccessUi, AgentAccount, AgentActivityEntry, AgentFolder, AppWindow, InboxState,
 };
 use chrono::{Local, Timelike};
-use flectar_mail_core::{
+use postexa_core::{
     Core,
     models::{AgentAccess, AgentActivity, AgentOutcome, FolderInfo, roles},
 };
 use serde_json::{Value, json};
-use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use slint::{ComponentHandle, ModelRc, VecModel};
 use std::{cell::RefCell, collections::HashSet, rc::Rc, sync::Arc};
 use tokio::runtime::Handle;
 
 /// The newest activity entries the page lists.
 const ACTIVITY_SHOWN: i64 = 50;
 /// The name agents' apps know the server by.
-const SERVER_NAME: &str = "flectar-mail";
+const SERVER_NAME: &str = "postexa";
 
 thread_local! {
     static PAGE: RefCell<Option<Rc<Page>>> = const { RefCell::new(None) };
@@ -49,12 +49,7 @@ pub(crate) fn register(app: &AppWindow, state: &Rc<RefCell<InboxState>>, runtime
     });
     let ui = app.global::<AccessUi>();
     ui.set_available(true);
-    let clients = Client::ALL
-        .iter()
-        .map(|client| SharedString::from(client.label(app)))
-        .collect::<Vec<_>>();
-    ui.set_clients(ModelRc::new(VecModel::from(clients)));
-    page.choose_client(0);
+    page.show_setup();
 
     let callbacks = Rc::clone(&page);
     ui.on_page_shown(move |shown| {
@@ -131,10 +126,6 @@ pub(crate) fn register(app: &AppWindow, state: &Rc<RefCell<InboxState>>, runtime
             }
         });
     });
-    let callbacks = Rc::clone(&page);
-    ui.on_choose_client(move |index| callbacks.choose_client(index));
-    let callbacks = Rc::clone(&page);
-    ui.on_install(move || callbacks.install());
     let callbacks = Rc::clone(&page);
     ui.on_undo_activity(move |activity_id| {
         let (Some(app), Some(core)) = (callbacks.app.upgrade(), callbacks.core()) else {
@@ -271,41 +262,19 @@ impl Page {
         ui.set_activity(ModelRc::new(VecModel::from(entries)));
     }
 
-    fn choose_client(&self, index: i32) {
+    /// Shows the command that starts the server, ready to paste.
+    fn show_setup(&self) {
         let Some(app) = self.app.upgrade() else {
             return;
         };
-        let client = usize::try_from(index)
-            .ok()
-            .and_then(|index| Client::ALL.get(index))
-            .copied()
-            .unwrap_or(Client::ClaudeDesktop);
         let ui = app.global::<AccessUi>();
-        ui.set_client_index(index.max(0));
-        ui.set_setup_text(client.setup(&app, &self.launch).into());
-        ui.set_setup_hint(translated(&app, &client.hint()));
-        ui.set_install_label(match client.install_url(&self.launch) {
-            Some(_) => translated(&app, &client.install_label()),
-            None => SharedString::new(),
-        });
-    }
-
-    fn install(&self) {
-        let Some(app) = self.app.upgrade() else {
-            return;
-        };
-        let client = Client::ALL
-            .get(usize::try_from(app.global::<AccessUi>().get_client_index()).unwrap_or(0))
-            .copied()
-            .unwrap_or(Client::ClaudeDesktop);
-        let Some(url) = client.install_url(&self.launch) else {
-            return;
-        };
-        // An app-made link to the agent's app, not one from a message, so
-        // its scheme is opened as the system knows it.
-        if let Err(error) = webbrowser::open(&url) {
-            app.set_sync_status(UiMessage::detail("Could not open the app: {}", error));
-        }
+        ui.set_setup_text(setup_text(&app, &self.launch).into());
+        ui.set_setup_hint(translated(
+            &app,
+            &UiMessage::plain(
+                "Apps that use local MCP servers ask for the command that starts one. Give them this one.",
+            ),
+        ));
     }
 }
 
@@ -526,7 +495,7 @@ impl Launch {
             let runtime_dir = String::new();
             return Self {
                 command: "flatpak".into(),
-                args: vec!["run".into(), "com.flectar.mail".into(), "mcp".into()],
+                args: vec!["run".into(), "io.github.berksemerci.Postexa".into(), "mcp".into()],
                 env: vec![("XDG_RUNTIME_DIR".into(), runtime_dir)],
             };
         }
@@ -553,11 +522,9 @@ impl Launch {
     }
 
     /// The server entry most apps take: command, arguments and environment.
-    fn entry(&self, typed: bool) -> Value {
+    fn entry(&self) -> Value {
         let mut entry = serde_json::Map::new();
-        if typed {
-            entry.insert("type".into(), "stdio".into());
-        }
+        entry.insert("type".into(), "stdio".into());
         entry.insert("command".into(), self.command.clone().into());
         entry.insert("args".into(), json!(self.args));
         if !self.env.is_empty() {
@@ -567,281 +534,56 @@ impl Launch {
     }
 }
 
-/// The apps the page has setup for, in the order it lists them.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Client {
-    ClaudeDesktop,
-    ClaudeCode,
-    VsCode,
-    Cursor,
-    Zed,
-    LmStudio,
-    Codex,
-    Other,
-}
-
-impl Client {
-    const ALL: [Self; 8] = [
-        Self::ClaudeDesktop,
-        Self::ClaudeCode,
-        Self::VsCode,
-        Self::Cursor,
-        Self::Zed,
-        Self::LmStudio,
-        Self::Codex,
-        Self::Other,
+/// What to give an app: the command that starts the server, and the same
+/// as the `mcpServers` entry most apps take.
+fn setup_text(app: &AppWindow, launch: &Launch) -> String {
+    let mut lines = vec![
+        translated(app, &UiMessage::detail("Command: {}", &launch.command)).to_string(),
+        translated(
+            app,
+            &UiMessage::detail("Arguments: {}", launch.args.join(" ")),
+        )
+        .to_string(),
     ];
-
-    fn label(self, app: &AppWindow) -> String {
-        match self {
-            Self::ClaudeDesktop => "Claude Desktop".into(),
-            Self::ClaudeCode => "Claude Code".into(),
-            Self::VsCode => "VS Code".into(),
-            Self::Cursor => "Cursor".into(),
-            Self::Zed => "Zed".into(),
-            Self::LmStudio => "LM Studio".into(),
-            Self::Codex => "Codex".into(),
-            Self::Other => translated(app, &UiMessage::plain("Other apps")).into(),
-        }
+    for (name, value) in &launch.env {
+        lines.push(
+            translated(
+                app,
+                &UiMessage::detail("Environment: {}", format!("{name}={value}")),
+            )
+            .to_string(),
+        );
     }
-
-    fn hint(self) -> UiMessage {
-        match self {
-            Self::ClaudeDesktop => UiMessage::plain(
-                "In Claude Desktop, open Settings, Developer, Edit Config, and add flectar-mail to the mcpServers in that file. Then restart Claude Desktop.",
-            ),
-            Self::ClaudeCode => UiMessage::plain("Run this in a terminal."),
-            Self::VsCode => UiMessage::plain(
-                "Click Add to VS Code to review it there, or add flectar-mail to the mcpServers in ~/.copilot/mcp-config.json.",
-            ),
-            Self::Cursor => {
-                UiMessage::plain("Add flectar-mail to the mcpServers in ~/.cursor/mcp.json.")
-            }
-            Self::Zed => {
-                UiMessage::plain("Add flectar-mail to the context_servers in Zed's settings.json.")
-            }
-            Self::LmStudio => UiMessage::plain(
-                "Click Add to LM Studio to review it there, or add flectar-mail to the mcpServers in LM Studio's mcp.json.",
-            ),
-            Self::Codex => UiMessage::plain("Add this to ~/.codex/config.toml."),
-            Self::Other => UiMessage::plain(
-                "Apps that use local MCP servers ask for the command that starts one. Give them this one.",
-            ),
-        }
-    }
-
-    fn install_label(self) -> UiMessage {
-        match self {
-            Self::VsCode => UiMessage::plain("Add to VS Code"),
-            _ => UiMessage::plain("Add to LM Studio"),
-        }
-    }
-
-    /// A link that opens the app's own review of the server, where it has
-    /// one.
-    fn install_url(self, launch: &Launch) -> Option<String> {
-        match self {
-            Self::VsCode => {
-                let mut entry = launch.entry(true);
-                entry["name"] = SERVER_NAME.into();
-                Some(format!(
-                    "vscode:mcp/install?{}",
-                    uri_component(&entry.to_string())
-                ))
-            }
-            Self::LmStudio => {
-                use base64::Engine;
-                let config = base64::engine::general_purpose::STANDARD
-                    .encode(launch.entry(false).to_string());
-                Some(format!(
-                    "lmstudio://add_mcp?name={SERVER_NAME}&config={}",
-                    uri_component(&config)
-                ))
-            }
-            _ => None,
-        }
-    }
-
-    /// What to paste into the app.
-    fn setup(self, app: &AppWindow, launch: &Launch) -> String {
-        let servers = |key: &str, entry: Value| {
-            let file = json!({ key: { SERVER_NAME: entry } });
-            serde_json::to_string_pretty(&file).unwrap_or_default()
-        };
-        match self {
-            Self::ClaudeDesktop | Self::LmStudio => servers("mcpServers", launch.entry(false)),
-            Self::VsCode | Self::Cursor => servers("mcpServers", launch.entry(true)),
-            Self::Zed => servers("context_servers", launch.entry(false)),
-            Self::ClaudeCode => {
-                let mut command = vec!["claude".into(), "mcp".into(), "add".into()];
-                command.extend(["--scope".into(), "user".into()]);
-                for (name, value) in &launch.env {
-                    command.extend(["--env".into(), shell_word(&format!("{name}={value}"))]);
-                }
-                command.extend([SERVER_NAME.into(), "--".into(), shell_word(&launch.command)]);
-                command.extend(launch.args.iter().map(|arg| shell_word(arg)));
-                command.join(" ")
-            }
-            Self::Codex => {
-                let mut lines = vec![
-                    format!("[mcp_servers.{SERVER_NAME}]"),
-                    format!("command = {}", toml_string(&launch.command)),
-                    format!(
-                        "args = [{}]",
-                        launch
-                            .args
-                            .iter()
-                            .map(|arg| toml_string(arg))
-                            .collect::<Vec<_>>()
-                            .join(", ")
-                    ),
-                ];
-                if !launch.env.is_empty() {
-                    lines.push(format!(
-                        "env = {{ {} }}",
-                        launch
-                            .env
-                            .iter()
-                            .map(|(name, value)| format!("{name} = {}", toml_string(value)))
-                            .collect::<Vec<_>>()
-                            .join(", ")
-                    ));
-                }
-                lines.join("\n")
-            }
-            Self::Other => {
-                let mut lines = vec![
-                    translated(app, &UiMessage::detail("Command: {}", &launch.command)).to_string(),
-                    translated(
-                        app,
-                        &UiMessage::detail("Arguments: {}", launch.args.join(" ")),
-                    )
-                    .to_string(),
-                ];
-                for (name, value) in &launch.env {
-                    lines.push(
-                        translated(
-                            app,
-                            &UiMessage::detail("Environment: {}", format!("{name}={value}")),
-                        )
-                        .to_string(),
-                    );
-                }
-                lines.join("\n")
-            }
-        }
-    }
-}
-
-/// `text` as JavaScript's encodeURIComponent writes it, as the apps' link
-/// formats expect.
-fn uri_component(text: &str) -> String {
-    let mut encoded = String::new();
-    for byte in text.bytes() {
-        if byte.is_ascii_alphanumeric() || b"-_.!~*'()".contains(&byte) {
-            encoded.push(char::from(byte));
-        } else {
-            encoded.push_str(&format!("%{byte:02X}"));
-        }
-    }
-    encoded
-}
-
-/// A word for the user's shell: quoted when it needs to be.
-fn shell_word(word: &str) -> String {
-    let plain = !word.is_empty()
-        && word
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || "/._-=:@+,".contains(c));
-    if plain {
-        word.to_owned()
-    } else if cfg!(windows) {
-        // Windows paths can't hold quotes, so double quotes always do.
-        format!("\"{word}\"")
-    } else {
-        format!("'{}'", word.replace('\'', r"'\''"))
-    }
-}
-
-fn toml_string(text: &str) -> String {
-    format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""))
+    let file = json!({ "mcpServers": { SERVER_NAME: launch.entry() } });
+    lines.push(String::new());
+    lines.push(serde_json::to_string_pretty(&file).unwrap_or_default());
+    lines.join("
+")
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn launch(command: &str) -> Launch {
-        Launch {
-            command: command.into(),
-            args: vec!["mcp".into()],
-            env: Vec::new(),
-        }
-    }
-
     fn flatpak() -> Launch {
         Launch {
             command: "flatpak".into(),
-            args: vec!["run".into(), "com.flectar.mail".into(), "mcp".into()],
+            args: vec!["run".into(), "io.github.berksemerci.Postexa".into(), "mcp".into()],
             env: vec![("XDG_RUNTIME_DIR".into(), "/run/user/1000".into())],
         }
     }
 
     #[test]
-    fn links_open_each_apps_own_review() {
-        let launch = launch("/opt/Flectar Mail/flectar-mail");
-        let vscode = Client::VsCode.install_url(&launch).unwrap();
-        let json = vscode.strip_prefix("vscode:mcp/install?").unwrap();
-        assert!(!json.contains(' ') && !json.contains('{'));
-        assert!(json.contains("%22name%22%3A%22flectar-mail%22"));
-        assert!(json.contains("%2Fopt%2FFlectar%20Mail%2Fflectar-mail"));
-
-        let lm_studio = Client::LmStudio.install_url(&launch).unwrap();
-        let config = lm_studio
-            .strip_prefix("lmstudio://add_mcp?name=flectar-mail&config=")
-            .unwrap()
-            .replace("%2B", "+")
-            .replace("%2F", "/")
-            .replace("%3D", "=");
-        use base64::Engine;
-        let decoded = base64::engine::general_purpose::STANDARD
-            .decode(config)
-            .unwrap();
-        let entry: Value = serde_json::from_slice(&decoded).unwrap();
-        assert_eq!(
-            entry,
-            json!({ "command": "/opt/Flectar Mail/flectar-mail", "args": ["mcp"] })
-        );
-        assert_eq!(Client::Zed.install_url(&launch), None);
-    }
-
-    #[test]
     fn the_flatpak_keeps_its_runtime_directory() {
-        let entry = flatpak().entry(true);
+        let entry = flatpak().entry();
         assert_eq!(
             entry,
             json!({
                 "type": "stdio",
                 "command": "flatpak",
-                "args": ["run", "com.flectar.mail", "mcp"],
+                "args": ["run", "io.github.berksemerci.Postexa", "mcp"],
                 "env": { "XDG_RUNTIME_DIR": "/run/user/1000" },
             })
-        );
-    }
-
-    #[test]
-    fn shell_words_and_toml_strings_survive_odd_paths() {
-        assert_eq!(shell_word("/usr/bin/flectar-mail"), "/usr/bin/flectar-mail");
-        if !cfg!(windows) {
-            assert_eq!(
-                shell_word("/Applications/Flectar Mail.app/x"),
-                "'/Applications/Flectar Mail.app/x'"
-            );
-            assert_eq!(shell_word("it's"), r"'it'\''s'");
-        }
-        assert_eq!(
-            toml_string(r#"C:\Program Files\Flectar "Mail"\flectar-mail.exe"#),
-            r#""C:\\Program Files\\Flectar \"Mail\"\\flectar-mail.exe""#
         );
     }
 

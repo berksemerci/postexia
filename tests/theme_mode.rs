@@ -2,9 +2,9 @@
 //! must pick up the OS scheme, keep following OS changes, and windows opened
 //! while it is chosen must match.
 
-use flectar_mail::{AppTheme, AppWindow, ComposerWindow, MessageColors};
 use i_slint_core::items::ColorScheme;
 use i_slint_core::window::WindowInner;
+use postexa::{AppTheme, AppWindow, ComposerWindow, MessageColors};
 use slint::ComponentHandle;
 use slint::platform::{
     Platform, WindowAdapter,

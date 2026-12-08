@@ -1,6 +1,6 @@
 use crate::favicon::domain_from_address;
 use crate::mail_scope::{LabelKind, Scope, StandardMailbox};
-use flectar_mail_core::{
+use postexa_core::{
     Core, ReminderChoice,
     config::Paths,
     events::CoreEvent,
@@ -58,7 +58,7 @@ pub struct EmailFixture {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReceiptAsk {
     pub message_id: i64,
-    pub request: flectar_mail_core::models::ReceiptRequest,
+    pub request: postexa_core::models::ReceiptRequest,
 }
 
 /// Owned view data used by the Slint shell.
@@ -105,7 +105,7 @@ pub struct MailMessage {
     pub starred: bool,
     pub has_attachments: bool,
     pub message_count: i64,
-    pub attachments: Vec<flectar_mail_core::models::AttachmentMeta>,
+    pub attachments: Vec<postexa_core::models::AttachmentMeta>,
     pub has_replied: bool,
     pub high_importance: bool,
     pub is_outgoing: bool,
@@ -130,18 +130,18 @@ pub struct MailMessage {
     pub sender_blocked: bool,
     /// The calendar the message carries, as the card above it shows it
     /// (#228). Loaded with the message's body.
-    pub invitation: Option<flectar_mail_core::models::InvitationCard>,
+    pub invitation: Option<postexa_core::models::InvitationCard>,
     /// The read receipt it asks for, when one may still be sent (RFC 8098).
     pub receipt: Option<ReceiptAsk>,
     /// For a message the user sent, the read receipts that came back.
-    pub returned_receipts: Vec<flectar_mail_core::models::ReturnedReceipt>,
+    pub returned_receipts: Vec<postexa_core::models::ReturnedReceipt>,
     /// The one-time code the message asks its reader to enter.
     pub verification_code: Option<String>,
     /// Gmail labels are tags; other accounts file labels like folders.
     pub account_uses_labels: bool,
     /// The conversation's first file and how many files it holds, for the
     /// list; `attachments` holds the open message's files.
-    pub first_attachment: Option<flectar_mail_core::models::AttachmentMeta>,
+    pub first_attachment: Option<postexa_core::models::AttachmentMeta>,
     pub attachment_total: i64,
 }
 
@@ -268,7 +268,7 @@ pub struct ComposeSource {
     pub message_id: i64,
     pub account_id: i64,
     pub account_email: String,
-    pub sender_identities: Vec<flectar_mail_core::models::SenderIdentity>,
+    pub sender_identities: Vec<postexa_core::models::SenderIdentity>,
     pub default_sender_email: String,
     pub from: Address,
     pub to: Vec<Address>,
@@ -280,7 +280,7 @@ pub struct ComposeSource {
     /// reply quotes and a forward carries.
     pub html_body: Option<String>,
     /// The message's files, for a forward or an edited copy to carry along.
-    pub attachments: Vec<flectar_mail_core::models::AttachmentMeta>,
+    pub attachments: Vec<postexa_core::models::AttachmentMeta>,
 }
 
 #[derive(Clone, Debug)]
@@ -463,7 +463,7 @@ pub fn preview_document(preview: &str) -> String {
 
 /// Thin native host adapter over the existing offline-first mail core.
 /// Authentication, synchronization, persistence, folder discovery, draft
-/// saving, and sending remain owned by flectar-mail-core rather than being
+/// saving, and sending remain owned by postexa-core rather than being
 /// copied
 /// into the Slint application.
 #[derive(Clone)]
@@ -600,7 +600,7 @@ impl CoreMailSource {
 
     pub async fn load_local_mail(
         &self,
-    ) -> Result<Option<flectar_mail_core::models::LocalMail>, String> {
+    ) -> Result<Option<postexa_core::models::LocalMail>, String> {
         self.core
             .local_mail()
             .await
@@ -635,8 +635,8 @@ impl CoreMailSource {
 
     pub async fn start(
         paths: Paths,
-        credentials: flectar_mail_core::accounts::credentials::CredentialStoreHandle,
-        oauth_redirects: flectar_mail_core::oauth::redirect::OAuthRedirectBrokerHandle,
+        credentials: postexa_core::accounts::credentials::CredentialStoreHandle,
+        oauth_redirects: postexa_core::oauth::redirect::OAuthRedirectBrokerHandle,
     ) -> Result<Self, String> {
         let core = Core::start_mail_ui_with_platform(paths, credentials, oauth_redirects)
             .await
@@ -1149,7 +1149,7 @@ impl CoreMailSource {
                 Some(MailCursor::Thread(cursor)) => Some(cursor),
                 Some(_) => return Err("this cursor belongs to another list".into()),
             };
-            let page = flectar_mail_core::ThreadPageRequest {
+            let page = postexa_core::ThreadPageRequest {
                 cursor,
                 limit,
                 order: read_order,
@@ -1254,7 +1254,7 @@ impl CoreMailSource {
                 Some(MailCursor::Message(cursor)) => Some(cursor),
                 Some(_) => return Err("this cursor belongs to another list".into()),
             };
-            let page = flectar_mail_core::MessagePageRequest {
+            let page = postexa_core::MessagePageRequest {
                 cursor,
                 limit,
                 order,
@@ -1519,7 +1519,7 @@ impl CoreMailSource {
     /// The storage services files go by link from.
     pub async fn link_services(
         &self,
-    ) -> Result<Vec<flectar_mail_core::links::LinkService>, String> {
+    ) -> Result<Vec<postexa_core::links::LinkService>, String> {
         self.core
             .link_services()
             .await
@@ -1530,7 +1530,7 @@ impl CoreMailSource {
     pub async fn start_link_service_login(
         &self,
         server_url: String,
-    ) -> Result<flectar_mail_core::links::LinkLogin, String> {
+    ) -> Result<postexa_core::links::LinkLogin, String> {
         self.core
             .start_link_service_login(&server_url)
             .await
@@ -1540,8 +1540,8 @@ impl CoreMailSource {
     /// Waits for a sign-in in the browser to finish, and keeps the service.
     pub async fn finish_link_service_login(
         &self,
-        login: flectar_mail_core::links::LinkLogin,
-    ) -> Result<flectar_mail_core::links::LinkService, String> {
+        login: postexa_core::links::LinkLogin,
+    ) -> Result<postexa_core::links::LinkService, String> {
         self.core
             .finish_link_service_login(login)
             .await
@@ -1554,7 +1554,7 @@ impl CoreMailSource {
         server_url: String,
         login_name: String,
         app_password: String,
-    ) -> Result<flectar_mail_core::links::LinkService, String> {
+    ) -> Result<postexa_core::links::LinkService, String> {
         self.core
             .add_link_service(&server_url, &login_name, &app_password)
             .await
@@ -1566,7 +1566,7 @@ impl CoreMailSource {
     pub async fn link_service_for_account(
         &self,
         account_id: i64,
-    ) -> Result<Option<flectar_mail_core::links::LinkService>, String> {
+    ) -> Result<Option<postexa_core::links::LinkService>, String> {
         self.core
             .link_service_for_account(account_id)
             .await
@@ -1579,7 +1579,7 @@ impl CoreMailSource {
         &self,
         account_id: i64,
         open_url: F,
-    ) -> Result<flectar_mail_core::links::LinkService, String>
+    ) -> Result<postexa_core::links::LinkService, String>
     where
         F: FnOnce(String) -> Result<(), String> + Send + 'static,
     {
@@ -1602,7 +1602,7 @@ impl CoreMailSource {
         service_id: i64,
         path: std::path::PathBuf,
         name: String,
-    ) -> Result<flectar_mail_core::links::SharedLink, String> {
+    ) -> Result<postexa_core::links::SharedLink, String> {
         self.core
             .share_by_link(service_id, &path, &name)
             .await
@@ -1612,7 +1612,7 @@ impl CoreMailSource {
     /// Takes back a link and the file it shares.
     pub async fn unshare_link(
         &self,
-        link: flectar_mail_core::links::SharedLink,
+        link: postexa_core::links::SharedLink,
     ) -> Result<(), String> {
         self.core
             .unshare_link(&link)
@@ -1712,7 +1712,7 @@ impl CoreMailSource {
             .find(|detail| detail.id == message.message_id)
             .ok_or_else(|| "message not found".to_owned())?;
         let (account, identities, default_sender_email) = self.answering_account(detail).await?;
-        let sender = flectar_mail_core::sender_identities::reply_sender(
+        let sender = postexa_core::sender_identities::reply_sender(
             &identities,
             detail.to.iter().chain(detail.cc.iter()),
         )
@@ -1726,7 +1726,7 @@ impl CoreMailSource {
     async fn reply_account(
         &self,
         accounts: &[Account],
-        message: &flectar_mail_core::models::MessageDetail,
+        message: &postexa_core::models::MessageDetail,
     ) -> Result<Account, String> {
         for account in accounts {
             let identities = self
@@ -1846,7 +1846,7 @@ impl CoreMailSource {
     pub async fn set_label_list_visibility(
         &self,
         label_id: i64,
-        visibility: flectar_mail_core::models::LabelListVisibility,
+        visibility: postexa_core::models::LabelListVisibility,
     ) -> Result<(), String> {
         self.core
             .set_label_list_visibility(label_id, visibility)
@@ -1875,7 +1875,7 @@ impl CoreMailSource {
     pub async fn account_folders(
         &self,
         account_id: i64,
-    ) -> Result<Vec<flectar_mail_core::models::AccountFolder>, String> {
+    ) -> Result<Vec<postexa_core::models::AccountFolder>, String> {
         self.core
             .account_folders(account_id)
             .await
@@ -1915,8 +1915,8 @@ impl CoreMailSource {
 
     pub async fn import_accounts(
         &self,
-        drafts: Vec<flectar_mail_core::migration::AccountDraft>,
-    ) -> Result<flectar_mail_core::migration::AccountImportReport, String> {
+        drafts: Vec<postexa_core::migration::AccountDraft>,
+    ) -> Result<postexa_core::migration::AccountImportReport, String> {
         self.core
             .import_accounts(drafts)
             .await
@@ -1925,10 +1925,10 @@ impl CoreMailSource {
 
     pub async fn import_mail(
         &self,
-        request: flectar_mail_core::mail_import::MailImportRequest,
-        progress: tokio::sync::watch::Sender<flectar_mail_core::mail_import::MailImportProgress>,
+        request: postexa_core::mail_import::MailImportRequest,
+        progress: tokio::sync::watch::Sender<postexa_core::mail_import::MailImportProgress>,
         stop: Arc<std::sync::atomic::AtomicBool>,
-    ) -> Result<flectar_mail_core::mail_import::MailImportReport, String> {
+    ) -> Result<postexa_core::mail_import::MailImportReport, String> {
         self.core
             .import_mail(request, progress, stop)
             .await
@@ -1952,7 +1952,7 @@ impl CoreMailSource {
     pub async fn create_database_snapshot(
         &self,
         destination: std::path::PathBuf,
-    ) -> Result<flectar_mail_core::DatabaseSnapshotManifest, String> {
+    ) -> Result<postexa_core::DatabaseSnapshotManifest, String> {
         self.core
             .create_database_snapshot(destination)
             .await
@@ -1963,7 +1963,7 @@ impl CoreMailSource {
         &self,
         account_id: i64,
         destination: std::path::PathBuf,
-    ) -> Result<flectar_mail_core::models::MailExport, String> {
+    ) -> Result<postexa_core::models::MailExport, String> {
         self.core
             .export_account_mail(account_id, destination)
             .await
@@ -2031,7 +2031,7 @@ impl CoreMailSource {
         account_id: i64,
         value: &str,
     ) -> Result<(), String> {
-        let keep = flectar_mail_core::models::KeepOnServer::from_storage(value)
+        let keep = postexa_core::models::KeepOnServer::from_storage(value)
             .ok_or_else(|| format!("unsupported choice for mail on the server: {value}"))?;
         self.core
             .set_account_keep_on_server(account_id, keep)
@@ -2053,7 +2053,7 @@ impl CoreMailSource {
     pub async fn set_account_check_interval(
         &self,
         account_id: i64,
-        interval: flectar_mail_core::models::CheckInterval,
+        interval: postexa_core::models::CheckInterval,
     ) -> Result<(), String> {
         self.core
             .set_account_check_interval(account_id, interval)
@@ -2069,7 +2069,7 @@ impl CoreMailSource {
     }
 
     pub async fn set_account_download(&self, account_id: i64, value: &str) -> Result<(), String> {
-        let download = flectar_mail_core::models::DownloadPolicy::from_storage(value)
+        let download = postexa_core::models::DownloadPolicy::from_storage(value)
             .ok_or_else(|| format!("unsupported download setting: {value}"))?;
         self.core
             .set_account_download(account_id, download)
@@ -2091,7 +2091,7 @@ impl CoreMailSource {
     pub async fn account_folder_roles(
         &self,
         account_id: i64,
-    ) -> Result<flectar_mail_core::models::AccountFolderRoles, String> {
+    ) -> Result<postexa_core::models::AccountFolderRoles, String> {
         self.core
             .account_folder_roles(account_id)
             .await
@@ -2122,7 +2122,7 @@ impl CoreMailSource {
         account_id: i64,
         value: &str,
     ) -> Result<(), String> {
-        let policy = flectar_mail_core::models::SentCopyPolicy::from_storage(value)
+        let policy = postexa_core::models::SentCopyPolicy::from_storage(value)
             .ok_or_else(|| format!("unsupported Sent copy policy: {value}"))?;
         self.core
             .set_account_sent_copy_policy(account_id, policy)
@@ -2132,7 +2132,7 @@ impl CoreMailSource {
 
     pub async fn set_mark_read(
         &self,
-        choice: flectar_mail_core::models::MarkRead,
+        choice: postexa_core::models::MarkRead,
     ) -> Result<(), String> {
         let mut settings = self.load_settings().await?;
         settings.mark_read = choice;
@@ -2144,7 +2144,7 @@ impl CoreMailSource {
 
     pub async fn set_message_view(
         &self,
-        view: flectar_mail_core::models::MessageView,
+        view: postexa_core::models::MessageView,
     ) -> Result<(), String> {
         let mut settings = self.load_settings().await?;
         settings.message_view = view;
@@ -2230,7 +2230,7 @@ impl CoreMailSource {
     }
 
     pub async fn set_message_appearance(&self, preference: &str) -> Result<(), String> {
-        let preference = flectar_mail_core::models::MessageAppearance::parse(preference)
+        let preference = postexa_core::models::MessageAppearance::parse(preference)
             .ok_or("Unknown message appearance")?;
         let mut settings = self.load_settings().await?;
         settings.message_appearance = preference;
@@ -2243,7 +2243,7 @@ impl CoreMailSource {
     pub async fn answer_read_receipt(
         &self,
         message_id: i64,
-        answer: flectar_mail_core::models::ReceiptAnswer,
+        answer: postexa_core::models::ReceiptAnswer,
     ) -> Result<(), String> {
         self.core
             .answer_read_receipt(message_id, answer)
@@ -2252,7 +2252,7 @@ impl CoreMailSource {
     }
 
     pub async fn set_read_receipts(&self, policy: &str) -> Result<(), String> {
-        let policy = flectar_mail_core::models::ReadReceiptPolicy::parse(policy)
+        let policy = postexa_core::models::ReadReceiptPolicy::parse(policy)
             .ok_or("Unknown read receipt preference")?;
         let mut settings = self.load_settings().await?;
         settings.read_receipts = policy;
@@ -2263,7 +2263,7 @@ impl CoreMailSource {
     }
 
     pub async fn set_interface_text_size(&self, size: &str) -> Result<(), String> {
-        let size = flectar_mail_core::models::InterfaceTextSize::parse(size)
+        let size = postexa_core::models::InterfaceTextSize::parse(size)
             .ok_or("Unknown interface text size")?;
         let mut settings = self.load_settings().await?;
         settings.interface_text_size = size;
@@ -2275,7 +2275,7 @@ impl CoreMailSource {
 
     pub async fn set_corners(&self, corners: &str) -> Result<(), String> {
         let corners =
-            flectar_mail_core::models::Corners::parse(corners).ok_or("Unknown corners")?;
+            postexa_core::models::Corners::parse(corners).ok_or("Unknown corners")?;
         let mut settings = self.load_settings().await?;
         settings.corners = corners;
         self.core
@@ -2285,7 +2285,7 @@ impl CoreMailSource {
     }
 
     pub async fn set_reduce_motion(&self, preference: &str) -> Result<(), String> {
-        let preference = flectar_mail_core::models::ReduceMotion::parse(preference)
+        let preference = postexa_core::models::ReduceMotion::parse(preference)
             .ok_or("Unknown reduce motion preference")?;
         let mut settings = self.load_settings().await?;
         settings.reduce_motion = preference;
@@ -2298,7 +2298,7 @@ impl CoreMailSource {
     /// Which invitations found in mail join the calendar before an answer:
     /// "everyone", "known" or "answered".
     pub async fn set_add_invitations(&self, choice: &str) -> Result<(), String> {
-        let choice = flectar_mail_core::models::AddInvitations::parse(choice)
+        let choice = postexa_core::models::AddInvitations::parse(choice)
             .ok_or("Unknown invitations choice")?;
         let mut settings = self.load_settings().await?;
         settings.add_invitations = choice;
@@ -2352,7 +2352,7 @@ impl CoreMailSource {
 
     pub async fn set_app_icon(
         &self,
-        icon: flectar_mail_core::models::AppIcon,
+        icon: postexa_core::models::AppIcon,
     ) -> Result<(), String> {
         let mut settings = self.load_settings().await?;
         settings.app_icon = icon;
@@ -2384,12 +2384,12 @@ impl CoreMailSource {
     /// message's text they show.
     pub async fn set_list_rows(
         &self,
-        density: flectar_mail_core::models::ListDensity,
+        density: postexa_core::models::ListDensity,
         preview_lines: u8,
     ) -> Result<(), String> {
         let mut settings = self.load_settings().await?;
         settings.list_density = density;
-        settings.preview_lines = preview_lines.min(flectar_mail_core::models::MAX_PREVIEW_LINES);
+        settings.preview_lines = preview_lines.min(postexa_core::models::MAX_PREVIEW_LINES);
         self.core
             .set_settings(settings)
             .await
@@ -2466,7 +2466,7 @@ impl CoreMailSource {
 
     pub async fn set_time_format(
         &self,
-        format: flectar_mail_core::models::TimeFormat,
+        format: postexa_core::models::TimeFormat,
     ) -> Result<(), String> {
         self.core
             .set_time_format(format)
@@ -2672,7 +2672,7 @@ impl CoreMailSource {
     pub async fn preview_contact_import(
         &self,
         file: Vec<u8>,
-    ) -> Result<flectar_mail_core::models::ContactImportPreview, String> {
+    ) -> Result<postexa_core::models::ContactImportPreview, String> {
         self.core
             .preview_contact_import(file)
             .await
@@ -2683,8 +2683,8 @@ impl CoreMailSource {
         &self,
         file: Vec<u8>,
         account_id: Option<i64>,
-        duplicates: flectar_mail_core::models::ImportedDuplicates,
-    ) -> Result<flectar_mail_core::models::ContactImportOutcome, String> {
+        duplicates: postexa_core::models::ImportedDuplicates,
+    ) -> Result<postexa_core::models::ContactImportOutcome, String> {
         self.core
             .import_contacts(file, account_id, duplicates)
             .await
@@ -2731,8 +2731,8 @@ impl CoreMailSource {
 
     pub async fn save_contact(
         &self,
-        contact: flectar_mail_core::models::ContactRecord,
-    ) -> Result<flectar_mail_core::models::ContactRecord, String> {
+        contact: postexa_core::models::ContactRecord,
+    ) -> Result<postexa_core::models::ContactRecord, String> {
         self.core
             .save_contact(contact)
             .await
@@ -3023,7 +3023,7 @@ impl CoreMailSource {
     pub async fn mail_rule_matches(
         &self,
         rule: MailRule,
-    ) -> Result<flectar_mail_core::rules::InboxMatches, String> {
+    ) -> Result<postexa_core::rules::InboxMatches, String> {
         self.core
             .mail_rule_matches(rule)
             .await
@@ -3121,7 +3121,7 @@ impl CoreMailSource {
 
     /// Remind the user at `remind_at` (ms since the epoch) unless someone
     /// replies to what they sent in a row's conversation, on every device
-    /// with Flectar Mail Sync.
+    /// with Postexa Sync.
     pub async fn set_reply_reminder(
         &self,
         row: &MailMessage,
@@ -3150,7 +3150,7 @@ impl CoreMailSource {
     }
 
     /// Snooze the conversation until `wake_at` (ms since the epoch), on
-    /// every device with Flectar Mail Sync; `None` ends its snooze.
+    /// every device with Postexa Sync; `None` ends its snooze.
     pub async fn snooze(&self, target: MailTarget, wake_at: Option<i64>) -> Result<(), String> {
         self.core
             .perform_action(PerformActionArgs {
@@ -3344,7 +3344,7 @@ impl CoreMailSource {
 
     pub async fn update_event(
         &self,
-        args: flectar_mail_core::models::UpdateEventArgs,
+        args: postexa_core::models::UpdateEventArgs,
     ) -> Result<CalendarEvent, String> {
         self.core
             .update_event(args)
@@ -3454,7 +3454,7 @@ impl CoreMailSource {
     pub async fn load_calendars(
         &self,
         account_id: Option<i64>,
-    ) -> Result<Vec<flectar_mail_core::models::Calendar>, String> {
+    ) -> Result<Vec<postexa_core::models::Calendar>, String> {
         self.core
             .list_calendars(account_id)
             .await
@@ -3546,7 +3546,7 @@ impl CoreMailSource {
         &self,
         google: Option<(String, String)>,
         microsoft: Option<String>,
-    ) -> Result<flectar_mail_core::models::Settings, String> {
+    ) -> Result<postexa_core::models::Settings, String> {
         self.core
             .set_oauth_apps(google, microsoft)
             .await
@@ -4850,7 +4850,7 @@ fn detail_to_message(row: &MailMessage, message: &MessageDetail, body_loaded: bo
             && message.list_unsubscribe.as_deref().is_some_and(|header| {
                 // The core says when an account that only receives can't
                 // send the request.
-                flectar_mail_core::unsubscribe::plan(header, false, true).is_some()
+                postexa_core::unsubscribe::plan(header, false, true).is_some()
             }),
         can_block: !message.is_draft && !message.is_outgoing && message.from.email.contains('@'),
         sender_blocked: message.sender_blocked,
@@ -5008,7 +5008,7 @@ fn markdown_options() -> Options {
 fn markdown_to_html(markdown: &str) -> String {
     let mut fragment = String::new();
     html::push_html(&mut fragment, Parser::new_ext(markdown, markdown_options()));
-    let fragment = flectar_mail_core::mime::sanitize_html(&fragment);
+    let fragment = postexa_core::mime::sanitize_html(&fragment);
     format!(
         "<html><body style=\"margin:0;padding:0;font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#202124\">{fragment}</body></html>"
     )
@@ -5110,7 +5110,7 @@ mod tests {
         validated_startup_scope, with_local_mail,
     };
     use crate::mail_scope::{LabelKind, Scope, StandardMailbox};
-    use flectar_mail_core::models::{
+    use postexa_core::models::{
         Account, ActionTarget, Address, AuthKind, FolderInfo, Importance, Label, MailProtocol,
         MailboxBadgeCounts, MessageSummary, Provider, ThreadSummary, View,
     };
@@ -5581,7 +5581,7 @@ mod tests {
             reply_reminder_due: false,
             labels: Vec::new(),
             verification_code: Some("482913".into()),
-            first_attachment: Some(flectar_mail_core::models::AttachmentMeta {
+            first_attachment: Some(postexa_core::models::AttachmentMeta {
                 id: 7,
                 filename: Some("Launch plan.pdf".into()),
                 mime_type: Some("application/pdf".into()),
@@ -6172,7 +6172,7 @@ mod tests {
 #[cfg(test)]
 mod search_pagination_adapter_tests {
     use super::*;
-    use flectar_mail_core::accounts::credentials::DevelopmentFileCredentialStore;
+    use postexa_core::accounts::credentials::DevelopmentFileCredentialStore;
 
     /// A source with one account whose inbox has threads 1 to 27, each one
     /// message from that time, all matching "needle".
@@ -6182,7 +6182,7 @@ mod search_pagination_adapter_tests {
             Arc::new(DevelopmentFileCredentialStore::new(
                 dir.join("credentials.json"),
             )),
-            Arc::new(flectar_mail_core::oauth::redirect::LoopbackRedirectBroker::default()),
+            Arc::new(postexa_core::oauth::redirect::LoopbackRedirectBroker::default()),
         )
         .await
         .unwrap();
@@ -6210,7 +6210,7 @@ mod search_pagination_adapter_tests {
                          VALUES (?1,1,?1,1,?1,'Needle paging','sender@example.test',?1,1,'cached')",
                         [id],
                     )?;
-                    flectar_mail_core::db::repo::search::index_message(conn, id)?;
+                    postexa_core::db::repo::search::index_message(conn, id)?;
                 }
                 Ok(())
             })
@@ -6355,7 +6355,7 @@ mod search_pagination_adapter_tests {
             Arc::new(DevelopmentFileCredentialStore::new(
                 dir.path().join("credentials.json"),
             )),
-            Arc::new(flectar_mail_core::oauth::redirect::LoopbackRedirectBroker::default()),
+            Arc::new(postexa_core::oauth::redirect::LoopbackRedirectBroker::default()),
         )
         .await
         .unwrap();
@@ -6387,7 +6387,7 @@ mod search_pagination_adapter_tests {
                          VALUES (?2,?1,?2,?1,?2,'Needle','sender@example.test',?2,0,'cached')",
                         [account, id],
                     )?;
-                    flectar_mail_core::db::repo::search::index_message(conn, id)?;
+                    postexa_core::db::repo::search::index_message(conn, id)?;
                 }
                 Ok(())
             })
@@ -6499,10 +6499,10 @@ mod search_pagination_adapter_tests {
 #[cfg(test)]
 mod account_removal_snapshot_tests {
     use super::*;
-    use flectar_mail_core::accounts::credentials::{
+    use postexa_core::accounts::credentials::{
         CredentialStore, DevelopmentFileCredentialStore, Slot,
     };
-    use flectar_mail_core::error::{CoreError, Result as CoreResult};
+    use postexa_core::error::{CoreError, Result as CoreResult};
     use std::sync::atomic::{AtomicBool, Ordering};
 
     struct FailingCredentials {
@@ -6545,7 +6545,7 @@ mod account_removal_snapshot_tests {
         let source = CoreMailSource::start(
             Paths::for_tests(dir.path()),
             store.clone(),
-            Arc::new(flectar_mail_core::oauth::redirect::LoopbackRedirectBroker::default()),
+            Arc::new(postexa_core::oauth::redirect::LoopbackRedirectBroker::default()),
         )
         .await
         .unwrap();
@@ -6591,7 +6591,7 @@ mod account_removal_snapshot_tests {
             Arc::new(DevelopmentFileCredentialStore::new(
                 dir.path().join("credentials.json"),
             )),
-            Arc::new(flectar_mail_core::oauth::redirect::LoopbackRedirectBroker::default()),
+            Arc::new(postexa_core::oauth::redirect::LoopbackRedirectBroker::default()),
         )
         .await
         .unwrap();

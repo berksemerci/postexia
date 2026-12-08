@@ -1,4 +1,4 @@
-use flectar_mail_core::net::proxy::{Owner, SharedClient};
+use postexa_core::net::proxy::{Owner, SharedClient};
 use image::{DynamicImage, ImageReader, Limits, RgbaImage, imageops::FilterType};
 use reqwest::{Url, header::CONTENT_TYPE};
 use sha2::{Digest, Sha256};
@@ -58,7 +58,7 @@ pub struct ProfileAvatarImages {
 
 static AVATAR_HTTP: SharedClient = SharedClient::new(|builder| {
     builder
-        .user_agent("Flectar Mail native account avatar/0.1")
+        .user_agent("Postexa native account avatar/0.1")
         .connect_timeout(Duration::from_secs(3))
         .timeout(Duration::from_secs(8))
         .redirect(service_redirect_policy("googleusercontent.com"))

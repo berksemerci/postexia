@@ -4,7 +4,7 @@
 //! the way Zed and VS Code prefill their bug reports.
 use super::*;
 use crate::documents::{DocumentDialog, DocumentFuture, DocumentProvider};
-use flectar_mail_core::Core;
+use postexa_core::Core;
 use std::{io::Write, path::Path};
 
 /// The form in .github/ISSUE_TEMPLATE/email-rendering.yml. GitHub fills a
@@ -236,7 +236,7 @@ impl Environment {
             ""
         };
         format!(
-            "Flectar Mail {}{package}\n{} {}{distribution}\n{renderer} renderer, {:.0}% zoom{fit}, {} message colors{images}",
+            "Postexa {}{package}\n{} {}{distribution}\n{renderer} renderer, {:.0}% zoom{fit}, {} message colors{images}",
             self.version,
             self.system,
             self.architecture,
@@ -347,7 +347,7 @@ mod tests {
     fn describes_the_app_system_and_reader() {
         assert_eq!(
             environment().describe(),
-            "Flectar Mail 0.1.0-alpha.7 (AppImage)\n\
+            "Postexa 0.1.0-alpha.7 (AppImage)\n\
              Linux x86_64 (Arch Linux)\n\
              GPU renderer, 85% zoom (fit to width), dark message colors, remote images blocked"
         );
@@ -364,7 +364,7 @@ mod tests {
         };
         assert_eq!(
             plain.describe(),
-            "Flectar Mail 0.1.0-alpha.7\n\
+            "Postexa 0.1.0-alpha.7\n\
              Windows x86_64\n\
              CPU renderer, 125% zoom, original message colors"
         );
@@ -580,7 +580,7 @@ mod tests {
             .1
             .into_owned();
         assert!(
-            environment.starts_with(&format!("Flectar Mail {}", env!("CARGO_PKG_VERSION"))),
+            environment.starts_with(&format!("Postexa {}", env!("CARGO_PKG_VERSION"))),
             "{environment}"
         );
         assert!(

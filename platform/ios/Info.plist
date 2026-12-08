@@ -4,7 +4,7 @@
 <dict>
   <key>BGTaskSchedulerPermittedIdentifiers</key>
   <array>
-    <string>com.flectar.mail.check</string>
+    <string>io.github.berksemerci.Postexa.check</string>
   </array>
   <key>CFBundleDevelopmentRegion</key>
   <string>$(DEVELOPMENT_LANGUAGE)</string>
@@ -25,7 +25,7 @@
   <key>LSRequiresIPhoneOS</key>
   <true/>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>Flectar Mail connects to mail servers on your local network.</string>
+  <string>Postexa connects to mail servers on your local network.</string>
   <key>UIBackgroundModes</key>
   <array>
     <string>fetch</string>

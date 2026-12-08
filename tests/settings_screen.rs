@@ -2,14 +2,14 @@
 //! screen it is opened from, which takes no input while Settings shows, and
 //! closing Settings shows that screen again.
 
-use flectar_mail::{
-    AccountRow, AppWindow, EmailRow, MailListEntry, MailListNavigation, MailNavigationTarget,
-    MotionSettings, TabRow, TabsUi,
-};
 use i_slint_core::accessibility::{AccessibilityAction, AccessibleStringProperty};
 use i_slint_core::item_tree::ItemRc;
 use i_slint_core::items::AccessibleRole;
 use i_slint_core::window::WindowInner;
+use postexa::{
+    AccountRow, AppWindow, EmailRow, MailListEntry, MailListNavigation, MailNavigationTarget,
+    MotionSettings, TabRow, TabsUi,
+};
 use slint::platform::{
     Key, Platform, PointerEventButton, WindowAdapter, WindowEvent,
     software_renderer::{MinimalSoftwareWindow, RepaintBufferType},

@@ -6,9 +6,9 @@
 //! until the user uses a feature.
 
 use super::*;
-use flectar_mail_core::Core;
-use flectar_mail_core::error::CoreError;
-use flectar_mail_core::models::{AiPrompt, AiSettings};
+use postexa_core::Core;
+use postexa_core::error::CoreError;
+use postexa_core::models::{AiPrompt, AiSettings};
 use slint::SharedString;
 
 struct Env {
@@ -186,7 +186,7 @@ fn prompt(index: i32) -> Option<String> {
 /// What Proofread, -1, or the user's prompt `index` asks of a draft.
 pub(super) fn instruction(index: i32) -> Option<String> {
     if index < 0 {
-        Some(flectar_mail_core::ai::PROOFREAD.to_owned())
+        Some(postexa_core::ai::PROOFREAD.to_owned())
     } else {
         prompt(index)
     }
@@ -329,7 +329,7 @@ fn summarize(reader: &ReaderRef) {
 fn ask(reader: &ReaderRef, index: i32, text: &str) {
     let text = text.trim();
     let instruction = if index < 0 {
-        Some(flectar_mail_core::ai::EXPLAIN.to_owned())
+        Some(postexa_core::ai::EXPLAIN.to_owned())
     } else {
         prompt(index)
     };

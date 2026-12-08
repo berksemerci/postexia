@@ -1,11 +1,11 @@
-Package: flectar-mail
+Package: postexa
 Version: @VERSION@
 Section: mail
 Priority: optional
 Architecture: @ARCHITECTURE@
-Maintainer: Flectar <flectar@users.noreply.github.com>
+Maintainer: Postexa <postexa@users.noreply.github.com>
 Depends: @DEPENDS@
 Recommends: xdg-desktop-portal, gnome-keyring, gnupg, pinentry-gnome3 | pinentry-qt
-Homepage: https://flectar.com
+Homepage: https://github.com/berksemerci/postexa
 Description: Native Slint mail client
- Flectar Mail is a native desktop mail client built with Rust and Slint.
+ Postexa is a native desktop mail client built with Rust and Slint.

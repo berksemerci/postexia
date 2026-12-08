@@ -1,16 +1,16 @@
 //! Settings → Network (#250): the proxy the app's connections go through,
 //! and the accounts that go another way. The core keeps the choices and
-//! hands them to every connection (`flectar_mail_core::net::proxy`); this
+//! hands them to every connection (`postexa_core::net::proxy`); this
 //! shows them, saves them, and checks a proxy typed in by connecting through
 //! it to a mail server. It also says whether the connection is metered, as
 //! the system tells, and whether downloads wait on one (#253).
 
 use super::*;
-use flectar_mail_core::error::CoreError;
-use flectar_mail_core::net::proxy::{
+use postexa_core::error::CoreError;
+use postexa_core::net::proxy::{
     AccountProxy, ManualProxy, ProxyError, ProxyKind, ProxyMode, ProxySettings,
 };
-use flectar_mail_core::{Core, NetworkCheck, ProxyPassword};
+use postexa_core::{Core, NetworkCheck, ProxyPassword};
 use slint::SharedString;
 
 struct Env {

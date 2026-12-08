@@ -1,4 +1,4 @@
-use flectar_mail::{AccountRow, AppWindow, ComposerUi};
+use postexa::{AccountRow, AppWindow, ComposerUi};
 use slint::platform::{
     Platform, WindowAdapter,
     software_renderer::{MinimalSoftwareWindow, RepaintBufferType},

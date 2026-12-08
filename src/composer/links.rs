@@ -5,8 +5,8 @@
 
 use super::link_block::{BlockWords, block_html, block_text, take_block};
 use super::*;
-use flectar_mail_core::files::progress::{self, Progress};
-use flectar_mail_core::links::SharedLink;
+use postexa_core::files::progress::{self, Progress};
+use postexa_core::links::SharedLink;
 use std::sync::Arc;
 
 /// How often the files on their way say how far along they are.

@@ -1,63 +1,27 @@
-# Flectar trademark policy
+# Names and trademarks
 
-The Flectar name, Flectar Mail name, Flectar logos, Flectar Mail icon, and
-distinctive Flectar product branding are trademarks of Flectar (the “Flectar
-Marks”). Third-party names and logos shown in screenshots remain the property
-of their respective owners.
+## Postexa
 
-Open-source copyright licenses govern code. They do not grant trademark rights.
-This policy protects users from confusing unofficial builds with software
-released and supported by Flectar.
+The software license covers the code, not the Postexa name or logo. Forks are
+welcome under the AGPL. If you distribute a modified build, please:
 
-## Uses that do not require permission
+- give it a name that is not confusingly similar to Postexa;
+- replace the Postexa name, logo and icons, and the application identifier
+  `io.github.berksemerci.Postexa`;
+- say that it is based on Postexa and is not produced or supported by the
+  Postexa project.
 
-You may:
+You may refer to Postexa truthfully in reviews, articles, documentation and
+compatibility statements, and say that a product is "based on Postexa" when
+that is accurate.
 
-- truthfully refer to Flectar or Flectar Mail in articles, reviews, issue
-  reports, compatibility statements, and technical documentation;
-- link to the official project and reproduce unmodified screenshots for
-  commentary or documentation;
-- say that a product is “based on Flectar Mail” when the statement is accurate
-  and no endorsement is implied;
-- redistribute an unmodified official Flectar binary or an unmodified source
-  build under its original name, provided you identify the source,
-  preserve notices, accurately identify its version, and clearly state when
-  the package is unofficial; and
-- use the Flectar Marks as legally permitted by nominative fair use or other
-  applicable law.
+## Flectar
 
-## Modified distributions and forks
+Postexa is derived from Flectar Mail. "Flectar" and "Flectar Mail" are
+trademarks of Flectar. Postexa uses them only to state where it comes from;
+it is not produced, sponsored or supported by Flectar, and Flectar's websites
+and support channels are not Postexa's. Flectar's own trademark policy is in
+its repository: <https://github.com/flectar/mail/blob/main/TRADEMARKS.md>.
 
-If you distribute a modified build, you must:
-
-- choose a name that is not confusingly similar to Flectar or Flectar Mail;
-- replace the Flectar name, logos, icons, and other brand assets in the user
-  interface and packaging;
-- replace application identifiers such as `com.flectar.mail`, desktop IDs,
-  bundle identifiers, package names, update channels, and signing identities;
-- state that the build is derived from Flectar Mail and is not produced,
-  sponsored, or supported by Flectar; and
-- avoid presenting Flectar's websites, accounts, security contacts, or support
-  channels as belonging to the fork.
-
-Small packaging patches needed to build an otherwise unmodified release for a
-Linux distribution do not by themselves require a rename, provided the package
-is clearly marked unofficial and does not misrepresent Flectar's support.
-
-## Uses that require written permission
-
-Written permission is required to:
-
-- use a Flectar Mark in the name of another product, company, service, domain,
-  application ID, social account, or event;
-- use a Flectar Mark or confusingly similar design as a logo or app icon;
-- imply sponsorship, certification, partnership, or endorsement by Flectar;
-- use Flectar branding in advertising for a modified distribution; or
-- register or attempt to register a Flectar Mark or confusingly similar mark.
-
-Permission requests may be submitted through <https://flectar.com>. Permission
-may be conditioned or withdrawn when use no longer matches the approved scope.
-
-Nothing in this policy limits rights granted by applicable trademark law. No
-registration symbol is claimed unless and until the relevant mark is actually
-registered.
+Third-party names and logos shown in screenshots or used to identify mail
+providers belong to their owners.

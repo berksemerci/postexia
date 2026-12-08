@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/flectar-mail-core", "crates/flectar-spell", "crates/renderer-probe"]
+members = ["crates/postexa-core", "crates/postexa-spell", "crates/renderer-probe"]
 exclude = ["crates/blitz-dom", "crates/blitz-paint", "crates/fontique", "crates/i-slint-backend-android-activity", "crates/i-slint-backend-winit", "crates/i-slint-core", "crates/i-slint-renderer-software", "crates/jmap-client", "crates/smithay-clipboard", "crates/spellbook", "crates/vello"]
 resolver = "3"
 
@@ -37,12 +37,11 @@ vello = { path = "crates/vello" }
 jmap-client = { path = "crates/jmap-client" }
 
 [package]
-name = "flectar-mail"
+name = "postexa"
 version = "0.1.0-beta.1"
 description = "A native email client built with Rust, Slint, and Blitz"
 license = "AGPL-3.0-only"
-repository = "https://github.com/flectar/mail"
-homepage = "https://flectar.com"
+repository = "https://github.com/berksemerci/postexa"
 publish = false
 edition = "2024"
 rust-version = "1.95"
@@ -53,7 +52,7 @@ autobins = false
 path = "src/lib.rs"
 
 [[bin]]
-name = "flectar-mail"
+name = "postexa"
 path = "src/desktop.rs"
 
 [features]
@@ -76,7 +75,7 @@ flatpak = []
 # Slint's documented iOS backend uses Skia. Keep it opt-in so desktop builds
 # retain the smaller software-rendered dependency set.
 ios = ["slint/renderer-skia"]
-# AI agent access over the Model Context Protocol: the `flectar-mail mcp`
+# AI agent access over the Model Context Protocol: the `postexa mcp`
 # bridge, the local socket or pipe the app opens for it, and Settings → AI
 # agents. Off by default: without it none of that is compiled, `mcp` is
 # refused and no local endpoint is ever created.
@@ -120,10 +119,10 @@ pulldown-cmark = "0.13.6"
 vello = { version = "0.11", optional = true }
 # This native shell currently exposes keyword/FTS search, not local semantic
 # search. Do not link Candle, tokenizers, or Hugging Face into every AppImage.
-flectar-mail-core = { path = "crates/flectar-mail-core", default-features = false }
+postexa-core = { path = "crates/postexa-core", default-features = false }
 # Which words spelling checks, everywhere, and on Linux the checking itself, with the system's
 # Hunspell dictionaries read in place from disk.
-flectar-spell = { path = "crates/flectar-spell" }
+postexa-spell = { path = "crates/postexa-spell" }
 # Slint and Blitz share Fontique 0.12, which loads Fontconfig dynamically so
 # both rendering stacks agree on the native ABI.
 fontique_0_12 = { package = "fontique", version = "=0.12.0", features = ["fontconfig-dlopen"] }
@@ -290,14 +289,14 @@ objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "
 arboard = { version = "3.6", default-features = false, features = ["image-data", "wayland-data-control"] }
 # The same async-io backend for the file chooser portal; see ashpd above.
 rfd = { version = "0.16", default-features = false, features = ["async-std", "xdg-portal"] }
-# The official MCP SDK, for `flectar-mail mcp`. Only that bridge process runs
+# The official MCP SDK, for `postexa mcp`. Only that bridge process runs
 # it; the running app answers the bridge over its own small protocol. Built
 # only with the `agent-access` feature.
 rmcp = { version = "3.10", default-features = false, features = ["server", "transport-io"], optional = true }
 
 [package.metadata.appimage]
-icon = "resources/app-icon/flectar-mail-masked-512.png"
-desktop_entry = "resources/com.flectar.mail.desktop"
+icon = "resources/app-icon/postexa-masked-512.png"
+desktop_entry = "resources/io.github.berksemerci.Postexa.desktop"
 auto_link = true
 auto_link_exclude_list = [
     "ld-linux*.so*",
