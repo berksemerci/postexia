@@ -140,10 +140,11 @@ mod unix {
                 Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
                 _ => {}
             }
-            let listener = UnixListener::bind(&path)?;
-            // The directory already keeps other users out. Some systems ignore
-            // a socket's own mode, but none are hurt by it.
-            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600))?;
+            // Created in a private directory with its final mode, then moved
+            // into place, so there is no moment it is reachable by others.
+            let listener = crate::single_instance::bind_private(&path)?;
+            listener.set_nonblocking(true)?;
+            let listener = UnixListener::from_std(listener)?;
             let metadata = std::fs::symlink_metadata(&path)?;
             Ok(Self {
                 listener,

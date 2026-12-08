@@ -1666,6 +1666,7 @@ export component AppWindow inherits Window {
     in-out property <string> incoming_security: "tls";
     in-out property <string> smtp_security: "tls";
     in-out property <string> trusted_certificate_pem;
+    in-out property <bool> allow_cleartext_password: false;
     // The account form's advanced settings (#252).
     in-out property <bool> account_sends_mail: true;
     in-out property <string> incoming_login: "automatic";
@@ -2659,6 +2660,7 @@ export component AppWindow inherits Window {
             incoming_security <=> root.incoming_security;
             smtp_security <=> root.smtp_security;
             trusted_certificate_pem <=> root.trusted_certificate_pem;
+            allow_cleartext_password <=> root.allow_cleartext_password;
             account_sends_mail <=> root.account_sends_mail;
             incoming_login <=> root.incoming_login;
             smtp_login <=> root.smtp_login;
@@ -3249,6 +3251,7 @@ export component AppWindow inherits Window {
         incoming-security <=> root.incoming_security;
         smtp-security <=> root.smtp_security;
         trusted-certificate-pem <=> root.trusted_certificate_pem;
+        allow-cleartext-password <=> root.allow_cleartext_password;
         account-sends-mail <=> root.account_sends_mail;
         incoming-login <=> root.incoming_login;
         smtp-login <=> root.smtp_login;

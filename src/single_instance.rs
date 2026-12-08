@@ -232,11 +232,42 @@ fn handle_request(request: Option<Vec<u8>>, show: &(dyn Fn(Activation) + Send + 
     }
 }
 
+/// Binds a Unix socket at `path` that no other user can reach at any moment.
+/// The socket is made inside a fresh directory only this user can enter,
+/// given its mode there, and then moved to `path` (a rename keeps the
+/// socket), so no process ever finds it with the default mode.
+#[cfg(unix)]
+pub(crate) fn bind_private(path: &Path) -> io::Result<std::os::unix::net::UnixListener> {
+    use std::os::unix::{
+        fs::{DirBuilderExt, PermissionsExt},
+        net::UnixListener,
+    };
+    let parent = path.parent().ok_or_else(|| {
+        io::Error::new(io::ErrorKind::InvalidInput, "a socket needs a directory")
+    })?;
+    // Short, so the staging path is never longer than the final one.
+    let staging = parent.join(format!(".p{}", std::process::id()));
+    match std::fs::remove_dir_all(&staging) {
+        Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
+        _ => {}
+    }
+    std::fs::DirBuilder::new().mode(0o700).create(&staging)?;
+    let inner = staging.join("s");
+    let bound = (|| {
+        let listener = UnixListener::bind(&inner)?;
+        std::fs::set_permissions(&inner, std::fs::Permissions::from_mode(0o600))?;
+        std::fs::rename(&inner, path)?;
+        Ok(listener)
+    })();
+    let _ = std::fs::remove_dir_all(&staging);
+    bound
+}
+
 #[cfg(unix)]
 mod imp {
     use super::{
-        CONNECT_ATTEMPTS, CONNECT_RETRY, ShowCallback, handle_request, lock, profile_key,
-        read_request,
+        CONNECT_ATTEMPTS, CONNECT_RETRY, ShowCallback, bind_private, handle_request, lock,
+        profile_key, read_request,
     };
     use std::{
         fs::File,
@@ -274,6 +305,12 @@ mod imp {
                     let Ok((stream, _)) = listener.accept().await else {
                         continue;
                     };
+                    // Only this user's own processes may ask for the window.
+                    // SAFETY: geteuid cannot fail.
+                    let ours = unsafe { libc::geteuid() };
+                    if !stream.peer_cred().is_ok_and(|peer| peer.uid() == ours) {
+                        continue;
+                    }
                     let show = Arc::clone(&show);
                     tokio::spawn(async move {
                         handle_request(read_request(stream).await, show.as_ref());
@@ -331,7 +368,7 @@ mod imp {
             Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
             _ => {}
         }
-        let listener = UnixListener::bind(&path)?;
+        let listener = bind_private(&path)?;
         listener.set_nonblocking(true)?;
         let metadata = std::fs::symlink_metadata(&path)?;
         endpoint.socket = Some((path, (metadata.dev(), metadata.ino())));

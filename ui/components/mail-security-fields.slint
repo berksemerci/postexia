@@ -1,7 +1,7 @@
 import { VerticalBox, HorizontalBox } from "std-widgets.slint";
 import { Select } from "select.slint";
 import { Button } from "button.slint";
-import { Switch, TextEdit } from "controls.slint";
+import { CheckBox, Switch, TextEdit } from "controls.slint";
 import { FocusVisibleScope } from "focus-visible-scope.slint";
 import { FormField } from "settings-components.slint";
 import { AppTheme, LayoutMetrics } from "../design-system.slint";
@@ -35,6 +35,8 @@ export component MailSecurityFields inherits VerticalBox {
     in-out property <string> incoming-port: "993";
     in-out property <string> smtp-port: "465";
     in-out property <string> certificate-pem;
+    // The user's consent to send the password without encryption.
+    in-out property <bool> allow-cleartext-password: false;
     in property <bool> enabled: true;
     // An account that only receives mail has no SMTP server to secure.
     in property <bool> sends-mail: true;
@@ -58,6 +60,14 @@ export component MailSecurityFields inherits VerticalBox {
             root.incoming-port = MailPorts.incoming(root.incoming-protocol, security);
         }
         root.incoming-security = security;
+        root.forget-cleartext-consent();
+    }
+
+    // Consent given for one choice never carries over to a later one.
+    function forget-cleartext-consent() {
+        if (root.incoming-security != "none" && root.smtp-security != "none") {
+            root.allow-cleartext-password = false;
+        }
     }
 
     function choose-smtp-security(security: string) {
@@ -65,6 +75,7 @@ export component MailSecurityFields inherits VerticalBox {
             root.smtp-port = MailPorts.smtp(security);
         }
         root.smtp-security = security;
+        root.forget-cleartext-consent();
     }
 
     // Choosing an item replaces a selector's binding. These keep both showing
@@ -121,6 +132,11 @@ export component MailSecurityFields inherits VerticalBox {
     if root.incoming-security == "none" || (root.sends-mail && root.smtp-security == "none") : Text {
         text: @tr("Without encryption, anyone on the network can read your password and mail. Use this only with a server on a network you trust.");
         color: AppTheme.destructive; font-size: TypeScale.caption; wrap: word-wrap; height: self.preferred-height;
+    }
+    if root.incoming-security == "none" || (root.sends-mail && root.smtp-security == "none") : CheckBox {
+        enabled: root.enabled;
+        text: @tr("Send my password without encryption");
+        checked <=> root.allow-cleartext-password;
     }
     if root.uses-tls : Button {
         height: LayoutMetrics.medium-control-height;

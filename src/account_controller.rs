@@ -441,6 +441,7 @@ pub(super) fn apply_connected_accounts(
                     .clone()
                     .unwrap_or_default()
                     .into(),
+                allow_cleartext_password: config.settings.connection.allow_cleartext_password,
                 mail_history: config.settings.mail_history.as_str().into(),
                 download: config.settings.download.as_str().into(),
                 sent_copy_policy: config.settings.sent_copy_policy.as_str().into(),

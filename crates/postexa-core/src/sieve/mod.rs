@@ -46,9 +46,16 @@ pub(crate) fn server(config: &AccountConfig) -> Server<'_> {
         owner: config.proxy_owner(),
         host: &config.incoming_host,
         port: managesieve::PORT,
+        // Without the user's consent a password never leaves unencrypted:
+        // STARTTLS is then required, and a server without it is not used.
         security: match connection.incoming_security {
-            ConnectionSecurity::None => ConnectionSecurity::None,
-            ConnectionSecurity::Tls | ConnectionSecurity::Starttls => ConnectionSecurity::Starttls,
+            ConnectionSecurity::None
+                if connection
+                    .password_may_be_sent(ConnectionSecurity::None, &config.incoming_host) =>
+            {
+                ConnectionSecurity::None
+            }
+            _ => ConnectionSecurity::Starttls,
         },
         trusted_certificate_pem: &connection.trusted_certificate_pem,
         timeout: connection.server_timeout(),

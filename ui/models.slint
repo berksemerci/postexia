@@ -408,6 +408,8 @@ export struct AccountRow {
     smtp_login: string,
     // The SMTP server's own username, or empty for the account's.
     smtp_username: string,
+    // The user agreed to send the password without encryption.
+    allow_cleartext_password: bool,
     mail_history: string,
     sent_copy_policy: string,
     keep_on_server: string,

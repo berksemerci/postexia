@@ -362,6 +362,13 @@ async fn connect(
     password: &str,
 ) -> std::result::Result<pop3::Session, Failure> {
     let connection = &config.settings.connection;
+    if !connection.password_may_be_sent(connection.incoming_security, &config.incoming_host) {
+        return Err(Failure::Other(CoreError::Pop3(
+            crate::models::MailConnectionSettings::cleartext_password_refusal(
+                &config.incoming_host,
+            ),
+        )));
+    }
     let server = pop3::Server {
         owner: config.proxy_owner(),
         host: &config.incoming_host,

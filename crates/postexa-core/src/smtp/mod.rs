@@ -459,6 +459,16 @@ async fn connect(
             "OAuth sign-in needs an encrypted connection.".into(),
         ));
     }
+    if matches!(auth, SmtpAuth::Password(_))
+        && !cfg
+            .settings
+            .connection
+            .password_may_be_sent(security, &cfg.smtp_host)
+    {
+        return Err(CoreError::Smtp(
+            crate::models::MailConnectionSettings::cleartext_password_refusal(&cfg.smtp_host),
+        ));
+    }
     let open = async {
         let scheme = if security == ConnectionSecurity::Tls {
             "smtps"
