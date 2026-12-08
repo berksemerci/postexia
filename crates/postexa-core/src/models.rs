@@ -3266,9 +3266,9 @@ pub enum AddInvitations {
     /// Invitations from people the user has written to or keeps as a
     /// contact, when their mail server confirms who sent them. RFC 9671
     /// section 4 asks for calendar data from known senders only.
-    #[default]
     Known,
     /// None: an invitation joins the calendar once the user answers it.
+    #[default]
     Answered,
 }
 
@@ -4621,7 +4621,7 @@ mod tests {
             assert_eq!(Corners::parse(corners.as_str()), Some(corners));
         }
         // Settings saved before the choice existed take the safe default.
-        assert_eq!(s.add_invitations, AddInvitations::Known);
+        assert_eq!(s.add_invitations, AddInvitations::Answered);
         for adding in [
             AddInvitations::Everyone,
             AddInvitations::Known,
