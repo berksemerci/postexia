@@ -711,6 +711,13 @@ export global EmailReader {
     callback retry-images();
     in-out property <int> failed-images;
     pure callback link-at(float, float) -> string;
+    // The short, ASCII form of a link's address for the bar under the message.
+    pure callback destination-label(string) -> string;
+    // A link waiting for the reader's answer, and the address it goes to.
+    in-out property <string> pending-link;
+    in-out property <string> pending-address;
+    // The link the reader just allowed; opening it skips the question.
+    in-out property <string> approved-link;
     // A name and address as one mailbox, quoted as a header would quote it.
     pure callback mailbox-text(string, string) -> string;
     callback command(string);

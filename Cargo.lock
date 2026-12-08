@@ -5700,6 +5700,7 @@ dependencies = [
  "percent-encoding",
  "postexa-core",
  "postexa-spell",
+ "psl",
  "pulldown-cmark",
  "reqwest",
  "rfd",

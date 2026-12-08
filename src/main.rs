@@ -62,6 +62,7 @@ mod mail;
 mod mail_drop_tests;
 mod mail_groups;
 mod mail_navigation;
+mod link_safety;
 mod mail_render_projection;
 mod mail_rules;
 mod mail_scope;

@@ -253,6 +253,20 @@ impl GpuEmailRenderer {
             .map(|e| plain_text(&e.document))
             .unwrap_or_default()
     }
+    /// What the message shows for the links that go to `url`.
+    pub fn link_texts(&self, url: &str) -> Vec<String> {
+        self.email
+            .as_ref()
+            .map(|email| {
+                email
+                    .links
+                    .iter()
+                    .filter(|link| link.url == url)
+                    .map(|link| link.name.clone())
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
     pub fn link_at(&self, x: f32, y: f32) -> Option<String> {
         let email = self.email.as_ref()?;
         let hit = email.document.hit(x / self.zoom, y / self.zoom)?;
