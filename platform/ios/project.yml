@@ -4,7 +4,7 @@ options:
 settings:
   base:
     ENABLE_USER_SCRIPT_SANDBOXING: NO
-    PRODUCT_BUNDLE_IDENTIFIER: io.github.berksemerci.Postexa
+    PRODUCT_BUNDLE_IDENTIFIER: io.github.berksemerci.postexa
     # scripts/package-ios.sh sets both from Cargo.toml; these values only
     # apply to builds started from Xcode.
     MARKETING_VERSION: "0.1.0"
@@ -22,7 +22,7 @@ targets:
       path: Info.plist
       properties:
         # Background checks for new mail (platform/ios/BackgroundChecks.m).
-        BGTaskSchedulerPermittedIdentifiers: [io.github.berksemerci.Postexa.check]
+        BGTaskSchedulerPermittedIdentifiers: [io.github.berksemerci.postexa.check]
         CFBundleDisplayName: Postexa
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)

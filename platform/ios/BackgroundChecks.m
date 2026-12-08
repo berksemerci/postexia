@@ -9,7 +9,7 @@
 // minute. src/platform/ios.rs owns the Rust side.
 
 // Info.plist permits this identifier (BGTaskSchedulerPermittedIdentifiers).
-static NSString *const PostexaCheckIdentifier = @"io.github.berksemerci.Postexa.check";
+static NSString *const PostexaCheckIdentifier = @"io.github.berksemerci.postexa.check";
 
 // The earliest a check may start after the user left the app or the last
 // check ended. iOS decides when it really runs.

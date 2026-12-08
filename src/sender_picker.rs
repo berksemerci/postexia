@@ -78,13 +78,13 @@ mod tests {
     use super::*;
 
     const CHOICES: [(&str, &str); 5] = [
-        ("Alex Rivera  <alex@example.com>", "alex@example.com"),
-        ("sales@example.com", "sales@example.com"),
+        ("Alex Rivera  <alex@postexa.example>", "alex@postexa.example"),
+        ("sales@postexa.example", "sales@postexa.example"),
         (
-            "Postexa Sales  <sales.eu@example.com>",
-            "sales.eu@example.com",
+            "Postexa Sales  <sales.eu@postexa.example>",
+            "sales.eu@postexa.example",
         ),
-        ("Press  <press@example.com>", "press@example.com"),
+        ("Press  <press@postexa.example>", "press@postexa.example"),
         ("Pressure Tests  <qa@example.com>", "qa@example.com"),
     ];
 
@@ -96,11 +96,11 @@ mod tests {
     #[test]
     fn the_address_comes_first_then_words_then_anywhere() {
         // The address itself, then one starting with it, then a word.
-        assert_eq!(matching(&CHOICES, "sales@example.com", 10), (vec![1], 1));
+        assert_eq!(matching(&CHOICES, "sales@postexa.example", 10), (vec![1], 1));
         assert_eq!(matching(&CHOICES, "Sales", 10), (vec![1, 2], 2));
         assert_eq!(matching(&CHOICES, "press", 10), (vec![3, 4], 2));
         // Anywhere in a name or address comes after.
-        assert_eq!(matching(&CHOICES, "ectar", 10), (vec![0, 1, 2, 3], 4));
+        assert_eq!(matching(&CHOICES, "stexa", 10), (vec![0, 1, 2, 3], 4));
         assert_eq!(matching(&CHOICES, "nobody", 10), (vec![], 0));
     }
 

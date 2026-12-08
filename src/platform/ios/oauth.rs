@@ -5,7 +5,7 @@
 //! `POSTEXA_GOOGLE_IOS_CLIENT_ID` and `POSTEXA_MICROSOFT_IOS_CLIENT_ID`
 //! (platform/ios/README.md): Google's iOS clients redirect to their reversed
 //! client ID, and Microsoft's iOS platform registration to
-//! `msauth.io.github.berksemerci.Postexa://auth`.
+//! `msauth.io.github.berksemerci.postexa://auth`.
 
 use super::super::web_authentication::{Outcome, SessionPresenter, WebAuthentication};
 use std::{

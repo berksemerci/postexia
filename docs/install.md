@@ -219,7 +219,7 @@ notifications for it, as
 Releases built with Postexa's iOS registrations sign in to Gmail and Outlook
 directly. Your own keys in **Sign-in settings** must be iOS registrations: a
 Google OAuth client of type iOS, or a Microsoft app registration with the
-iOS / macOS platform and the redirect `msauth.io.github.berksemerci.Postexa://auth`.
+iOS / macOS platform and the redirect `msauth.io.github.berksemerci.postexa://auth`.
 
 ## HarmonyOS and OpenHarmony
 

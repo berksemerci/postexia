@@ -437,11 +437,11 @@ mod tests {
     fn settings_links_name_the_registration() {
         assert_eq!(
             settings_link(INSTALLED.name),
-            "ms-settings:defaultapps?registeredAppUser=Postexa%20Mail"
+            "ms-settings:defaultapps?registeredAppUser=Postexa"
         );
         assert_eq!(
             settings_link(PORTABLE.name),
-            "ms-settings:defaultapps?registeredAppUser=Postexa%20Mail%20(Portable)"
+            "ms-settings:defaultapps?registeredAppUser=Postexa%20(Portable)"
         );
     }
 }

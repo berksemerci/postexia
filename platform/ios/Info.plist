@@ -4,7 +4,7 @@
 <dict>
   <key>BGTaskSchedulerPermittedIdentifiers</key>
   <array>
-    <string>io.github.berksemerci.Postexa.check</string>
+    <string>io.github.berksemerci.postexa.check</string>
   </array>
   <key>CFBundleDevelopmentRegion</key>
   <string>$(DEVELOPMENT_LANGUAGE)</string>

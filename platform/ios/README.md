@@ -44,14 +44,14 @@ the provider's page in a system sheet and hands its redirect back to the app
 
 - **Google** gives every platform its own OAuth client. In the Google Cloud
   project of the desktop client, create an OAuth client of type **iOS** for
-  the bundle ID `io.github.berksemerci.Postexa` and store its ID as the
+  the bundle ID `io.github.berksemerci.postexa` and store its ID as the
   `POSTEXA_GOOGLE_IOS_CLIENT_ID` repository secret. The client has no secret
   and redirects to its reversed client ID,
   `com.googleusercontent.apps.<id>:/oauth2redirect`.
 - **Microsoft** registrations serve several platforms, so iOS reuses the one
   Android uses. Add the **iOS / macOS** platform for the bundle ID
-  `io.github.berksemerci.Postexa` to it, which registers the redirect
-  `msauth.io.github.berksemerci.Postexa://auth`. The iOS job builds with
+  `io.github.berksemerci.postexa` to it, which registers the redirect
+  `msauth.io.github.berksemerci.postexa://auth`. The iOS job builds with
   `POSTEXA_MICROSOFT_ANDROID_CLIENT_ID`.
 
 Local builds read `POSTEXA_GOOGLE_IOS_CLIENT_ID` and
