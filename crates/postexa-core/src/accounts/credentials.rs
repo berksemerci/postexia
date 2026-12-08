@@ -62,7 +62,14 @@ pub enum Slot {
     /// The password of an account's SMTP server, when it signs in with its
     /// own username (#252).
     SmtpPassword,
+    /// A secret an earlier version stored that no feature reads any more.
+    /// Only ever used to delete it; see [`RETIRED_SECRETS`].
+    Retired(&'static str),
 }
+
+/// Secrets, under account 0, that removed features left in the keychain:
+/// the Flectar device-sync keys, the sync trial record and the DeepL key.
+pub const RETIRED_SECRETS: [&str; 3] = ["device_sync", "sync_trial", "deepl_key"];
 
 impl Slot {
     /// The secret's stable name within its account.
@@ -86,6 +93,7 @@ impl Slot {
             Slot::LibreTranslateKey => "libretranslate_key".into(),
             Slot::ProxyPassword => "proxy_password".into(),
             Slot::SmtpPassword => "smtp_password".into(),
+            Slot::Retired(name) => (*name).into(),
         }
     }
 }
@@ -207,6 +215,16 @@ pub async fn delete_async(store: CredentialStoreHandle, account_id: i64, slot: S
         .map_err(|e| CoreError::Other(e.to_string()))?
 }
 
+/// Delete the secrets listed in [`RETIRED_SECRETS`] from this profile's
+/// keychain service. Entries that are already gone count as deleted. Returns
+/// an error if the store could not be reached, so the caller can try again.
+pub async fn delete_retired_async(store: CredentialStoreHandle) -> Result<()> {
+    for name in RETIRED_SECRETS {
+        delete_async(store.clone(), 0, Slot::Retired(name)).await?;
+    }
+    Ok(())
+}
+
 pub async fn check_available_async(store: CredentialStoreHandle) -> Result<()> {
     tokio::task::spawn_blocking(move || store.check_available())
         .await
@@ -289,5 +307,29 @@ mod tests {
             load_async(store, 10, Slot::Password).await.unwrap(),
             "other"
         );
+    }
+
+    #[tokio::test]
+    async fn retired_secrets_go_and_current_ones_stay() {
+        let store: CredentialStoreHandle = Arc::new(MemoryStore::default());
+        for name in RETIRED_SECRETS {
+            store_async(store.clone(), 0, Slot::Retired(name), "old".into())
+                .await
+                .unwrap();
+        }
+        store_async(store.clone(), 0, Slot::AiApiKey, "keep".into())
+            .await
+            .unwrap();
+        delete_retired_async(store.clone()).await.unwrap();
+        // With nothing left, running again is fine.
+        delete_retired_async(store.clone()).await.unwrap();
+        for name in RETIRED_SECRETS {
+            assert!(
+                load_async(store.clone(), 0, Slot::Retired(name))
+                    .await
+                    .is_err()
+            );
+        }
+        assert_eq!(load_async(store, 0, Slot::AiApiKey).await.unwrap(), "keep");
     }
 }

@@ -1225,6 +1225,13 @@ impl Core {
             );
         }
 
+        // Remove secrets that removed features left in the keychain. Done in
+        // the background: a locked keychain must not hold up startup.
+        {
+            let core = core.clone();
+            tokio::spawn(async move { core.remove_retired_secrets().await });
+        }
+
         // Make saved OAuth app registrations available before any actor
         // needs a token refresh.
         let settings = core.db.read(|conn| repo::settings::get(conn)).await?;
@@ -3862,6 +3869,8 @@ impl Core {
             .await?;
         // Account id 0 owns app-level secrets such as the optional AI key.
         credentials::delete_all_async(self.credentials.clone(), 0).await?;
+        // And whatever removed features left under it.
+        credentials::delete_retired_async(self.credentials.clone()).await?;
         // Connections go back to the default proxy setting.
         self.load_proxy_settings().await?;
         let _ = tokio::fs::remove_dir_all(self.paths.draft_attachments_dir()).await;
@@ -3870,6 +3879,42 @@ impl Core {
         self.bus.emit(CoreEvent::MailUpdated { thread_ids: vec![] });
         self.bus.emit(CoreEvent::CalendarUpdated { account_id: 0 });
         Ok(())
+    }
+
+    /// One-time, best-effort removal of keychain entries (device sync keys,
+    /// sync trial record, DeepL key) that features since removed left under
+    /// this profile's keychain service. Completion is remembered in the
+    /// settings table; a failure (locked keychain) is retried at next start.
+    async fn remove_retired_secrets(&self) {
+        const DONE: &str = "retired_secrets_removed";
+        let done = self
+            .db
+            .read(|conn| {
+                Ok(conn.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM app_settings WHERE key = ?1)",
+                    [DONE],
+                    |row| row.get::<_, bool>(0),
+                )?)
+            })
+            .await
+            .unwrap_or(true);
+        if done {
+            return;
+        }
+        if let Err(error) = credentials::delete_retired_async(self.credentials.clone()).await {
+            tracing::warn!(%error, "could not remove retired keychain entries; will retry");
+            return;
+        }
+        let _ = self
+            .db
+            .write(|conn| {
+                conn.execute(
+                    "INSERT OR IGNORE INTO app_settings (key, value) VALUES (?1, '1')",
+                    [DONE],
+                )?;
+                Ok(())
+            })
+            .await;
     }
 
     /// Hand freed pages back and truncate the write-ahead logs of all three
