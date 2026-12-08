@@ -261,7 +261,19 @@ pub(crate) fn restrict_permissions(directory: &Path, files: &[&Path]) -> Result<
     Ok(())
 }
 
-#[cfg(not(unix))]
+/// Windows has no mode bits: replace the access list with one that grants only
+/// the current user and SYSTEM, and stops inheriting from the parent. This is
+/// best effort; a failure is logged and never blocks the operation.
+#[cfg(windows)]
+pub(crate) fn restrict_permissions(directory: &Path, files: &[&Path]) -> Result<()> {
+    crate::win_acl::restrict_to_owner(directory, true);
+    for file in files {
+        crate::win_acl::restrict_to_owner(file, false);
+    }
+    Ok(())
+}
+
+#[cfg(not(any(unix, windows)))]
 pub(crate) fn restrict_permissions(_directory: &Path, _files: &[&Path]) -> Result<()> {
     Ok(())
 }

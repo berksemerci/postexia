@@ -18,6 +18,8 @@ pub mod error;
 mod event_reminders;
 pub mod events;
 mod file_io;
+#[cfg(windows)]
+mod win_acl;
 pub mod files;
 pub mod googlecal;
 pub mod graph;

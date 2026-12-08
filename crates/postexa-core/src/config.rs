@@ -144,6 +144,11 @@ impl Paths {
             std::fs::set_permissions(&self.data_dir, std::fs::Permissions::from_mode(0o700))?;
             std::fs::set_permissions(&self.cache_dir, std::fs::Permissions::from_mode(0o700))?;
         }
+        #[cfg(windows)]
+        {
+            crate::win_acl::restrict_to_owner(&self.data_dir, true);
+            crate::win_acl::restrict_to_owner(&self.cache_dir, true);
+        }
         Ok(())
     }
 }
