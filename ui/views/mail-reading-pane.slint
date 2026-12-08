@@ -2479,7 +2479,8 @@ export component MailReadingPane inherits FocusScope {
                             padding-right: root.page-padding;
                             Text {
                                 height: EmailReader.destination == "" ? 0px : 20px;
-                                text: EmailReader.destination; overflow: elide; color: root.secondary-text; font-size: TypeScale.caption;
+                                text: EmailReader.destination-label(EmailReader.destination); overflow: elide; color: root.secondary-text; font-size: TypeScale.caption;
+                                accessible-role: none;
                             }
                         }
 
@@ -2520,6 +2521,87 @@ export component MailReadingPane inherits FocusScope {
                         action-icon: @image-url("../icons/lucide/outline/trash.svg");
                         action-destructive: true;
                         action => { root.request_empty_trash(); }
+                    }
+                }
+
+                // Asks before a link goes somewhere its text does not say, or to
+                // an address written with unusual characters.
+                if EmailReader.pending-link != "" : Rectangle {
+                    x: 0px;
+                    y: 0px;
+                    width: parent.width;
+                    height: parent.height;
+                    background: AppTheme.scrim;
+                    accessible-role: groupbox;
+                    accessible-label: @tr("Open this link?");
+
+                    TouchArea {
+                        width: parent.width;
+                        height: parent.height;
+                        clicked => { EmailReader.pending-link = ""; }
+                    }
+
+                    Rectangle {
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        width: min(440px, parent.width - 32px);
+                        height: link-confirm-content.preferred-height;
+                        border-radius: LayoutMetrics.container-radius;
+                        border-width: 1px;
+                        border-color: root.border;
+                        background: root.surface-raised;
+
+                        link-confirm-focus := FocusScope {
+                            init => { self.focus(); }
+                            key-pressed(event) => {
+                                if event.text == Key.Escape { EmailReader.pending-link = ""; return accept; }
+                                reject
+                            }
+                            link-confirm-content := VerticalBox {
+                                padding: 20px;
+                                spacing: 12px;
+                                Text {
+                                    text: @tr("Open this link?");
+                                    color: root.title-color;
+                                    font-size: TypeScale.heading;
+                                    font-weight: 700;
+                                    wrap: word-wrap;
+                                }
+                                Text {
+                                    text: @tr("This link goes to:");
+                                    color: root.secondary-text;
+                                    font-size: TypeScale.secondary;
+                                    wrap: word-wrap;
+                                }
+                                Text {
+                                    text: EmailReader.pending-address;
+                                    color: root.title-color;
+                                    font-size: TypeScale.secondary;
+                                    wrap: char-wrap;
+                                    accessible-role: text;
+                                }
+                                HorizontalBox {
+                                    padding: 0px;
+                                    spacing: 8px;
+                                    alignment: end;
+                                    Button {
+                                        height: LayoutMetrics.medium-control-height;
+                                        text: @tr("Cancel");
+                                        clicked => { EmailReader.pending-link = ""; }
+                                    }
+                                    Button {
+                                        height: LayoutMetrics.medium-control-height;
+                                        primary: true;
+                                        text: @tr("Open");
+                                        clicked => {
+                                            EmailReader.approved-link = EmailReader.pending-link;
+                                            EmailReader.pending-link = "";
+                                            root.open_email_link(EmailReader.approved-link);
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 

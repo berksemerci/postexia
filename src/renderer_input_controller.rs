@@ -132,12 +132,25 @@ pub(super) fn register_renderer_input_callbacks(
             }
             return;
         }
+        let reader_ui = host.email();
+        let approved = reader_ui.get_approved_link() == url;
+        reader_ui.set_approved_link("".into());
+        if !approved
+            && let crate::link_safety::Verdict::Confirm(address) =
+                crate::link_safety::assess(&url, &r.borrow().link_texts(&url))
+        {
+            reader_ui.set_pending_address(address.into());
+            reader_ui.set_pending_link(url);
+            return;
+        }
         if let Err(error) = open_email_link(&opener, &url) {
             host.app()
                 .set_render_status(UiMessage::detail("Could not open link: {}", error));
         }
     });
     let r = renderer.clone();
+    host.email()
+        .on_destination_label(|url| crate::link_safety::hover_label(&url).into());
     host.email()
         .on_link_at(move |x, y| r.borrow().link_at(x, y).unwrap_or_default().into());
 
