@@ -3583,6 +3583,7 @@ impl Core {
                 Ok(())
             })
             .await?;
+        self.reclaim_database_space().await;
         Ok(())
     }
 
@@ -3863,9 +3864,23 @@ impl Core {
         self.load_proxy_settings().await?;
         let _ = tokio::fs::remove_dir_all(self.paths.draft_attachments_dir()).await;
         let _ = tokio::fs::remove_dir_all(self.paths.models_dir()).await;
+        self.reclaim_database_space().await;
         self.bus.emit(CoreEvent::MailUpdated { thread_ids: vec![] });
         self.bus.emit(CoreEvent::CalendarUpdated { account_id: 0 });
         Ok(())
+    }
+
+    /// Hand freed pages back and truncate the write-ahead logs of all three
+    /// stores so deleted data does not linger on disk. Best effort.
+    async fn reclaim_database_space(&self) {
+        for store in [&self.db, &self.calendar_db, &self.files_db] {
+            let _ = store
+                .write(|conn| {
+                    db::reclaim_space(conn);
+                    Ok(())
+                })
+                .await;
+        }
     }
 
     /// Export coherent, integrity-checked copies of all three SQLite stores plus a
