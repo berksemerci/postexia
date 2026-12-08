@@ -189,6 +189,9 @@ fn open_connection(path: &Path, kind: StoreKind) -> Result<Connection> {
     conn.pragma_update(None, "journal_mode", "WAL")?;
     conn.pragma_update(None, "foreign_keys", "ON")?;
     conn.pragma_update(None, "synchronous", "NORMAL")?;
+    // Overwrite deleted content with zeros instead of leaving it in free
+    // pages, so removed mail does not linger in the database file.
+    conn.pragma_update(None, "secure_delete", "ON")?;
     // Bound each connection's private page cache. The old 64 MiB setting was
     // applied independently to the reader and writer, allowing SQLite alone
     // to retain roughly 128 MiB after a large mailbox scan. The mail reader
@@ -283,6 +286,40 @@ fn quick_check(conn: &Connection, store: &str) -> Result<()> {
     }
 }
 
+/// Make freed pages returnable to the operating system.
+///
+/// `auto_vacuum` can only change through a full `VACUUM`, so this runs at most
+/// once per database: a fresh (empty) database converts instantly, an existing
+/// one is rebuilt a single time on the first launch after this change and is
+/// then already in incremental mode. Failure (for example low disk space) is
+/// logged and retried at the next launch; it never blocks startup.
+fn ensure_incremental_auto_vacuum(conn: &Connection, store: &str) {
+    const INCREMENTAL: i64 = 2;
+    let current: i64 = conn
+        .pragma_query_value(None, "auto_vacuum", |row| row.get(0))
+        .unwrap_or(INCREMENTAL);
+    if current == INCREMENTAL {
+        return;
+    }
+    let result = conn
+        .pragma_update(None, "auto_vacuum", INCREMENTAL)
+        .and_then(|()| conn.execute_batch("VACUUM;"));
+    if let Err(error) = result {
+        tracing::warn!(store, %error, "could not switch the database to incremental auto-vacuum");
+    }
+}
+
+/// Return freed pages to the file system and fold the write-ahead log into the
+/// database, so deleted data does not stay on disk. Best effort.
+pub(crate) fn reclaim_space(conn: &Connection) {
+    if let Err(error) = conn.execute_batch("PRAGMA incremental_vacuum;") {
+        tracing::warn!(%error, "incremental vacuum failed");
+    }
+    if let Err(error) = conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(())) {
+        tracing::warn!(%error, "WAL checkpoint failed");
+    }
+}
+
 fn prepare_store(
     path: &Path,
     kind: StoreKind,
@@ -299,6 +336,7 @@ fn prepare_store(
     if recovered_dirty_state {
         quick_check(&conn, store)?;
     }
+    ensure_incremental_auto_vacuum(&conn, store);
     migrate(&mut conn)?;
     // SQLite 3.46+ bounds the ANALYZE work performed by optimize. The 0x10000
     // bit also considers tables that this short-lived preparation connection
@@ -1013,5 +1051,29 @@ mod startup_preference_tests {
                 "{value}"
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod secure_delete_tests {
+    use super::*;
+
+    #[test]
+    fn fresh_connection_has_secure_delete_and_incremental_vacuum() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("t.db");
+        {
+            let conn = open_connection(&path, StoreKind::Mail).unwrap();
+            ensure_incremental_auto_vacuum(&conn, "test");
+        }
+        let conn = open_connection(&path, StoreKind::Mail).unwrap();
+        let secure: i64 = conn
+            .pragma_query_value(None, "secure_delete", |row| row.get(0))
+            .unwrap();
+        assert_eq!(secure, 1);
+        let vacuum: i64 = conn
+            .pragma_query_value(None, "auto_vacuum", |row| row.get(0))
+            .unwrap();
+        assert_eq!(vacuum, 2);
     }
 }

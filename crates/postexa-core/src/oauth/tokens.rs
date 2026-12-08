@@ -302,7 +302,7 @@ impl TokenProvider {
             } else {
                 CoreError::Auth(format!(
                     "scoped token request failed: {}",
-                    crate::http_body::single_line_excerpt(&body, 512)
+                    token_error_summary(&body)
                 ))
             }
         })?;
@@ -368,7 +368,7 @@ impl TokenProvider {
             } else {
                 CoreError::Auth(format!(
                     "token refresh failed: {}",
-                    crate::http_body::single_line_excerpt(&body, 512)
+                    token_error_summary(&body)
                 ))
             }
         })?;
@@ -561,6 +561,25 @@ pub async fn post_form(owner: Owner, url: &str, form: &[(String, String)]) -> Re
         ));
     }
     Ok(body)
+}
+
+/// What a token endpoint said went wrong, without the raw body (which can
+/// echo request details). Only the standard OAuth `error` and
+/// `error_description` fields are kept.
+pub(crate) fn token_error_summary(body: &str) -> String {
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(body) else {
+        return "unrecognised response".to_owned();
+    };
+    let field = |name: &str| value.get(name).and_then(serde_json::Value::as_str);
+    match (field("error"), field("error_description")) {
+        (Some(error), Some(description)) => format!(
+            "{} ({})",
+            crate::http_body::single_line_excerpt(error, 64),
+            crate::http_body::single_line_excerpt(description, 200)
+        ),
+        (Some(error), None) => crate::http_body::single_line_excerpt(error, 64),
+        _ => "unrecognised response".to_owned(),
+    }
 }
 
 fn token_error_requires_reauth(body: &str) -> bool {

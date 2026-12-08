@@ -18,6 +18,8 @@ pub mod error;
 mod event_reminders;
 pub mod events;
 mod file_io;
+#[cfg(windows)]
+mod win_acl;
 pub mod files;
 pub mod googlecal;
 pub mod graph;
@@ -1221,6 +1223,13 @@ impl Core {
                 removed_mail_files,
                 "removed files of interrupted mail writes"
             );
+        }
+
+        // Remove secrets that removed features left in the keychain. Done in
+        // the background: a locked keychain must not hold up startup.
+        {
+            let core = core.clone();
+            tokio::spawn(async move { core.remove_retired_secrets().await });
         }
 
         // Make saved OAuth app registrations available before any actor
@@ -3583,6 +3592,7 @@ impl Core {
                 Ok(())
             })
             .await?;
+        self.reclaim_database_space().await;
         Ok(())
     }
 
@@ -3859,13 +3869,65 @@ impl Core {
             .await?;
         // Account id 0 owns app-level secrets such as the optional AI key.
         credentials::delete_all_async(self.credentials.clone(), 0).await?;
+        // And whatever removed features left under it.
+        credentials::delete_retired_async(self.credentials.clone()).await?;
         // Connections go back to the default proxy setting.
         self.load_proxy_settings().await?;
         let _ = tokio::fs::remove_dir_all(self.paths.draft_attachments_dir()).await;
         let _ = tokio::fs::remove_dir_all(self.paths.models_dir()).await;
+        self.reclaim_database_space().await;
         self.bus.emit(CoreEvent::MailUpdated { thread_ids: vec![] });
         self.bus.emit(CoreEvent::CalendarUpdated { account_id: 0 });
         Ok(())
+    }
+
+    /// One-time, best-effort removal of keychain entries (device sync keys,
+    /// sync trial record, DeepL key) that features since removed left under
+    /// this profile's keychain service. Completion is remembered in the
+    /// settings table; a failure (locked keychain) is retried at next start.
+    async fn remove_retired_secrets(&self) {
+        const DONE: &str = "retired_secrets_removed";
+        let done = self
+            .db
+            .read(|conn| {
+                Ok(conn.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM app_settings WHERE key = ?1)",
+                    [DONE],
+                    |row| row.get::<_, bool>(0),
+                )?)
+            })
+            .await
+            .unwrap_or(true);
+        if done {
+            return;
+        }
+        if let Err(error) = credentials::delete_retired_async(self.credentials.clone()).await {
+            tracing::warn!(%error, "could not remove retired keychain entries; will retry");
+            return;
+        }
+        let _ = self
+            .db
+            .write(|conn| {
+                conn.execute(
+                    "INSERT OR IGNORE INTO app_settings (key, value) VALUES (?1, '1')",
+                    [DONE],
+                )?;
+                Ok(())
+            })
+            .await;
+    }
+
+    /// Hand freed pages back and truncate the write-ahead logs of all three
+    /// stores so deleted data does not linger on disk. Best effort.
+    async fn reclaim_database_space(&self) {
+        for store in [&self.db, &self.calendar_db, &self.files_db] {
+            let _ = store
+                .write(|conn| {
+                    db::reclaim_space(conn);
+                    Ok(())
+                })
+                .await;
+        }
     }
 
     /// Export coherent, integrity-checked copies of all three SQLite stores plus a
@@ -4821,13 +4883,13 @@ impl Core {
             unsubscribe::UnsubscribePlan::OneClick { url } => {
                 match unsubscribe::post_one_click(&url).await {
                     Ok(()) => {
-                        tracing::info!(message_id, %url, "one-click unsubscribe accepted");
+                        tracing::info!(message_id, host = %unsubscribe::url_host(&url), "one-click unsubscribe accepted");
                         Ok(UnsubscribeOutcome::OneClick)
                     }
                     // The endpoint exists but didn't take the POST (blocked
                     // bots, expired token, outage): let the user finish there.
                     Err(e) => {
-                        tracing::warn!(message_id, %url, error = %e, "one-click unsubscribe failed; deferring to browser");
+                        tracing::warn!(message_id, host = %unsubscribe::url_host(&url), error = %e, "one-click unsubscribe failed; deferring to browser");
                         Ok(UnsubscribeOutcome::NeedsBrowser { url })
                     }
                 }
@@ -4870,7 +4932,7 @@ impl Core {
                     .await?;
                 self.send_now(queued.action_id).await?;
                 self.wait_for_send(queued.action_id).await?;
-                tracing::info!(message_id, %to, "mailto unsubscribe sent");
+                tracing::info!(message_id, "mailto unsubscribe sent");
                 Ok(UnsubscribeOutcome::MailtoSent)
             }
             unsubscribe::UnsubscribePlan::Browser { url } => {
