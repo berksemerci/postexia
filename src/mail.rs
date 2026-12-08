@@ -3120,8 +3120,7 @@ impl CoreMailSource {
     }
 
     /// Remind the user at `remind_at` (ms since the epoch) unless someone
-    /// replies to what they sent in a row's conversation, on every device
-    /// with Postexa Sync.
+    /// replies to what they sent in a row's conversation.
     pub async fn set_reply_reminder(
         &self,
         row: &MailMessage,
@@ -3149,8 +3148,8 @@ impl CoreMailSource {
             .map_err(|error| error.to_string())
     }
 
-    /// Snooze the conversation until `wake_at` (ms since the epoch), on
-    /// every device with Postexa Sync; `None` ends its snooze.
+    /// Snooze the conversation until `wake_at` (ms since the epoch); `None`
+    /// ends its snooze.
     pub async fn snooze(&self, target: MailTarget, wake_at: Option<i64>) -> Result<(), String> {
         self.core
             .perform_action(PerformActionArgs {

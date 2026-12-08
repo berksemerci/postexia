@@ -264,8 +264,8 @@ async fn offline_actions_queue_locally_and_survive_restart() {
     let _ = std::fs::remove_file(&creds_file);
 }
 
-/// An Outlook account this device has no sign-in for, as one that arrives
-/// through Postexa Sync from another kind of device.
+/// An Outlook account this device has no sign-in for, as one that is stored
+/// without one.
 async fn seed_unsigned_outlook(db: &Db, port: u16) -> i64 {
     db.write(move |conn| {
         let account_id = repo::accounts::insert(

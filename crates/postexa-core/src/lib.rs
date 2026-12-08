@@ -1067,8 +1067,6 @@ pub struct Core {
     /// Whether downloading ahead of time waits on a metered connection
     /// (#253).
     metered: Arc<net::metered::Metered>,
-    /// Postexa Sync: this device's setup kept the same on the user's other
-    /// devices.
     /// Set once the startup has started the account workers.
     accounts_started: Arc<tokio::sync::watch::Sender<bool>>,
     /// When each account's last complete sync before this start began: mail
@@ -1859,8 +1857,7 @@ impl Core {
         self.db
             .write(move |conn| repo::accounts::set_name(conn, account_id, name.as_deref()))
             .await?;
-        // Lists of accounts, such as the sidebar's, show the new name, and
-        // the user's other devices get it.
+        // Lists of accounts, such as the sidebar's, show the new name.
         self.bus.emit(CoreEvent::MailUpdated { thread_ids: vec![] });
         Ok(())
     }
@@ -2290,8 +2287,7 @@ impl Core {
     }
 
     /// Hide a folder, with the folders in it, from the sidebar and the Move
-    /// to list, or show it again (#253). Its mail still syncs, and the other
-    /// devices of Postexa Sync hide it too.
+    /// to list, or show it again (#253). Its mail still syncs.
     pub async fn set_folder_hidden(&self, folder_id: i64, hidden: bool) -> Result<()> {
         let (account_id, settings) = self
             .db
@@ -5029,7 +5025,6 @@ impl Core {
             }
         };
         tracing::info!(moved, "blocked a sender");
-        // The block follows the user to their other devices.
         if newly_blocked {}
         Ok(BlockResult {
             address,
@@ -6176,7 +6171,6 @@ impl Core {
         for acc in touched_accounts {
             self.nudge(Some(acc), || SyncCmd::RunActions).await;
         }
-        // Snoozes follow the user to their other devices.
         if matches!(args.kind, ActionKind::Snooze | ActionKind::Unsnooze) {}
         if matches!(args.kind, ActionKind::Spam | ActionKind::NotSpam) {
             let ids = action_ids.clone();
@@ -6652,8 +6646,7 @@ impl Core {
 
     /// Remind the user at `remind_at` unless someone replies by then to the
     /// mail they sent in a conversation: `message_id`, or else the newest
-    /// message they sent there. This follows them to every device with
-    /// Postexa Sync. The conversation then comes back to the top of the
+    /// message they sent there. The conversation then comes back to the top of the
     /// inbox until a reply arrives or the user dismisses it.
     pub async fn set_reply_reminder(
         &self,
@@ -10030,8 +10023,8 @@ impl Core {
 
     pub async fn set_ai_key(&self, api_key: String) -> Result<()> {
         if api_key.trim().is_empty() {
-            // Only this key: account 0 also holds this device's Postexa Sync
-            // keys, the translation services' keys and the passwords of the
+            // Only this key: account 0 also holds the translation services'
+            // keys and the passwords of the
             // services files go by link from.
             return credentials::delete_async(self.credentials.clone(), 0, Slot::AiApiKey).await;
         }
@@ -10937,7 +10930,6 @@ impl Core {
                 )
             })
             .await?;
-        // Templates follow the user to their other devices.
         Ok(saved)
     }
 

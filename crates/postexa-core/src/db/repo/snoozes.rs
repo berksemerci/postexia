@@ -1,12 +1,12 @@
 //! Snoozed conversations. `snoozes` hides them on this device;
-//! `synced_snoozes` is what Postexa Sync carries to the user's other
-//! devices, naming each conversation by an anchor they can find.
+//! `synced_snoozes` names each snoozed conversation by an anchor that
+//! finds it again.
 
 use crate::error::Result;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Map, Value};
 
-/// Snooze a conversation here and on the user's other devices.
+/// Snooze a conversation.
 pub fn set(
     conn: &Connection,
     thread_id: i64,
@@ -47,7 +47,7 @@ pub fn set_local(
     Ok(())
 }
 
-/// End a conversation's snooze here and on the user's other devices.
+/// End a conversation's snooze.
 pub fn clear(conn: &Connection, thread_id: i64) -> Result<()> {
     clear_local(conn, thread_id)?;
     conn.execute(

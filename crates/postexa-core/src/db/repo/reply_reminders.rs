@@ -1,9 +1,8 @@
 //! "Remind me if no reply" (issue #39). Unless someone replies to a sent
 //! message by the time the user chose, its conversation comes back to the
 //! top of the inbox, marked as waiting for a reply, until a reply arrives or
-//! the user dismisses it. Each reminder names its message by Message-ID, so
-//! Postexa Sync carries it to the user's other devices, and each device
-//! finds the conversation there.
+//! the user dismisses it. Each reminder names its message by Message-ID, and
+//! the conversation is found from that.
 
 use crate::error::Result;
 use rusqlite::{Connection, OptionalExtension, params};
@@ -66,7 +65,7 @@ fn thread_of(conn: &Connection, account_id: i64, message_id: &str) -> Result<Opt
 }
 
 /// Remind the user at `remind_at` unless someone replies to the message by
-/// then, here and on the user's other devices. A message has one reminder:
+/// then. A message has one reminder:
 /// setting it again moves it. Returns its sync id.
 pub fn set(conn: &Connection, account_id: i64, message_id: &str, remind_at: i64) -> Result<String> {
     let thread_id = thread_of(conn, account_id, message_id)?;

@@ -3495,8 +3495,8 @@ pub fn with_date(raw: &[u8], date: &str) -> Vec<u8> {
 }
 
 /// A short stand-in for a message: its own headers, as encoded, and the
-/// start of its text, without attachments. Other devices show it while the
-/// message itself waits in storage.
+/// start of its text, without attachments. It shows while the message
+/// itself waits in storage.
 pub fn preview(raw: &[u8], text: &str) -> Vec<u8> {
     let end = raw
         .windows(4)

@@ -604,8 +604,7 @@ pub struct AccountSettings {
     pub identity_copies: std::collections::BTreeMap<String, AutomaticCopies>,
     /// The folders of an IMAP account chosen by hand for roles such as Sent,
     /// as their paths by role (#252). A role without one goes to the folder
-    /// the server suggests. Always written, empty too: Postexa Sync
-    /// keeps the fields a record leaves out as a newer version's.
+    /// the server suggests. Always written, empty too.
     #[serde(default)]
     pub folder_roles: std::collections::BTreeMap<String, String>,
     /// The folders hidden from the sidebar and the Move to list, with the
@@ -774,7 +773,7 @@ mod account_settings_tests {
     fn copies_join_the_account_the_identity_and_its_provider() {
         let mut settings: AccountSettings = serde_json::from_str(MINIMAL_SETTINGS).unwrap();
         assert!(settings.copies.is_empty() && settings.identity_copies.is_empty());
-        // Always written, so Postexa Sync carries an emptied list too.
+        // Always written, empty too.
         let json = serde_json::to_value(&settings).unwrap();
         assert_eq!(json["copies"], serde_json::json!({"cc": [], "bcc": []}));
         assert_eq!(json["identityCopies"], serde_json::json!({}));
@@ -875,7 +874,7 @@ mod account_settings_tests {
     }
 
     /// No folder starts hidden, and the hidden ones are always written, so
-    /// Postexa Sync carries showing the last one again (#253).
+    /// showing the last one again is kept (#253).
     #[test]
     fn hidden_folders_start_empty_and_are_always_written() {
         let mut settings: AccountSettings = serde_json::from_str(MINIMAL_SETTINGS).unwrap();
