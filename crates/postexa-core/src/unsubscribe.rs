@@ -156,7 +156,7 @@ pub async fn post_one_click(url: &str) -> Result<()> {
         .body(ONE_CLICK_FORM)
         .send()
         .await
-        .map_err(|e| CoreError::Network(e.to_string()))?;
+        .map_err(|e| CoreError::Network(e.without_url().to_string()))?;
     let status = resp.status();
     if status.is_success() {
         Ok(())
@@ -165,6 +165,14 @@ pub async fn post_one_click(url: &str) -> Result<()> {
             "one-click unsubscribe endpoint answered {status}"
         )))
     }
+}
+
+/// Just the host of a URL, for logs: the rest can carry per-recipient tokens.
+pub(crate) fn url_host(url: &str) -> String {
+    url::Url::parse(url)
+        .ok()
+        .and_then(|parsed| parsed.host_str().map(str::to_owned))
+        .unwrap_or_else(|| "unknown".to_owned())
 }
 
 /// The address a URL names in place of a host name.

@@ -4838,13 +4838,13 @@ impl Core {
             unsubscribe::UnsubscribePlan::OneClick { url } => {
                 match unsubscribe::post_one_click(&url).await {
                     Ok(()) => {
-                        tracing::info!(message_id, %url, "one-click unsubscribe accepted");
+                        tracing::info!(message_id, host = %unsubscribe::url_host(&url), "one-click unsubscribe accepted");
                         Ok(UnsubscribeOutcome::OneClick)
                     }
                     // The endpoint exists but didn't take the POST (blocked
                     // bots, expired token, outage): let the user finish there.
                     Err(e) => {
-                        tracing::warn!(message_id, %url, error = %e, "one-click unsubscribe failed; deferring to browser");
+                        tracing::warn!(message_id, host = %unsubscribe::url_host(&url), error = %e, "one-click unsubscribe failed; deferring to browser");
                         Ok(UnsubscribeOutcome::NeedsBrowser { url })
                     }
                 }
@@ -4887,7 +4887,7 @@ impl Core {
                     .await?;
                 self.send_now(queued.action_id).await?;
                 self.wait_for_send(queued.action_id).await?;
-                tracing::info!(message_id, %to, "mailto unsubscribe sent");
+                tracing::info!(message_id, "mailto unsubscribe sent");
                 Ok(UnsubscribeOutcome::MailtoSent)
             }
             unsubscribe::UnsubscribePlan::Browser { url } => {
