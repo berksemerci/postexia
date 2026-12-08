@@ -637,6 +637,13 @@ async fn connect_inner(
             "OAuth sign-in needs an encrypted connection.".into(),
         ));
     }
+    if matches!(creds, ImapCredentials::Password { .. })
+        && !settings.password_may_be_sent(security, host)
+    {
+        return Err(CoreError::Imap(
+            crate::models::MailConnectionSettings::cleartext_password_refusal(host),
+        ));
+    }
     let connector = net::tls::connector(&settings.trusted_certificate_pem)?;
     let scheme = if security == ConnectionSecurity::Tls {
         "imaps"

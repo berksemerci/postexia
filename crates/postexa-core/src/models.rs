@@ -329,6 +329,22 @@ pub struct MailConnectionSettings {
     /// the standard [`crate::net::timeouts::STANDARD`] (#252).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub server_timeout_secs: Option<u32>,
+    /// The user agreed to send the password without encryption when a
+    /// server's security is [`ConnectionSecurity::None`]. Without it such a
+    /// server is refused a password, unless it runs on this computer.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub allow_cleartext_password: bool,
+}
+
+/// Whether `host` is this computer: `localhost` or a loopback address.
+pub fn is_loopback_host(host: &str) -> bool {
+    let host = host.trim().trim_start_matches('[').trim_end_matches(']');
+    let host = host.trim_end_matches('.');
+    if host.eq_ignore_ascii_case("localhost") {
+        return true;
+    }
+    host.parse::<std::net::IpAddr>()
+        .is_ok_and(|address| address.is_loopback())
 }
 
 impl MailConnectionSettings {
@@ -342,7 +358,21 @@ impl MailConnectionSettings {
             smtp_login: LoginMethod::Automatic,
             smtp_username: None,
             server_timeout_secs: None,
+            allow_cleartext_password: false,
         }
+    }
+
+    /// Whether a password may be sent to `host` over a connection of
+    /// `security`: encrypted, on this computer, or with the user's consent.
+    pub fn password_may_be_sent(&self, security: ConnectionSecurity, host: &str) -> bool {
+        security.is_encrypted() || self.allow_cleartext_password || is_loopback_host(host)
+    }
+
+    /// The refusal to show when [`Self::password_may_be_sent`] is false.
+    pub fn cleartext_password_refusal(host: &str) -> String {
+        format!(
+            "{host} is set to no encryption, so the password would cross the network in the clear. Choose STARTTLS or SSL/TLS, or allow sending the password without encryption in the account's settings."
+        )
     }
 
     /// How long to wait for the account's servers before giving up (#252).
@@ -681,6 +711,32 @@ mod account_settings_tests {
 
     const MINIMAL_SETTINGS: &str =
         r#"{"connection":{"incomingSecurity":"tls","smtpSecurity":"starttls"}}"#;
+
+    #[test]
+    fn a_password_never_crosses_the_network_in_the_clear_without_consent() {
+        use ConnectionSecurity::{None as Clear, Starttls, Tls};
+        let mut connection = MailConnectionSettings::new(Clear, Clear);
+        assert!(!connection.allow_cleartext_password);
+        assert!(!connection.password_may_be_sent(Clear, "mail.example.com"));
+        assert!(!connection.password_may_be_sent(Clear, "10.0.0.5"));
+        assert!(connection.password_may_be_sent(Tls, "mail.example.com"));
+        assert!(connection.password_may_be_sent(Starttls, "mail.example.com"));
+        for host in ["localhost", "LocalHost.", "127.0.0.1", "127.9.9.9", "::1", "[::1]"] {
+            assert!(connection.password_may_be_sent(Clear, host), "{host}");
+        }
+        for host in ["localhost.example.com", "128.0.0.1", "::2", ""] {
+            assert!(!connection.password_may_be_sent(Clear, host), "{host}");
+        }
+        connection.allow_cleartext_password = true;
+        assert!(connection.password_may_be_sent(Clear, "mail.example.com"));
+    }
+
+    #[test]
+    fn settings_saved_before_the_cleartext_choice_do_not_allow_it() {
+        let saved = serde_json::json!({"incomingSecurity": "none", "smtpSecurity": "none"});
+        let connection: MailConnectionSettings = serde_json::from_value(saved).unwrap();
+        assert!(!connection.allow_cleartext_password);
+    }
 
     #[test]
     fn keep_on_server_defaults_to_always_and_survives_serialization() {

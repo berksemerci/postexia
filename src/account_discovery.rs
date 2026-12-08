@@ -309,6 +309,7 @@ fn clear(app: &AppWindow) {
             app.set_incoming_security("tls".into());
             app.set_smtp_security("tls".into());
             app.set_trusted_certificate_pem("".into());
+            app.set_allow_cleartext_password(false);
         }
         fill_username(app, "", None);
     }

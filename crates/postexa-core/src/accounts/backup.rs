@@ -29,7 +29,11 @@ pub fn parse_accounts(version: u64, accounts: Value) -> Result<Vec<PortableAccou
             } else {
                 entry
             };
-            serde_json::from_value(entry).map_err(|error| format!("invalid account data: {error}"))
+            let mut account: PortableAccountConfig = serde_json::from_value(entry)
+                .map_err(|error| format!("invalid account data: {error}"))?;
+            // A file never grants the right to send a password unencrypted.
+            account.settings.connection.allow_cleartext_password = false;
+            Ok(account)
         })
         .collect()
 }

@@ -546,6 +546,7 @@ export component SettingsDialog inherits Rectangle {
     in-out property <string> incoming_security: "tls";
     in-out property <string> smtp_security: "tls";
     in-out property <string> trusted_certificate_pem;
+    in-out property <bool> allow_cleartext_password: false;
     // The account form's advanced settings (#252).
     in-out property <bool> account_sends_mail: true;
     in-out property <string> incoming_login: "automatic";
@@ -1175,6 +1176,7 @@ export component SettingsDialog inherits Rectangle {
             root.incoming_security = account.incoming_security;
             root.smtp_security = account.smtp_security;
             root.trusted_certificate_pem = account.trusted_certificate_pem;
+            root.allow_cleartext_password = account.allow_cleartext_password;
             root.incoming_host = account.incoming_host;
             root.incoming_port = account.incoming_port;
             root.smtp_host = account.smtp_host;
@@ -1245,6 +1247,7 @@ export component SettingsDialog inherits Rectangle {
         root.incoming_security = "tls";
         root.smtp_security = "tls";
         root.trusted_certificate_pem = "";
+        root.allow_cleartext_password = false;
         root.incoming_host = "";
         root.incoming_port = "993";
         root.smtp_host = "";
@@ -4956,6 +4959,7 @@ export component SettingsDialog inherits Rectangle {
                                     enabled: !root.account_setup_in_progress;
                                     sends-mail: root.account_sends_mail;
                                     certificate-pem <=> root.trusted_certificate_pem;
+                                    allow-cleartext-password <=> root.allow_cleartext_password;
                                     import-certificate => { root.import_mail_certificate(); }
                                 }
                                 if root.account_protocol != "jmap" : MailAdvancedFields {

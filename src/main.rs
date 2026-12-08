@@ -5320,6 +5320,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                 app.set_incoming_security("tls".into());
                 app.set_smtp_security("tls".into());
                 app.set_trusted_certificate_pem("".into());
+                app.set_allow_cleartext_password(false);
                 app.set_account_email("".into());
                 app.set_account_username("".into());
                 app.set_account_password("".into());
@@ -6854,6 +6855,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                     .filter(|password| !password.is_empty()),
                 connection: MailConnectionSettings {
                     trusted_certificate_pem: app.get_trusted_certificate_pem().to_string(),
+                    allow_cleartext_password: app.get_allow_cleartext_password(),
                     incoming_login,
                     smtp_login,
                     smtp_username: Some(app.get_smtp_username().trim().to_owned())

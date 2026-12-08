@@ -38,6 +38,7 @@ export component OnboardingView inherits Rectangle {
     in-out property <string> incoming-security: "tls";
     in-out property <string> smtp-security: "tls";
     in-out property <string> trusted-certificate-pem;
+    in-out property <bool> allow-cleartext-password: false;
     // The account form's advanced settings (#252).
     in-out property <bool> account-sends-mail: true;
     in-out property <string> incoming-login: "automatic";
@@ -91,6 +92,7 @@ export component OnboardingView inherits Rectangle {
         root.incoming-security = "tls";
         root.smtp-security = "tls";
         root.trusted-certificate-pem = "";
+        root.allow-cleartext-password = false;
         root.incoming-host = "";
         root.incoming-port = "993";
         root.smtp-host = "";
@@ -413,6 +415,7 @@ export component OnboardingView inherits Rectangle {
                     enabled: !root.account-setup-in-progress;
                     sends-mail: root.account-sends-mail;
                     certificate-pem <=> root.trusted-certificate-pem;
+                    allow-cleartext-password <=> root.allow-cleartext-password;
                     import-certificate => { root.import-mail-certificate(); }
                 }
                 if root.account-protocol != "jmap" : MailAdvancedFields {
