@@ -313,6 +313,7 @@ async fn account(
                 smtp_login: Default::default(),
                 smtp_username: None,
                 server_timeout_secs: None,
+                allow_cleartext_password: false,
             };
             let (provider, auth_kind) = match protocol {
                 MailProtocol::Gmail => (Provider::Gmail, AuthKind::Oauth2),

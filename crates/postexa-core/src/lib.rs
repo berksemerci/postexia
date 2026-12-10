@@ -18,8 +18,6 @@ pub mod error;
 mod event_reminders;
 pub mod events;
 mod file_io;
-#[cfg(windows)]
-mod win_acl;
 pub mod files;
 pub mod googlecal;
 pub mod graph;
@@ -58,6 +56,8 @@ mod transfer;
 pub mod translate;
 pub mod unsubscribe;
 pub mod verification_code;
+#[cfg(windows)]
+mod win_acl;
 
 use crate::accounts::credentials::{self, CredentialStoreHandle, Slot};
 use crate::config::Paths;

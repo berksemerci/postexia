@@ -721,7 +721,14 @@ mod account_settings_tests {
         assert!(!connection.password_may_be_sent(Clear, "10.0.0.5"));
         assert!(connection.password_may_be_sent(Tls, "mail.example.com"));
         assert!(connection.password_may_be_sent(Starttls, "mail.example.com"));
-        for host in ["localhost", "LocalHost.", "127.0.0.1", "127.9.9.9", "::1", "[::1]"] {
+        for host in [
+            "localhost",
+            "LocalHost.",
+            "127.0.0.1",
+            "127.9.9.9",
+            "::1",
+            "[::1]",
+        ] {
             assert!(connection.password_may_be_sent(Clear, host), "{host}");
         }
         for host in ["localhost.example.com", "128.0.0.1", "::2", ""] {

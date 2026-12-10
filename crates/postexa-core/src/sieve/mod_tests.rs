@@ -336,7 +336,11 @@ fn the_server_is_the_imap_host_secured_as_its_mail_is() {
     let found = server(&config);
     assert_eq!((found.host, found.port), ("imap.example.test", 4190));
     assert_eq!(found.security, ConnectionSecurity::Starttls);
+    // Unencrypted mail alone does not send the password in the clear:
+    // STARTTLS is still required until the user allows it.
     config.settings.connection.incoming_security = ConnectionSecurity::None;
+    assert_eq!(server(&config).security, ConnectionSecurity::Starttls);
+    config.settings.connection.allow_cleartext_password = true;
     assert_eq!(server(&config).security, ConnectionSecurity::None);
 }
 
