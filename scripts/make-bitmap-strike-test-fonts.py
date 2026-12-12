@@ -152,5 +152,5 @@ def build(name, family, major, location_tag, data_tag):
     print(path.relative_to(ROOT), path.stat().st_size, "bytes")
 
 
-build("BitmapStrikes-EBDT.ttf", "Postexa EBDT Strikes Test", 2, "EBLC", "EBDT")
-build("BitmapStrikes-CBDT.ttf", "Postexa CBDT Strikes Test", 3, "CBLC", "CBDT")
+build("BitmapStrikes-EBDT.ttf", "Postexia EBDT Strikes Test", 2, "EBLC", "EBDT")
+build("BitmapStrikes-CBDT.ttf", "Postexia CBDT Strikes Test", 3, "CBLC", "CBDT")

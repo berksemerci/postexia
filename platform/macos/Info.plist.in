@@ -5,17 +5,17 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>Postexa</string>
+  <string>Postexia</string>
   <key>CFBundleExecutable</key>
-  <string>postexa</string>
+  <string>postexia</string>
   <key>CFBundleIdentifier</key>
-  <string>io.github.berksemerci.Postexa</string>
+  <string>io.github.berksemerci.Postexia</string>
   <key>CFBundleIconFile</key>
-  <string>Postexa</string>
+  <string>Postexia</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>Postexa</string>
+  <string>Postexia</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <!-- Offered as the default email reader. macOS delivers each link as an
@@ -24,7 +24,7 @@
   <array>
     <dict>
       <key>CFBundleURLName</key>
-      <string>io.github.berksemerci.Postexa.mailto</string>
+      <string>io.github.berksemerci.Postexia.mailto</string>
       <key>CFBundleURLSchemes</key>
       <array>
         <string>mailto</string>
@@ -40,6 +40,6 @@
   <key>NSHighResolutionCapable</key>
   <true/>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>Postexa connects to mail servers on your local network.</string>
+  <string>Postexia connects to mail servers on your local network.</string>
 </dict>
 </plist>

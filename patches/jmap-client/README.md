@@ -1,9 +1,9 @@
 # A proxy, TLS settings and uncompressed responses for jmap-client
 
-Postexa sends its JMAP requests through its own HTTP client, which goes
+Postexia sends its JMAP requests through its own HTTP client, which goes
 through the proxy chosen in Settings (Mail #250). jmap-client 0.4.2 builds a
 new HTTP client for every request it sends itself and has no way to give them
-a proxy. Postexa relies on it for two requests, the session request when
+a proxy. Postexia relies on it for two requests, the session request when
 an account connects and the event source that pushes new mail, so both would
 connect straight to the server, past the proxy.
 

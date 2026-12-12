@@ -1,6 +1,6 @@
-# Contributing to Postexa
+# Contributing to Postexia
 
-Thank you for helping improve Postexa. Keep changes focused, reviewable,
+Thank you for helping improve Postexia. Keep changes focused, reviewable,
 and safe for a mail client that handles private user data.
 
 ## Before starting
@@ -13,11 +13,11 @@ and safe for a mail client that handles private user data.
 
 ## Translations
 
-Catalogs live in `lang/*/LC_MESSAGES/postexa.po`; edit them with any gettext
+Catalogs live in `lang/*/LC_MESSAGES/postexia.po`; edit them with any gettext
 editor and open a pull request. When a change adds, edits or moves
 translatable strings in `.slint` files, run
 `scripts/update-translation-template.sh` (it needs `slint-tr-extractor` 1.19.0)
-and commit `lang/postexa.pot`, then merge the template into the catalogs with
+and commit `lang/postexia.pot`, then merge the template into the catalogs with
 `msgmerge`. Turkish (`tr`) is maintained by the project and must be complete
 for a release.
 
@@ -82,6 +82,6 @@ Icon sources, generation and sizing are documented in
 
 ## Licensing of accepted contributions
 
-Accepted contributions are published as part of Postexa under
+Accepted contributions are published as part of Postexia under
 `AGPL-3.0-only`, unless a file is explicitly identified as third-party material
 under another compatible license.

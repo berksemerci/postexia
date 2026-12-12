@@ -3,7 +3,7 @@
 # Android's. $senders is the folder of rasterized sender pictures.
 def picture($address): $senders + "/" + ($address | split("@") | last) + ".png";
 
-walk(if . == "Postexa Support" then "Work" elif . == "Postexa" then "Personal"
+walk(if . == "Postexia Support" then "Work" elif . == "Postexia" then "Personal"
   elif . == "Support" then "Team" else . end)
 | .emails |= map(.has_favicon = true)
 | .mail_list_entries |= map(.email.has_favicon = true)

@@ -1,7 +1,7 @@
 //! A list shown oldest first, opened at a message further down than one read
 //! goes: new mail a notification opens in a long inbox.
 use super::*;
-use postexa_core::accounts::credentials::DevelopmentFileCredentialStore;
+use postexia_core::accounts::credentials::DevelopmentFileCredentialStore;
 use slint::platform::{
     Platform, WindowAdapter,
     software_renderer::{MinimalSoftwareWindow, RepaintBufferType},
@@ -75,11 +75,11 @@ fn new_mail_opens_a_long_oldest_first_list_where_it_is() {
     let dir = tempfile::tempdir().unwrap();
     let core = runtime
         .block_on(CoreMailSource::start(
-            postexa_core::config::Paths::for_tests(dir.path()),
+            postexia_core::config::Paths::for_tests(dir.path()),
             Arc::new(DevelopmentFileCredentialStore::new(
                 dir.path().join("credentials.json"),
             )),
-            Arc::new(postexa_core::oauth::redirect::LoopbackRedirectBroker::default()),
+            Arc::new(postexia_core::oauth::redirect::LoopbackRedirectBroker::default()),
         ))
         .unwrap();
     seed_inbox(&runtime, &core, 300);

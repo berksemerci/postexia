@@ -2,7 +2,7 @@
 set -euo pipefail
 
 project_dir="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-apk="${1:-$project_dir/target/android/release/apk/postexa.apk}"
+apk="${1:-$project_dir/target/android/release/apk/postexia.apk}"
 signing_mode="${2:-test}"
 android_sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 
@@ -36,15 +36,15 @@ assert_contains() {
   fi
 }
 
-assert_contains "$badging" "package: name='io.github.berksemerci.Postexa'" 'package identity'
-if [[ -n "${POSTEXA_ANDROID_VERSION_NAME:-}" ]]; then
-  assert_contains "$badging" "versionName='$POSTEXA_ANDROID_VERSION_NAME'" 'release version name'
+assert_contains "$badging" "package: name='io.github.berksemerci.Postexia'" 'package identity'
+if [[ -n "${POSTEXIA_ANDROID_VERSION_NAME:-}" ]]; then
+  assert_contains "$badging" "versionName='$POSTEXIA_ANDROID_VERSION_NAME'" 'release version name'
 fi
-if [[ "$signing_mode" == production && -n "${POSTEXA_ANDROID_VERSION_NAME:-}" ]]; then
-  expected_code="$(python3 "$project_dir/scripts/android-version-code.py" "$POSTEXA_ANDROID_VERSION_NAME")"
+if [[ "$signing_mode" == production && -n "${POSTEXIA_ANDROID_VERSION_NAME:-}" ]]; then
+  expected_code="$(python3 "$project_dir/scripts/android-version-code.py" "$POSTEXIA_ANDROID_VERSION_NAME")"
   assert_contains "$badging" "versionCode='$expected_code'" 'shared release version code'
-elif [[ -n "${POSTEXA_ANDROID_VERSION_CODE:-}" ]]; then
-  assert_contains "$badging" "versionCode='$POSTEXA_ANDROID_VERSION_CODE'" 'release version code'
+elif [[ -n "${POSTEXIA_ANDROID_VERSION_CODE:-}" ]]; then
+  assert_contains "$badging" "versionCode='$POSTEXIA_ANDROID_VERSION_CODE'" 'release version code'
 fi
 assert_contains "$badging" "sdkVersion:'26'" 'minimum SDK'
 assert_contains "$badging" "targetSdkVersion:'36'" 'target SDK'
@@ -59,7 +59,7 @@ assert_contains "$badging" 'application-icon-' 'launcher icon'
 # Release builds may shorten resource paths, so find the network security
 # config through the resource table.
 security_config_entry="$($aapt dump --values resources "$apk" | awk '
-  / com\.postexa\.mail:xml\/network_security_config: t=/ { id = $2; next }
+  / com\.postexia\.mail:xml\/network_security_config: t=/ { id = $2; next }
   id != "" && /\(string8\) "/ { sub(/.*\(string8\) "/, ""); sub(/".*/, ""); print id, $0; exit }')"
 security_config_id="${security_config_entry%% *}"
 security_config_path="${security_config_entry#* }"
@@ -73,14 +73,14 @@ assert_contains "$security_config" 'cleartextTrafficPermitted=(type 0x12)0x0' 'c
 assert_contains "$security_config" 'src="system"' 'system certificate authorities trusted'
 assert_contains "$security_config" 'src="user"' 'user-added certificate authorities trusted'
 assert_contains "$xmltree" 'android:scheme(0x01010027)="msauth"' 'Microsoft OAuth callback scheme'
-assert_contains "$xmltree" 'android:host(0x01010028)="io.github.berksemerci.Postexa"' 'Microsoft OAuth callback host'
+assert_contains "$xmltree" 'android:host(0x01010028)="io.github.berksemerci.Postexia"' 'Microsoft OAuth callback host'
 assert_contains "$xmltree" 'android:exported(0x01010010)=(type 0x12)0xffffffff' 'explicitly exported callback/launcher Activity'
-assert_contains "$xmltree" 'io.github.berksemerci.Postexa.PostexaActivity' 'Google AuthorizationClient Activity host'
-assert_contains "$xmltree" 'io.github.berksemerci.Postexa.NotificationActionReceiver' 'notification button receiver'
-assert_contains "$xmltree" 'io.github.berksemerci.Postexa.ReminderReceiver' 'reminder alarm receiver'
+assert_contains "$xmltree" 'io.github.berksemerci.Postexia.PostexiaActivity' 'Google AuthorizationClient Activity host'
+assert_contains "$xmltree" 'io.github.berksemerci.Postexia.NotificationActionReceiver' 'notification button receiver'
+assert_contains "$xmltree" 'io.github.berksemerci.Postexia.ReminderReceiver' 'reminder alarm receiver'
 assert_contains "$xmltree" 'android.intent.action.BOOT_COMPLETED' 'reminder alarm set again after a restart'
-assert_contains "$xmltree" 'io.github.berksemerci.Postexa.JoinActivity' 'reminder Join activity'
-assert_contains "$xmltree" 'io.github.berksemerci.Postexa.MailCheckJob' 'background mail check job'
+assert_contains "$xmltree" 'io.github.berksemerci.Postexia.JoinActivity' 'reminder Join activity'
+assert_contains "$xmltree" 'io.github.berksemerci.Postexia.MailCheckJob' 'background mail check job'
 assert_contains "$xmltree" 'android.permission.BIND_JOB_SERVICE' 'mail check job binding permission'
 assert_contains "$xmltree" 'android:allowBackup(0x01010280)=(type 0x12)0x0' 'Android backup disabled'
 
@@ -107,18 +107,18 @@ if [[ "$signing_mode" == production || "${CI:-}" == true || "${GITHUB_ACTIONS:-}
   # Published previews and stable releases must match the same committed
   # certificate. Verification needs no access to the private key or password.
   # Google Play builds are signed with the upload key, which has its own pin.
-  case "${POSTEXA_ANDROID_SIGNING_KEY:-app}" in
+  case "${POSTEXIA_ANDROID_SIGNING_KEY:-app}" in
     app) pin=app-signing-certificate.sha256 ;;
     upload) pin=play-upload-certificate.sha256 ;;
     *)
-      printf 'Unknown Android signing key: %s\n' "$POSTEXA_ANDROID_SIGNING_KEY" >&2
+      printf 'Unknown Android signing key: %s\n' "$POSTEXIA_ANDROID_SIGNING_KEY" >&2
       exit 1
       ;;
   esac
   expected_sha256="$(cat "$project_dir/platform/android/$pin")"
 elif [[ "$signing_mode" == test ]]; then
   data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
-  keystore="${POSTEXA_ANDROID_TEST_KEYSTORE:-$data_home/postexa/android/test-signing.keystore}"
+  keystore="${POSTEXIA_ANDROID_TEST_KEYSTORE:-$data_home/postexia/android/test-signing.keystore}"
   if [[ ! -f "$keystore" ]]; then
     printf 'Expected test keystore not found: %s\n' "$keystore" >&2
     exit 1

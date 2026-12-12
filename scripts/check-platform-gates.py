@@ -14,13 +14,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-SCANNED = ["build.rs", "src", "tests", "examples", "crates/postexa-core", "crates/postexa-spell"]
+SCANNED = ["build.rs", "src", "tests", "examples", "crates/postexia-core", "crates/postexia-spell"]
 
 # The platform layer is where operating systems are named on purpose.
 PLATFORM_LAYER = [
     "build.rs",
     "src/platform",
-    "crates/postexa-core/build.rs",
+    "crates/postexia-core/build.rs",
 ]
 
 MOBILE_OS = re.compile(r'target_os\s*=\s*"(android|ios)"|target_env\s*=\s*"ohos"')

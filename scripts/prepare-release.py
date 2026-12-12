@@ -30,24 +30,24 @@ def prepare(source: Path, destination: Path, version: str, repository: str, date
     # Each workflow artifact unpacks into source/<artifact name>.
     packages = (
         # (workflow artifact, package file, download name)
-        ("postexa-linux-x64", "postexa.AppImage", f"postexa-{version}-linux-x64.AppImage"),
-        ("postexa-linux-x64", f"postexa_{deb_version}_amd64.deb", f"postexa_{deb_filename_version}_amd64.deb"),
-        ("postexa-linux-arm64", "postexa.AppImage", f"postexa-{version}-linux-arm64.AppImage"),
-        ("postexa-linux-arm64", f"postexa_{deb_version}_arm64.deb", f"postexa_{deb_filename_version}_arm64.deb"),
-        ("postexa-rpm-x64", "postexa.rpm", f"postexa-{version}-linux-x64.rpm"),
-        ("postexa-rpm-arm64", "postexa.rpm", f"postexa-{version}-linux-arm64.rpm"),
-        ("postexa-flatpak-x64", "postexa.flatpak", f"postexa-{version}-linux-x64.flatpak"),
-        ("postexa-flatpak-arm64", "postexa.flatpak", f"postexa-{version}-linux-arm64.flatpak"),
-        ("postexa-windows-x64", "postexa-windows-x64.zip", f"postexa-{version}-windows-x64.zip"),
-        ("postexa-windows-x64", "postexa-windows-x64-setup.exe", f"postexa-{version}-windows-x64-setup.exe"),
-        ("postexa-windows-arm64", "postexa-windows-arm64.zip", f"postexa-{version}-windows-arm64.zip"),
-        ("postexa-windows-arm64", "postexa-windows-arm64-setup.exe", f"postexa-{version}-windows-arm64-setup.exe"),
-        ("postexa-macos-arm64", "postexa-macos-arm64.zip", f"postexa-{version}-macos-arm64.zip"),
-        ("postexa-macos-arm64", "postexa-macos-arm64.dmg", f"postexa-{version}-macos-arm64.dmg"),
-        ("postexa-macos-x64", "postexa-macos-x64.zip", f"postexa-{version}-macos-x64.zip"),
-        ("postexa-macos-x64", "postexa-macos-x64.dmg", f"postexa-{version}-macos-x64.dmg"),
-        ("postexa-ios-arm64", "postexa-ios-arm64.ipa", ios_release.ipa_name(version)),
-        ("postexa-android-signed-arm64", "postexa.apk", f"postexa-{version}-android-arm64.apk"),
+        ("postexia-linux-x64", "postexia.AppImage", f"postexia-{version}-linux-x64.AppImage"),
+        ("postexia-linux-x64", f"postexia_{deb_version}_amd64.deb", f"postexia_{deb_filename_version}_amd64.deb"),
+        ("postexia-linux-arm64", "postexia.AppImage", f"postexia-{version}-linux-arm64.AppImage"),
+        ("postexia-linux-arm64", f"postexia_{deb_version}_arm64.deb", f"postexia_{deb_filename_version}_arm64.deb"),
+        ("postexia-rpm-x64", "postexia.rpm", f"postexia-{version}-linux-x64.rpm"),
+        ("postexia-rpm-arm64", "postexia.rpm", f"postexia-{version}-linux-arm64.rpm"),
+        ("postexia-flatpak-x64", "postexia.flatpak", f"postexia-{version}-linux-x64.flatpak"),
+        ("postexia-flatpak-arm64", "postexia.flatpak", f"postexia-{version}-linux-arm64.flatpak"),
+        ("postexia-windows-x64", "postexia-windows-x64.zip", f"postexia-{version}-windows-x64.zip"),
+        ("postexia-windows-x64", "postexia-windows-x64-setup.exe", f"postexia-{version}-windows-x64-setup.exe"),
+        ("postexia-windows-arm64", "postexia-windows-arm64.zip", f"postexia-{version}-windows-arm64.zip"),
+        ("postexia-windows-arm64", "postexia-windows-arm64-setup.exe", f"postexia-{version}-windows-arm64-setup.exe"),
+        ("postexia-macos-arm64", "postexia-macos-arm64.zip", f"postexia-{version}-macos-arm64.zip"),
+        ("postexia-macos-arm64", "postexia-macos-arm64.dmg", f"postexia-{version}-macos-arm64.dmg"),
+        ("postexia-macos-x64", "postexia-macos-x64.zip", f"postexia-{version}-macos-x64.zip"),
+        ("postexia-macos-x64", "postexia-macos-x64.dmg", f"postexia-{version}-macos-x64.dmg"),
+        ("postexia-ios-arm64", "postexia-ios-arm64.ipa", ios_release.ipa_name(version)),
+        ("postexia-android-signed-arm64", "postexia.apk", f"postexia-{version}-android-arm64.apk"),
     )
     # Validate every input before copying anything; unrelated benchmark files
     # are intentionally excluded from the public downloads.
@@ -90,9 +90,9 @@ def release_notes(version: str) -> str:
         "Red Hat Enterprise Linux 10 and its rebuilds, on x86_64 and aarch64. Each "
         "package is built on Fedora 43 and tested in clean containers on all of "
         "them, including PDF rendering and startup. They are signed, and the "
-        "repository at https://berksemerci.github.io/postexa/rpm/ serves the same files "
+        "repository at https://berksemerci.github.io/postexia/rpm/ serves the same files "
         "and keeps them updated; docs/install.md has the commands. To install a "
-        f"download directly, use `sudo dnf install ./postexa-{version}-linux-x64.rpm` "
+        f"download directly, use `sudo dnf install ./postexia-{version}-linux-x64.rpm` "
         "(or `-linux-arm64.rpm`), or `sudo zypper install` on openSUSE; if a graphical "
         "installer reports a conflict, this command shows the dependency details.\n\n"
         "Gmail and Outlook sign-in require a bundled OAuth registration or your own "
@@ -108,9 +108,9 @@ def release_notes(version: str) -> str:
         "records signed build-provenance attestations.\n\n"
         "The iOS app (iOS 17 or later) is unsigned. Sideload it with AltStore, "
         "SideStore, or Sideloadly, which sign it with your Apple ID; see "
-        "https://github.com/berksemerci/postexa/blob/main/docs/install.md#ios. In AltStore "
+        "https://github.com/berksemerci/postexia/blob/main/docs/install.md#ios. In AltStore "
         "or SideStore, add the source "
-        f"{ios_release.source_address('berksemerci/postexa')} to receive updates.\n\n"
+        f"{ios_release.source_address('berksemerci/postexia')} to receive updates.\n\n"
         + android
     )
 

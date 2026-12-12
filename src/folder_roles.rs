@@ -3,7 +3,7 @@
 //! RFC 6154 or by their names, and Settings → Accounts can choose others.
 
 use super::*;
-use postexa_core::models::AccountFolderRoles;
+use postexia_core::models::AccountFolderRoles;
 use slint::SharedString;
 
 thread_local! {

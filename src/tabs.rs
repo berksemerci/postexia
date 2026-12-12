@@ -11,7 +11,7 @@
 use super::*;
 use crate::mail_scope::{LabelKind, category_named};
 use chrono::NaiveDate;
-use postexa_core::autolabel::Category;
+use postexia_core::autolabel::Category;
 use std::path::Path;
 use std::rc::Weak;
 
@@ -2470,12 +2470,12 @@ mod tests {
         assert_eq!(saved.tabs[0].title, "Marketing");
         assert_eq!(
             saved.tabs[0].title_category.as_deref(),
-            Some("PostexaAutoMarketing")
+            Some("PostexiaAutoMarketing")
         );
         assert_eq!(saved.tabs[0].title_mailbox, None);
         assert_eq!(saved.tabs[1].title_category, None);
         let json = serde_json::to_string(&saved).unwrap();
-        assert!(json.contains(r#""title_category":"PostexaAutoMarketing""#));
+        assert!(json.contains(r#""title_category":"PostexiaAutoMarketing""#));
         assert_eq!(json.matches("title_category").count(), 1);
         let reloaded = TabStrip::restore(serde_json::from_str(&json).unwrap());
         assert_eq!(titles(&reloaded), titles(&strip));
@@ -2490,14 +2490,14 @@ mod tests {
         assert_eq!(
             read(
                 r#"{"tabs":[{"location":{"workspace":"mail","scope":"Category:5"},
-                    "title":"","title_category":"PostexaAutoNews"}]}"#
+                    "title":"","title_category":"PostexiaAutoNews"}]}"#
             ),
             MailTitle::Category(Category::News)
         );
         assert_eq!(
             read(
                 r#"{"tabs":[{"location":{"workspace":"mail","scope":"Category:5"},
-                    "title":"Offers","title_category":"PostexaAutoOutreach"}]}"#
+                    "title":"Offers","title_category":"PostexiaAutoOutreach"}]}"#
             ),
             MailTitle::Text("Offers".into())
         );
@@ -3051,7 +3051,7 @@ mod tests {
             name: None,
             avatar_url: None,
             provider: Provider::Generic,
-            auth_kind: postexa_core::models::AuthKind::Password,
+            auth_kind: postexia_core::models::AuthKind::Password,
             mail_protocol: MailProtocol::Imap,
             sync_state: "idle".into(),
             sync_error: None,

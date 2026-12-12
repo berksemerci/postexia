@@ -1,4 +1,4 @@
-//! Receive the links macOS opens with Postexa.
+//! Receive the links macOS opens with Postexia.
 //!
 //! macOS passes a URL to the application as a get-URL Apple Event, never on
 //! the command line, also when the link is what launched it. AppKit turns the
@@ -35,7 +35,7 @@ thread_local! {
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "PostexaUrlHandler"]
+    #[name = "PostexiaUrlHandler"]
     struct UrlHandler;
 
     impl UrlHandler {

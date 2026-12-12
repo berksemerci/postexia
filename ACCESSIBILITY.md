@@ -1,6 +1,6 @@
 # Accessibility
 
-Postexa aims to make email, calendars, contacts, and files usable with
+Postexia aims to make email, calendars, contacts, and files usable with
 keyboard navigation, readable layouts, and assistive technology. Accessibility
 work is ongoing while the app is in development.
 
@@ -33,10 +33,10 @@ Custom color palettes and original message colors may also reduce contrast.
 
 ## Report an accessibility barrier
 
-[Open an issue](https://github.com/berksemerci/postexa/issues/new) with
+[Open an issue](https://github.com/berksemerci/postexia/issues/new) with
 “Accessibility” in the title. Include, where possible:
 
-- The Postexa version, operating system, and desktop environment.
+- The Postexia version, operating system, and desktop environment.
 - Assistive technology and its version, if used.
 - The task you were trying to complete, steps to reproduce the barrier, and
   what you expected to happen.

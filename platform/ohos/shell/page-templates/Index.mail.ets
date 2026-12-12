@@ -11,8 +11,8 @@ import { window } from '@kit.ArkUI';
 import { util } from '@kit.ArkTS';
 import { scanQr as scanWithKit } from './ScanQr';
 
-const LOG_TAG = 'PostexaOhos';
-const PRIVACY_STORE = 'postexa_ohos';
+const LOG_TAG = 'PostexiaOhos';
+const PRIVACY_STORE = 'postexia_ohos';
 const PRIVACY_KEY = 'privacy_accepted';
 // The system reports "not enabled" both before the first prompt and after a
 // refusal, so the page remembers that the prompt has already been shown.
@@ -23,7 +23,7 @@ const CONSENT_SHIELD_PATH = 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 
 const CONSENT_X_PATH = 'M18 6 L6 18 M6 6 L18 18';
 const CONSENT_CHECK_PATH = 'M20 6 L9 17 L5 12';
 // The XComponent, as both its native id and its component id.
-const SURFACE_ID = 'postexa_surface';
+const SURFACE_ID = 'postexia_surface';
 // One document is copied for the Files pane, whose transfers stop here.
 // Several are bounded by the free space alone, which a copy never takes
 // below the reserve. The same limits apply on Android and iOS.
@@ -32,7 +32,7 @@ const FREE_SPACE_RESERVE = 64 * 1024 * 1024;
 // Services the native module invokes from Rust; the closures run on the ArkTS
 // UI thread through a thread-safe function. `pickOpen`/`pickSave` are
 // request/response: the page reports the outcome through `submitBridgeResult`.
-interface PostexaBridge {
+interface PostexiaBridge {
   openUrl: (url: string) => void;
   pickOpen: (requestId: number) => void;
   pickOpenMany: (requestId: number, limit: number) => void;
@@ -61,8 +61,8 @@ interface StagedFile {
 }
 
 // The exports of the native XComponent module (`onLoad` hands them over).
-interface PostexaNativeModule {
-  setBridge?: (bridge: PostexaBridge) => void;
+interface PostexiaNativeModule {
+  setBridge?: (bridge: PostexiaBridge) => void;
   submitBridgeResult?: (requestId: number, path: string, name: string, error: string) => boolean;
   pickerClosed?: (requestId: number) => void;
   imeCommit?: (text: string) => void;
@@ -79,8 +79,8 @@ interface PostexaNativeModule {
 @Entry
 @Component
 struct Index {
-  private nativeModule: PostexaNativeModule | undefined = undefined;
-  @StorageLink('postexaColorMode') @Watch('onColorModeChanged') colorMode: number =
+  private nativeModule: PostexiaNativeModule | undefined = undefined;
+  @StorageLink('postexiaColorMode') @Watch('onColorModeChanged') colorMode: number =
     ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET;
   private imeAttached: boolean = false;
   private imeAttachPending: boolean = false;
@@ -119,9 +119,9 @@ struct Index {
     this.loadPrivacyConsent();
     try {
       const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
-      AppStorage.setOrCreate('postexaColorMode', context.config.colorMode ?? -1);
-      context.eventHub.on('postexaBackground', this.appBackgroundHandler);
-      context.eventHub.on('postexaMemoryLevel', this.memoryLevelHandler);
+      AppStorage.setOrCreate('postexiaColorMode', context.config.colorMode ?? -1);
+      context.eventHub.on('postexiaBackground', this.appBackgroundHandler);
+      context.eventHub.on('postexiaMemoryLevel', this.memoryLevelHandler);
     } catch (error) {
       hilog.error(0x0000, LOG_TAG, 'could not read the system color mode: %{public}s',
         (error as BusinessError).message);
@@ -167,8 +167,8 @@ struct Index {
     }
     try {
       const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
-      context.eventHub.off('postexaBackground', this.appBackgroundHandler);
-      context.eventHub.off('postexaMemoryLevel', this.memoryLevelHandler);
+      context.eventHub.off('postexiaBackground', this.appBackgroundHandler);
+      context.eventHub.off('postexiaMemoryLevel', this.memoryLevelHandler);
     } catch (error) {
       hilog.error(0x0000, LOG_TAG, 'background listener cleanup failed: %{public}s',
         (error as BusinessError).message);
@@ -215,7 +215,7 @@ struct Index {
         XComponent({
           id: SURFACE_ID,
           type: XComponentType.SURFACE,
-          libraryname: 'postexa_ohos',
+          libraryname: 'postexia_ohos',
         })
           .id(SURFACE_ID)
           .width('100%')
@@ -530,18 +530,18 @@ struct Index {
   private privacyPolicyUrl(): string {
     const language = this.privacyLanguage();
     if (language === 'zh_Hans') {
-      return 'https://github.com/berksemerci/postexa';
+      return 'https://github.com/berksemerci/postexia';
     }
     if (language === 'tr') {
-      return 'https://github.com/berksemerci/postexa';
+      return 'https://github.com/berksemerci/postexia';
     }
     if (language === 'es') {
-      return 'https://github.com/berksemerci/postexa';
+      return 'https://github.com/berksemerci/postexia';
     }
     if (language === 'ru') {
-      return 'https://github.com/berksemerci/postexa';
+      return 'https://github.com/berksemerci/postexia';
     }
-    return 'https://github.com/berksemerci/postexa';
+    return 'https://github.com/berksemerci/postexia';
   }
 
   private openPrivacyPolicy(): void {
@@ -631,7 +631,7 @@ struct Index {
   // system browser with an implicit Want, and import/export opens the system
   // document picker — neither is reachable from native code directly.
   private installBridge(context: object): void {
-    const nativeModule = context as PostexaNativeModule;
+    const nativeModule = context as PostexiaNativeModule;
     if (nativeModule.setBridge === undefined) {
       hilog.error(0x0000, LOG_TAG, 'native module has no setBridge');
       return;
@@ -781,7 +781,7 @@ struct Index {
     }
   }
 
-  // Scan a QR code to pair devices in Postexa Sync. ScanQr uses Scan
+  // Scan a QR code to pair devices in Postexia Sync. ScanQr uses Scan
   // Kit on HarmonyOS and reports the scanner unavailable on OpenHarmony.
   private async scanQr(requestId: number): Promise<void> {
     try {

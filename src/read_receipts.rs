@@ -6,7 +6,7 @@
 
 use super::*;
 use crate::mail::{MailMessage, ReceiptAsk};
-use postexa_core::models::{Disposition, ReadReceiptPolicy, ReceiptAnswer};
+use postexia_core::models::{Disposition, ReadReceiptPolicy, ReceiptAnswer};
 
 type Answer = Rc<dyn Fn(i64, ReceiptAnswer)>;
 

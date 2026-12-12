@@ -86,12 +86,12 @@ def main() -> None:
     for path in (Path("Cargo.lock"), Path("platform/android/Cargo.lock")):
         with path.open("rb") as lockfile:
             packages = tomllib.load(lockfile)["package"]
-        if not any(p["name"] == "postexa" and p["version"] == version for p in packages):
+        if not any(p["name"] == "postexia" and p["version"] == version for p in packages):
             raise SystemExit(f"{path} does not match the root Cargo.toml; refresh its workspace lockfile")
     try:
         values = metadata(version, args.tag)
         if args.tag is not None:
-            listed_release(Path("resources/io.github.berksemerci.Postexa.metainfo.xml"), version)
+            listed_release(Path("resources/io.github.berksemerci.Postexia.metainfo.xml"), version)
             on_main()
     except ValueError as error:
         raise SystemExit(str(error)) from error

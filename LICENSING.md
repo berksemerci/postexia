@@ -1,7 +1,7 @@
-# Postexa licensing
+# Postexia licensing
 
-Postexa is one open-source application. There is no community edition,
-commercial edition or proprietary Postexa client, and no paid service.
+Postexia is one open-source application. There is no community edition,
+commercial edition or proprietary Postexia client, and no paid service.
 
 ## The application
 
@@ -16,10 +16,10 @@ must offer their source to those users.
 
 ## Origin
 
-Postexa is a modified version of Flectar Mail, which Flectar and its
+Postexia is a modified version of Flectar Mail, which Flectar and its
 contributors published under `AGPL-3.0-only`. Their copyright in the code they
-wrote remains theirs, and their notices are kept. Postexa's changes are
-released under the same license. Postexa is not produced, sponsored or
+wrote remains theirs, and their notices are kept. Postexia's changes are
+released under the same license. Postexia is not produced, sponsored or
 supported by Flectar.
 
 ## Contributions
@@ -36,13 +36,13 @@ and the [`LICENSES/`](LICENSES) directory.
 
 ## Practical summary
 
-| Use | Postexa |
+| Use | Postexia |
 |---|---|
 | Use privately or commercially | Yes |
 | Modify or fork | Yes |
 | Sell copies or services | Yes, under the AGPL |
 | Distribute a closed-source modified build | No |
-| Use the Postexa name for a modified distribution | See [`TRADEMARKS.md`](TRADEMARKS.md) |
+| Use the Postexia name for a modified distribution | See [`TRADEMARKS.md`](TRADEMARKS.md) |
 
 This document summarizes the licensing model; the license texts control if
 there is any conflict.

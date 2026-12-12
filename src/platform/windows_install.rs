@@ -1,4 +1,4 @@
-//! How this copy of Postexa is installed on Windows, as the sign-in
+//! How this copy of Postexia is installed on Windows, as the sign-in
 //! entry, the default mail app registration and the notifications each need
 //! to know: whether it runs from the Microsoft Store package, and which
 //! executable the setup program registered.
@@ -64,16 +64,16 @@ mod tests {
     fn a_command_starts_its_quoted_or_first_word() {
         assert_eq!(
             command_executable(
-                r#""C:\Users\A B\AppData\Local\Programs\Postexa\postexa.exe" --toast-activated"#
+                r#""C:\Users\A B\AppData\Local\Programs\Postexia\postexia.exe" --toast-activated"#
             )
             .as_deref(),
             Some(Path::new(
-                r"C:\Users\A B\AppData\Local\Programs\Postexa\postexa.exe"
+                r"C:\Users\A B\AppData\Local\Programs\Postexia\postexia.exe"
             ))
         );
         assert_eq!(
-            command_executable(r"C:\postexa.exe --background").as_deref(),
-            Some(Path::new(r"C:\postexa.exe"))
+            command_executable(r"C:\postexia.exe --background").as_deref(),
+            Some(Path::new(r"C:\postexia.exe"))
         );
         assert_eq!(command_executable("\"unterminated"), None);
         assert_eq!(command_executable("\"\" --background"), None);

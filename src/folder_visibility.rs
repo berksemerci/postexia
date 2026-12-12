@@ -5,7 +5,7 @@
 //! Inbox, Sent and Drafts always sync.
 
 use super::*;
-use postexa_core::models::AccountFolder;
+use postexia_core::models::AccountFolder;
 use slint::SharedString;
 
 /// At most this many folders are listed at once; a search finds the rest.

@@ -27,7 +27,7 @@ slint::slint! {
         in-out property <int> settings;
         SidebarSectionHeader {
             width: parent.width;
-            label: "Postexa Support";
+            label: "Postexia Support";
             detail: "support@example.com";
             account-menu: true;
             status: {

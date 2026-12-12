@@ -1,4 +1,4 @@
-use postexa::{AccountRow, AppWindow, ComposerUi};
+use postexia::{AccountRow, AppWindow, ComposerUi};
 use slint::platform::{
     Platform, WindowAdapter,
     software_renderer::{MinimalSoftwareWindow, RepaintBufferType},

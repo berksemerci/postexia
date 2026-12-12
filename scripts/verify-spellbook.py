@@ -16,7 +16,7 @@ VENDORED = ROOT / "crates/spellbook"
 
 
 def download(url, checksum):
-    request = urllib.request.Request(url, headers={"User-Agent": "postexa-ci (+https://github.com/berksemerci/postexa)"})
+    request = urllib.request.Request(url, headers={"User-Agent": "postexia-ci (+https://github.com/berksemerci/postexia)"})
     with urllib.request.urlopen(request, timeout=60) as response:
         data = response.read()
     actual = hashlib.sha256(data).hexdigest()

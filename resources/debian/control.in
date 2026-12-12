@@ -1,11 +1,11 @@
-Package: postexa
+Package: postexia
 Version: @VERSION@
 Section: mail
 Priority: optional
 Architecture: @ARCHITECTURE@
-Maintainer: Postexa <postexa@users.noreply.github.com>
+Maintainer: Postexia <postexia@users.noreply.github.com>
 Depends: @DEPENDS@
 Recommends: xdg-desktop-portal, gnome-keyring, gnupg, pinentry-gnome3 | pinentry-qt
-Homepage: https://github.com/berksemerci/postexa
+Homepage: https://github.com/berksemerci/postexia
 Description: Native Slint mail client
- Postexa is a native desktop mail client built with Rust and Slint.
+ Postexia is a native desktop mail client built with Rust and Slint.

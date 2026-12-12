@@ -6,7 +6,7 @@ mod removal_tests;
 use super::*;
 use crate::mail_scope::{category_role, label_category, label_role};
 use chrono::{Datelike, Timelike};
-use postexa_core::autolabel::Category;
+use postexia_core::autolabel::Category;
 
 pub(super) fn refresh_from_source(
     app: &AppWindow,
@@ -871,7 +871,7 @@ pub(super) fn refresh_thread_rows(app: &AppWindow, state: &InboxState) {
 
 pub(super) fn apply_label_rows(
     host: &ReaderRef,
-    labels: &[postexa_core::models::Label],
+    labels: &[postexia_core::models::Label],
     selected: Option<&MailMessage>,
 ) {
     let picker_rows = make_label_rows(labels, selected, "");
@@ -888,7 +888,7 @@ pub(super) fn apply_label_rows(
 }
 
 pub(super) fn make_label_rows(
-    labels: &[postexa_core::models::Label],
+    labels: &[postexia_core::models::Label],
     selected: Option<&MailMessage>,
     query: &str,
 ) -> Vec<MailLabelRow> {
@@ -916,7 +916,7 @@ pub(super) fn make_label_rows(
 }
 
 fn project_label_rows(
-    labels: &[postexa_core::models::Label],
+    labels: &[postexia_core::models::Label],
     applied: &[i64],
     selected_account_id: Option<i64>,
     query: &str,
@@ -973,7 +973,7 @@ fn project_label_rows(
 /// shows labels actually on the message, so the catalog is filtered down
 /// *before* building rows rather than after.
 fn applied_label_rows(
-    labels: &[postexa_core::models::Label],
+    labels: &[postexia_core::models::Label],
     applied: &[i64],
 ) -> Vec<MailLabelRow> {
     labels
@@ -1010,8 +1010,8 @@ fn applied_label_rows(
 
 /// How the sidebar lists a label, as Gmail's label list shows a Gmail label
 /// (#253).
-fn label_listing(visibility: postexa_core::models::LabelListVisibility) -> LabelListing {
-    use postexa_core::models::LabelListVisibility as Visibility;
+fn label_listing(visibility: postexia_core::models::LabelListVisibility) -> LabelListing {
+    use postexia_core::models::LabelListVisibility as Visibility;
     match visibility {
         Visibility::Show => LabelListing::Shown,
         Visibility::ShowIfUnread => LabelListing::ShownIfUnread,
@@ -1152,7 +1152,7 @@ pub(super) fn make_rows<M: std::borrow::Borrow<MailMessage>>(
     messages: &[M],
     selected_id: Option<i32>,
     checked_ids: &HashSet<i32>,
-    labels: &[postexa_core::models::Label],
+    labels: &[postexia_core::models::Label],
     account_presentation: &AccountPresentationSettings,
 ) -> Vec<EmailRow> {
     let now = Local::now();
@@ -1290,7 +1290,7 @@ fn message_time_label(date_ms: i64, now: &chrono::DateTime<Local>, name_yesterda
 
 /// The names of a conversation's labels that are not automatic categories,
 /// which the window names itself; see [`label_categories`].
-fn label_summary(ids: &[i64], labels: &[postexa_core::models::Label]) -> String {
+fn label_summary(ids: &[i64], labels: &[postexia_core::models::Label]) -> String {
     labels
         .iter()
         .filter(|label| ids.contains(&label.id) && label_category(label).is_none())
@@ -1300,7 +1300,7 @@ fn label_summary(ids: &[i64], labels: &[postexa_core::models::Label]) -> String 
 }
 
 /// The automatic categories among a conversation's labels, once each.
-fn label_categories(ids: &[i64], labels: &[postexa_core::models::Label]) -> Vec<MailboxRole> {
+fn label_categories(ids: &[i64], labels: &[postexia_core::models::Label]) -> Vec<MailboxRole> {
     let mut roles = Vec::new();
     for category in labels
         .iter()
@@ -1668,7 +1668,7 @@ pub(super) fn contains_emoji(text: &str) -> bool {
 pub(super) fn make_mailbox_rows(
     mailboxes: &[MailboxEntry],
     avatars: &HashMap<i64, ProfileAvatarImages>,
-    labels: &[postexa_core::models::Label],
+    labels: &[postexia_core::models::Label],
     collapsed_folder_ids: &HashSet<i64>,
 ) -> Vec<MailboxRow> {
     // Index label colors once; matching every folder against the entire label
@@ -1864,7 +1864,7 @@ fn show_list_title(app: &AppWindow, title: &MailTitle) {
 fn scope_title(
     scope: Scope,
     mailboxes: &[MailboxEntry],
-    labels: &[postexa_core::models::Label],
+    labels: &[postexia_core::models::Label],
 ) -> MailTitle {
     let entry = || mailboxes.iter().find(|entry| entry.scope == Some(scope));
     match scope {
@@ -1942,7 +1942,7 @@ mod tests {
             ..Default::default()
         };
         let mut window = vec![row(300)];
-        let start = MailCursor::Thread(postexa_core::models::ThreadCursor {
+        let start = MailCursor::Thread(postexia_core::models::ThreadCursor {
             last_message_at: 300,
             thread_id: 299,
         });
@@ -2173,7 +2173,7 @@ mod tests {
 
     #[test]
     fn the_details_list_every_address_and_when_it_was_sent() {
-        use postexa_core::models::Address;
+        use postexia_core::models::Address;
         let mut email = message(1);
         email.sender = "Ada Lovelace".into();
         email.address = "ada@example.com".into();
@@ -2302,7 +2302,7 @@ mod tests {
         old[0].html = Some("selected HTML".repeat(1_000));
         old[0].text = Some("selected text".repeat(1_000));
         old[0].to = "recipient@example.org".into();
-        old[0].attachments = vec![postexa_core::models::AttachmentMeta {
+        old[0].attachments = vec![postexia_core::models::AttachmentMeta {
             id: 7,
             filename: Some("selected.txt".into()),
             mime_type: Some("text/plain".into()),
@@ -2530,7 +2530,7 @@ mod tests {
     #[test]
     fn mail_rows_offer_the_first_file() {
         let mut email = message(1);
-        email.first_attachment = Some(postexa_core::models::AttachmentMeta {
+        email.first_attachment = Some(postexia_core::models::AttachmentMeta {
             id: 9,
             filename: Some("Joel-Solano-CV.pdf".into()),
             mime_type: Some("application/pdf".into()),
@@ -2554,7 +2554,7 @@ mod tests {
     #[test]
     fn label_summary_uses_label_order_and_ignores_unknown_ids() {
         let labels = vec![
-            postexa_core::models::Label {
+            postexia_core::models::Label {
                 id: 2,
                 name: "Work".into(),
                 color: "#2563eb".into(),
@@ -2564,7 +2564,7 @@ mod tests {
                 is_auto: false,
                 list_visibility: Default::default(),
             },
-            postexa_core::models::Label {
+            postexia_core::models::Label {
                 id: 4,
                 name: "Follow up".into(),
                 color: "#7c3aed".into(),
@@ -2584,7 +2584,7 @@ mod tests {
         let mut selected = message(12);
         selected.labels = vec![4];
         let labels = vec![
-            postexa_core::models::Label {
+            postexia_core::models::Label {
                 id: 2,
                 name: "Work".into(),
                 color: "#2563eb".into(),
@@ -2594,7 +2594,7 @@ mod tests {
                 is_auto: false,
                 list_visibility: Default::default(),
             },
-            postexa_core::models::Label {
+            postexia_core::models::Label {
                 id: 4,
                 name: "Follow Up".into(),
                 color: "#7c3aed".into(),
@@ -2617,7 +2617,7 @@ mod tests {
         let mut selected = message(12);
         selected.account_id = 7;
         selected.account = "Work".into();
-        let label = |id, owner_account_id| postexa_core::models::Label {
+        let label = |id, owner_account_id| postexia_core::models::Label {
             id,
             name: format!("Label {id}"),
             color: "#2563eb".into(),
@@ -2645,7 +2645,7 @@ mod tests {
         let mut email = message(12);
         email.labels = vec![4];
         let labels = vec![
-            postexa_core::models::Label {
+            postexia_core::models::Label {
                 id: 2,
                 name: "Personal".into(),
                 color: "#ef4444".into(),
@@ -2655,7 +2655,7 @@ mod tests {
                 is_auto: false,
                 list_visibility: Default::default(),
             },
-            postexa_core::models::Label {
+            postexia_core::models::Label {
                 id: 4,
                 name: "Viaje".into(),
                 color: "#7c3aed".into(),
@@ -2702,7 +2702,7 @@ mod tests {
             is_account: false,
             count: 0,
         }];
-        let labels = vec![postexa_core::models::Label {
+        let labels = vec![postexia_core::models::Label {
             id: 7,
             name: "Projects".into(),
             color: "#22c55e".into(),
@@ -2835,8 +2835,8 @@ mod tests {
         name: &str,
         keyword: &str,
         is_auto: bool,
-    ) -> postexa_core::models::Label {
-        postexa_core::models::Label {
+    ) -> postexia_core::models::Label {
+        postexia_core::models::Label {
             id,
             name: name.into(),
             color: "#e0708a".into(),
@@ -2851,12 +2851,12 @@ mod tests {
     #[test]
     fn automatic_categories_are_named_by_role_unless_they_were_renamed() {
         let labels = [
-            category_label(1, "Marketing", "PostexaAutoMarketing", true),
-            category_label(2, "News", "PostexaAutoNews", true),
-            category_label(3, "Social", "PostexaAutoSocial", true),
-            category_label(4, "Pitch", "PostexaAutoPitch", true),
+            category_label(1, "Marketing", "PostexiaAutoMarketing", true),
+            category_label(2, "News", "PostexiaAutoNews", true),
+            category_label(3, "Social", "PostexiaAutoSocial", true),
+            category_label(4, "Pitch", "PostexiaAutoPitch", true),
             // Renamed: it keeps the name its user gave it.
-            category_label(5, "Offers", "PostexaAutoMarketing", true),
+            category_label(5, "Offers", "PostexiaAutoMarketing", true),
             // A manual label that happens to be called Social.
             category_label(6, "Social", "Social", false),
             // Not seeded with a category's keyword.
@@ -2889,8 +2889,8 @@ mod tests {
     #[test]
     fn a_category_is_found_by_the_name_the_window_shows() {
         let labels = [
-            category_label(1, "Marketing", "PostexaAutoMarketing", true),
-            category_label(2, "Offers", "PostexaAutoNews", true),
+            category_label(1, "Marketing", "PostexiaAutoMarketing", true),
+            category_label(2, "Offers", "PostexiaAutoNews", true),
             category_label(3, "Travel", "Travel", false),
         ];
         let found = |query: &str| {
@@ -2916,9 +2916,9 @@ mod tests {
     fn a_conversation_names_its_categories_apart_from_its_other_labels() {
         let labels = [
             category_label(1, "Travel", "Travel", false),
-            category_label(2, "Social", "PostexaAutoSocial", true),
-            category_label(3, "Offers", "PostexaAutoMarketing", true),
-            category_label(4, "Pitch", "PostexaAutoPitch", true),
+            category_label(2, "Social", "PostexiaAutoSocial", true),
+            category_label(3, "Offers", "PostexiaAutoMarketing", true),
+            category_label(4, "Pitch", "PostexiaAutoPitch", true),
         ];
         // Labels of other kinds, and a renamed category, are told by name.
         assert_eq!(label_summary(&[4, 3, 2, 1], &labels), "Travel · Offers");
@@ -2932,8 +2932,8 @@ mod tests {
     #[test]
     fn a_category_is_titled_by_its_role_and_other_labels_by_name() {
         let labels = [
-            category_label(1, "Social", "PostexaAutoSocial", true),
-            category_label(2, "Offers", "PostexaAutoMarketing", true),
+            category_label(1, "Social", "PostexiaAutoSocial", true),
+            category_label(2, "Offers", "PostexiaAutoMarketing", true),
             category_label(3, "Travel", "Travel", false),
         ];
         let title = |id, kind| scope_title(Scope::Label { kind, id }, &[], &labels);
@@ -3067,7 +3067,7 @@ mod tests {
         assert!(!contains_emoji("Cars"));
         assert!(!contains_emoji("Folder 1"));
 
-        let labels = [postexa_core::models::Label {
+        let labels = [postexia_core::models::Label {
             id: 1,
             name: "🚗🚗".into(),
             color: "#4a86e8".into(),

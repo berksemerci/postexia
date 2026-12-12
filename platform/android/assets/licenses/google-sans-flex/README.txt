@@ -1,6 +1,6 @@
 Google Sans Flex
 
-Postexa embeds the unmodified Google Sans Flex variable font from:
+Postexia embeds the unmodified Google Sans Flex variable font from:
 https://fonts.google.com/specimen/Google+Sans+Flex
 
 SHA-256:

@@ -177,7 +177,7 @@ class Renderer:
             root.append(self.defs)
         root.append(drawing)
         ET.indent(root, space="  ")
-        provenance = ('<!-- Generated custom Postexa icon; recipe in ../solid_recipes.py. -->\n'
+        provenance = ('<!-- Generated custom Postexia icon; recipe in ../solid_recipes.py. -->\n'
                       if custom else '<!-- Generated from lucide-static 1.46.0; ISC license in ../LICENSE. -->\n')
         return (provenance
                 + ET.tostring(root, encoding="unicode") + "\n")

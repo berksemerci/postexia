@@ -453,14 +453,14 @@ fn automatic_selection_hydrates_and_reader_controls_are_responsive_and_keyboard_
     // Hydrated attachments must survive a body-rendering failure and remain
     // projected independently of the HTML/plain-text reader.
     state.borrow_mut().messages[0].attachments = vec![
-        postexa_core::models::AttachmentMeta {
+        postexia_core::models::AttachmentMeta {
             id: 42,
             filename: Some("Project overview.pdf".into()),
             mime_type: Some("application/pdf".into()),
             size: Some(1024),
             is_inline: false,
         },
-        postexa_core::models::AttachmentMeta {
+        postexia_core::models::AttachmentMeta {
             id: 43,
             filename: Some("email-logo.png".into()),
             mime_type: Some("image/png".into()),
@@ -798,7 +798,7 @@ fn mailto_links_open_without_losing_the_draft(
         name: None,
         avatar_url: None,
         provider: Provider::Generic,
-        auth_kind: postexa_core::models::AuthKind::Password,
+        auth_kind: postexia_core::models::AuthKind::Password,
         mail_protocol: MailProtocol::Imap,
         sync_state: "idle".into(),
         sync_error: None,

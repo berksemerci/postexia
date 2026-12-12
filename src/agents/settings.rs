@@ -8,7 +8,7 @@ use crate::{
     AgentAccess as AccessUi, AgentAccount, AgentActivityEntry, AgentFolder, AppWindow, InboxState,
 };
 use chrono::{Local, Timelike};
-use postexa_core::{
+use postexia_core::{
     Core,
     models::{AgentAccess, AgentActivity, AgentOutcome, FolderInfo, roles},
 };
@@ -20,7 +20,7 @@ use tokio::runtime::Handle;
 /// The newest activity entries the page lists.
 const ACTIVITY_SHOWN: i64 = 50;
 /// The name agents' apps know the server by.
-const SERVER_NAME: &str = "postexa";
+const SERVER_NAME: &str = "postexia";
 
 thread_local! {
     static PAGE: RefCell<Option<Rc<Page>>> = const { RefCell::new(None) };
@@ -495,7 +495,7 @@ impl Launch {
             let runtime_dir = String::new();
             return Self {
                 command: "flatpak".into(),
-                args: vec!["run".into(), "io.github.berksemerci.Postexa".into(), "mcp".into()],
+                args: vec!["run".into(), "io.github.berksemerci.Postexia".into(), "mcp".into()],
                 env: vec![("XDG_RUNTIME_DIR".into(), runtime_dir)],
             };
         }
@@ -568,7 +568,7 @@ mod tests {
     fn flatpak() -> Launch {
         Launch {
             command: "flatpak".into(),
-            args: vec!["run".into(), "io.github.berksemerci.Postexa".into(), "mcp".into()],
+            args: vec!["run".into(), "io.github.berksemerci.Postexia".into(), "mcp".into()],
             env: vec![("XDG_RUNTIME_DIR".into(), "/run/user/1000".into())],
         }
     }
@@ -581,7 +581,7 @@ mod tests {
             json!({
                 "type": "stdio",
                 "command": "flatpak",
-                "args": ["run", "io.github.berksemerci.Postexa", "mcp"],
+                "args": ["run", "io.github.berksemerci.Postexia", "mcp"],
                 "env": { "XDG_RUNTIME_DIR": "/run/user/1000" },
             })
         );

@@ -1,6 +1,6 @@
 //! Exercise removal through the real list and reader projection.
 use super::*;
-use postexa_core::accounts::credentials::DevelopmentFileCredentialStore;
+use postexia_core::accounts::credentials::DevelopmentFileCredentialStore;
 use slint::platform::{
     Platform, WindowAdapter,
     software_renderer::{MinimalSoftwareWindow, RepaintBufferType},
@@ -53,11 +53,11 @@ fn background_removal_keeps_the_reader_and_visible_selection_in_sync() {
     let dir = tempfile::tempdir().unwrap();
     let core = runtime
         .block_on(CoreMailSource::start(
-            postexa_core::config::Paths::for_tests(dir.path()),
+            postexia_core::config::Paths::for_tests(dir.path()),
             Arc::new(DevelopmentFileCredentialStore::new(
                 dir.path().join("credentials.json"),
             )),
-            Arc::new(postexa_core::oauth::redirect::LoopbackRedirectBroker::default()),
+            Arc::new(postexia_core::oauth::redirect::LoopbackRedirectBroker::default()),
         ))
         .unwrap();
     let now = Local::now();
@@ -240,7 +240,7 @@ fn background_removal_keeps_the_reader_and_visible_selection_in_sync() {
             runtime.handle(),
             mail::MailPage {
                 account_revision: core.account_revision(),
-                order: postexa_core::models::ListOrder::NewestFirst,
+                order: postexia_core::models::ListOrder::NewestFirst,
                 start: None,
                 messages: case
                     .refreshed
@@ -307,7 +307,7 @@ fn background_removal_keeps_the_reader_and_visible_selection_in_sync() {
             );
         }
         if case.clear_selection
-            && let Some(path) = std::env::var_os("POSTEXA_SELECTION_SCREENSHOT")
+            && let Some(path) = std::env::var_os("POSTEXIA_SELECTION_SCREENSHOT")
         {
             app.window().set_size(slint::PhysicalSize::new(1320, 800));
             app.show().unwrap();

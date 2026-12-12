@@ -12,8 +12,8 @@ import sys
 
 def verify(environment, require_all=False):
     for provider, variable in (
-        ("Google", "POSTEXA_GOOGLE_ANDROID_CLIENT_ID"),
-        ("Microsoft", "POSTEXA_MICROSOFT_ANDROID_CLIENT_ID"),
+        ("Google", "POSTEXIA_GOOGLE_ANDROID_CLIENT_ID"),
+        ("Microsoft", "POSTEXIA_MICROSOFT_ANDROID_CLIENT_ID"),
     ):
         value = environment.get(variable, "").strip()
         if not value:

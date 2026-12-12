@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use postexa::postexa_core::{
+use postexia::postexia_core::{
     error::{CoreError, Result},
     models::Provider,
     oauth::{
@@ -26,7 +26,7 @@ use std::{
 use tokio::sync::oneshot;
 
 const MICROSOFT_SCHEME: &str = "msauth";
-const MICROSOFT_HOST: &str = "io.github.berksemerci.postexa";
+const MICROSOFT_HOST: &str = "io.github.berksemerci.postexia";
 
 struct PendingRedirect {
     guard: OAuthRedirectGuard,
@@ -65,7 +65,7 @@ impl AndroidOAuthBroker {
         private_root: &Path,
     ) -> Result<Arc<Self>> {
         let transient_microsoft_callback = activity_intent_data(app)
-            .is_some_and(|uri| uri.starts_with("msauth://io.github.berksemerci.postexa/"));
+            .is_some_and(|uri| uri.starts_with("msauth://io.github.berksemerci.postexia/"));
         // SAFETY: Android owns this process-wide VM pointer for the lifetime of
         // the process. JavaVM is a non-owning handle.
         let vm = unsafe { JavaVM::from_raw(app.vm_as_ptr().cast()) }
@@ -218,7 +218,7 @@ impl AndroidOAuthBroker {
             .map_err(|_| CoreError::Other("OAuth Activity lock is unavailable".into()))?;
         let activity = activity
             .as_ref()
-            .ok_or_else(|| CoreError::Auth("signing in needs Postexa open".into()))?;
+            .ok_or_else(|| CoreError::Auth("signing in needs Postexia open".into()))?;
         let value = env
             .call_method(
                 activity.as_obj(),
@@ -284,7 +284,7 @@ impl AndroidOAuthBroker {
                     let class = crate::java::app_class(
                         &mut env,
                         self.state.context.as_obj(),
-                        "io.github.berksemerci.postexa.GoogleAuthorization",
+                        "io.github.berksemerci.postexia.GoogleAuthorization",
                     )?;
                     env.call_static_method(
                         &class,
@@ -352,7 +352,7 @@ impl OAuthRedirectBroker for AndroidOAuthBroker {
             || parsed.path() == "/"
         {
             return Err(CoreError::Auth(
-                "Microsoft Android redirect must be msauth://io.github.berksemerci.postexa/<signature-hash>"
+                "Microsoft Android redirect must be msauth://io.github.berksemerci.postexia/<signature-hash>"
                     .into(),
             ));
         }
@@ -427,7 +427,7 @@ pub(super) fn route_callback_activity(
     let Some(uri) = activity_intent_data(app) else {
         return false;
     };
-    if !uri.starts_with("msauth://io.github.berksemerci.postexa/") {
+    if !uri.starts_with("msauth://io.github.berksemerci.postexia/") {
         return false;
     }
     match broker.publish_redirect(&uri) {
@@ -439,7 +439,7 @@ pub(super) fn route_callback_activity(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_berksemerci_postexa_PostexaActivity_nativeGoogleAuthorizationResult(
+pub extern "system" fn Java_io_github_berksemerci_postexia_PostexiaActivity_nativeGoogleAuthorizationResult(
     env: JNIEnv,
     _class: JClass,
     request_id: jlong,
@@ -452,7 +452,7 @@ pub extern "system" fn Java_io_github_berksemerci_postexa_PostexaActivity_native
 
 /// The answer to a request sent without the activity.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_berksemerci_postexa_GoogleAuthorization_nativeResult(
+pub extern "system" fn Java_io_github_berksemerci_postexia_GoogleAuthorization_nativeResult(
     env: JNIEnv,
     _class: JClass,
     request_id: jlong,
@@ -509,7 +509,7 @@ fn deliver_google_result(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_berksemerci_postexa_PostexaActivity_nativeMicrosoftRedirect(
+pub extern "system" fn Java_io_github_berksemerci_postexia_PostexiaActivity_nativeMicrosoftRedirect(
     mut env: JNIEnv,
     _class: JClass,
     redirect_uri: JString,

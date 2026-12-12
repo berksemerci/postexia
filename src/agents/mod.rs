@@ -1,7 +1,7 @@
 //! AI agents using mail through the Model Context Protocol (#237).
 //!
-//! `postexa mcp` is a bridge that an agent's app starts. It speaks MCP
-//! over stdio and forwards each tool call to the running Postexa over a
+//! `postexia mcp` is a bridge that an agent's app starts. It speaks MCP
+//! over stdio and forwards each tool call to the running Postexia over a
 //! local endpoint only this user can open, which the app opens only while
 //! agent access is on in Settings. So there is still one sync engine and one
 //! database writer, and the app alone decides what each call may see.
@@ -16,7 +16,7 @@ pub(crate) mod tools;
 pub use bridge::run_bridge_if_requested;
 pub(crate) use settings::register as register_settings;
 
-use postexa_core::Core;
+use postexia_core::Core;
 use std::{
     path::{Path, PathBuf},
     sync::{Arc, Mutex},

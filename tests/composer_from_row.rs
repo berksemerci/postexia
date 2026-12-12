@@ -32,7 +32,7 @@ slint::slint! {
             width: parent.width;
             accounts: [
                 { id: 1, name: "Alex Rivera", email: "alex@example.com", initials: "AR" },
-                { id: 2, name: "Postexa Support", email: "support@example.com", initials: "FS" },
+                { id: 2, name: "Postexia Support", email: "support@example.com", initials: "FS" },
             ];
             selected-account-id <=> root.account-id;
             from-label: "Alex Rivera  <alex@example.com>";
@@ -175,7 +175,7 @@ fn the_from_menu_picks_an_account_or_one_of_its_addresses() {
     assert!(!popup_open(harness.ui.window()));
 
     harness.press("From");
-    harness.press("Postexa Support, support@example.com");
+    harness.press("Postexia Support, support@example.com");
     assert_eq!(harness.ui.get_account_id(), 2);
 }
 

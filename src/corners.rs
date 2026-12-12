@@ -3,7 +3,7 @@
 //! picks it there, so the whole app turns squarer or rounder at once.
 
 use crate::{AppWindow, LayoutMetrics};
-use postexa_core::models::Corners;
+use postexia_core::models::Corners;
 use slint::ComponentHandle;
 
 /// Draw the interface with `corners`.

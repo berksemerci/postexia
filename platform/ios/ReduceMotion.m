@@ -2,19 +2,19 @@
 
 #import <UIKit/UIKit.h>
 
-extern void postexa_reduce_motion_changed(void);
+extern void postexia_reduce_motion_changed(void);
 
-bool postexa_reduce_motion(void) {
+bool postexia_reduce_motion(void) {
     return UIAccessibilityIsReduceMotionEnabled();
 }
 
-void postexa_watch_reduce_motion(void) {
+void postexia_watch_reduce_motion(void) {
     [NSNotificationCenter.defaultCenter
         addObserverForName:UIAccessibilityReduceMotionStatusDidChangeNotification
                     object:nil
                      queue:NSOperationQueue.mainQueue
                 usingBlock:^(NSNotification *notification) {
                     (void)notification;
-                    postexa_reduce_motion_changed();
+                    postexia_reduce_motion_changed();
                 }];
 }

@@ -22,12 +22,12 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
-BUNDLE_ID = "io.github.berksemerci.Postexa"
+BUNDLE_ID = "io.github.berksemerci.Postexia"
 # The earliest time a ZIP entry can record.
 ZIP_EPOCH = 315532800
 # People add the latest release's copy to AltStore or SideStore once, and the
 # apps read it again from that address to find updates.
-SOURCE_NAME = "postexa-altstore-source.json"
+SOURCE_NAME = "postexia-altstore-source.json"
 # Info.plist keys that make iOS ask the user for a permission. AltStore and
 # SideStore refuse apps that ask for one their source does not list.
 PRIVACY_KEY = re.compile(r"NS\w+UsageDescription")
@@ -107,7 +107,7 @@ def write_ipa(app: Path, output: Path, short_version: str, build_version: str) -
 
 
 def ipa_name(version: str) -> str:
-    return f"postexa-{version}-ios-arm64.ipa"
+    return f"postexia-{version}-ios-arm64.ipa"
 
 
 def source_address(repository: str) -> str:
@@ -131,7 +131,7 @@ def png_size(path: Path) -> tuple[int, int]:
 
 def describe() -> tuple[str, str]:
     """The app's summary and description, as Linux software centres show them."""
-    component = ET.parse(ROOT / "resources/io.github.berksemerci.Postexa.metainfo.xml").getroot()
+    component = ET.parse(ROOT / "resources/io.github.berksemerci.Postexia.metainfo.xml").getroot()
     summary = " ".join(component.findtext("summary").split())
     paragraphs = [" ".join("".join(p.itertext()).split()) for p in component.iterfind("description/p")]
     return summary, "\n\n".join(paragraphs)
@@ -177,9 +177,9 @@ def source(ipa: Path, version: str, repository: str, date: str) -> dict:
             width, height = png_size(ROOT / "resources/screenshots" / name)
             screenshots[device].append({"imageURL": f"{files}/resources/screenshots/{name}", "width": width, "height": height})
     app = {
-        "name": "Postexa",
+        "name": "Postexia",
         "bundleIdentifier": BUNDLE_ID,
-        "developerName": "Postexa",
+        "developerName": "Postexia",
         "subtitle": summary,
         "localizedDescription": f"{description}\n\nThis is a preview. Report problems at https://github.com/{repository}/issues.",
         "iconURL": f"{files}/{ICON}",
@@ -200,13 +200,13 @@ def source(ipa: Path, version: str, repository: str, date: str) -> dict:
         "screenshotURLs": [screenshot["imageURL"] for screenshot in screenshots["iphone"]],
     }
     return {
-        "name": "Postexa",
-        "identifier": "io.github.berksemerci.Postexa.source",
+        "name": "Postexia",
+        "identifier": "io.github.berksemerci.Postexia.source",
         "sourceURL": source_address(repository),
         "subtitle": summary,
         "description": description,
         "iconURL": app["iconURL"],
-        "website": "https://github.com/berksemerci/postexa",
+        "website": "https://github.com/berksemerci/postexia",
         "tintColor": TINT_COLOR,
         "apps": [app],
         "news": [],

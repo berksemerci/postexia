@@ -182,10 +182,10 @@ use date_format::DateStyle;
 use favicon::{
     FaviconImage, ProfileAvatarImages, ProfileAvatarLoader, physical_pixel_side,
 };
-use postexa_core::config::Paths;
+use postexia_core::config::Paths;
 #[cfg(test)]
-use postexa_core::models::ThreadCursor;
-use postexa_core::models::{
+use postexia_core::models::ThreadCursor;
+use postexia_core::models::{
     Account, AccountConfig, AddPasswordAccountArgs, CalendarConnection, CardDavConnection,
     CheckInterval, ConnectionSecurity, ContactRecord, ContactRecordCursor, ContactRecordPage,
     CreateEventArgs, DraftAttachmentIn, Label, ListOrder, LoginMethod, MailConnectionSettings,
@@ -699,7 +699,7 @@ struct InboxState {
     account_activity: account_status::AccountActivity,
     account_configs: Vec<AccountConfig>,
     /// Mail kept in folders on this device, which belongs to no account.
-    local_mail: Option<postexa_core::models::LocalMail>,
+    local_mail: Option<postexia_core::models::LocalMail>,
     /// Counts reloads of `local_mail`, so an earlier one never lands after a
     /// later one.
     local_mail_reloads: u64,
@@ -719,7 +719,7 @@ struct InboxState {
     remote_images_enabled: bool,
     remote_images_override_id: Option<i32>,
     /// When an opened unread message counts as read.
-    mark_read: postexa_core::models::MarkRead,
+    mark_read: postexia_core::models::MarkRead,
     /// Whether the mail list shows conversations or each message on its own.
     grouping: MailGrouping,
     /// A scheduled send is being sent now, cancelled or moved. The mail
@@ -1074,12 +1074,12 @@ fn perform_mail_drop(
 /// lines of each message's text.
 pub(crate) fn apply_list_rows(app: &AppWindow, settings: &Settings) {
     app.set_mail_compact_rows(
-        settings.list_density == postexa_core::models::ListDensity::Compact,
+        settings.list_density == postexia_core::models::ListDensity::Compact,
     );
     app.set_mail_preview_lines(i32::from(
         settings
             .preview_lines
-            .min(postexa_core::models::MAX_PREVIEW_LINES),
+            .min(postexia_core::models::MAX_PREVIEW_LINES),
     ));
 }
 
@@ -1246,7 +1246,7 @@ fn bundled_language_for_locale(locale: &str) -> Option<&'static str> {
 
 /// The app's privacy policy, which is the same page in every language.
 fn privacy_policy_url(_language: &str) -> &'static str {
-    "https://github.com/berksemerci/postexa/blob/main/PRIVACY.md"
+    "https://github.com/berksemerci/postexia/blob/main/PRIVACY.md"
 }
 
 fn apply_language(app: &AppWindow, preference: &str) {
@@ -1361,7 +1361,7 @@ impl InboxState {
             profile_avatar_tx,
             remote_images_enabled,
             remote_images_override_id: None,
-            mark_read: postexa_core::models::MarkRead::Immediately,
+            mark_read: postexia_core::models::MarkRead::Immediately,
             grouping: MailGrouping::Conversations,
             changing_send: false,
             list_order: ListOrder::NewestFirst,
@@ -1600,13 +1600,13 @@ pub struct PlatformContext {
     pub spelling: Option<Arc<dyn SpellingHost>>,
     pub paths: Paths,
     pub documents: Arc<dyn documents::DocumentProvider>,
-    pub credentials: postexa_core::accounts::credentials::CredentialStoreHandle,
-    pub oauth_redirects: postexa_core::oauth::redirect::OAuthRedirectBrokerHandle,
+    pub credentials: postexia_core::accounts::credentials::CredentialStoreHandle,
+    pub oauth_redirects: postexia_core::oauth::redirect::OAuthRedirectBrokerHandle,
 }
 
 impl PlatformContext {
     #[cfg(desktop)]
-    pub fn desktop() -> Result<Self, postexa_core::error::CoreError> {
+    pub fn desktop() -> Result<Self, postexia_core::error::CoreError> {
         let paths = Paths::default_dirs()?;
         let credentials = desktop_credential_store(&paths);
         Ok(Self {
@@ -1619,7 +1619,7 @@ impl PlatformContext {
             documents: documents::default_provider(),
             credentials,
             oauth_redirects: Arc::new(
-                postexa_core::oauth::redirect::LoopbackRedirectBroker::default(),
+                postexia_core::oauth::redirect::LoopbackRedirectBroker::default(),
             ),
         })
     }
@@ -1630,8 +1630,8 @@ impl PlatformContext {
         data_root: PathBuf,
         cache_dir: PathBuf,
         documents: Arc<dyn documents::DocumentProvider>,
-        credentials: postexa_core::accounts::credentials::CredentialStoreHandle,
-        oauth_redirects: postexa_core::oauth::redirect::OAuthRedirectBrokerHandle,
+        credentials: postexia_core::accounts::credentials::CredentialStoreHandle,
+        oauth_redirects: postexia_core::oauth::redirect::OAuthRedirectBrokerHandle,
     ) -> Self {
         Self {
             paths: Self::app_private_paths(data_root, cache_dir),
@@ -1656,7 +1656,7 @@ impl PlatformContext {
 #[cfg(desktop)]
 fn desktop_credential_store(
     paths: &Paths,
-) -> postexa_core::accounts::credentials::CredentialStoreHandle {
+) -> postexia_core::accounts::credentials::CredentialStoreHandle {
     #[cfg(all(linux_desktop, debug_assertions))]
     if isolated_container_without_secret_service() {
         let path = paths.data_dir.join("credentials-v1.json");
@@ -1665,13 +1665,13 @@ fn desktop_credential_store(
             "credential: no D-Bus session in development container; using debug-only plaintext storage"
         );
         return Arc::new(
-            postexa_core::accounts::credentials::DevelopmentFileCredentialStore::new(path),
+            postexia_core::accounts::credentials::DevelopmentFileCredentialStore::new(path),
         );
     }
     #[cfg(all(linux_desktop, feature = "flatpak"))]
     return flatpak_secrets::credential_store(paths);
     #[cfg(not(all(linux_desktop, feature = "flatpak")))]
-    Arc::new(postexa_core::accounts::credentials::SystemCredentialStore::for_profile(paths))
+    Arc::new(postexia_core::accounts::credentials::SystemCredentialStore::for_profile(paths))
 }
 
 #[cfg(all(linux_desktop, debug_assertions))]
@@ -1726,7 +1726,7 @@ fn startup_diagnostic_id(error: &str) -> String {
 
 fn startup_diagnostics(paths: &Paths, diagnostic_id: &str, error: &str) -> String {
     format!(
-        "Postexa {}\nplatform={}\nabi={}\ndiagnostic_id={}\nmail_db={}\ncalendar_db={}\nmail_db_exists={}\ncalendar_db_exists={}\nstartup_error={}\n",
+        "Postexia {}\nplatform={}\nabi={}\ndiagnostic_id={}\nmail_db={}\ncalendar_db={}\nmail_db_exists={}\ncalendar_db_exists={}\nstartup_error={}\n",
         env!("CARGO_PKG_VERSION"),
         std::env::consts::OS,
         std::env::consts::ARCH,
@@ -1742,8 +1742,8 @@ fn startup_diagnostics(paths: &Paths, diagnostic_id: &str, error: &str) -> Strin
 fn spawn_startup_load(
     runtime: &tokio::runtime::Handle,
     paths: Paths,
-    credentials: postexa_core::accounts::credentials::CredentialStoreHandle,
-    oauth_redirects: postexa_core::oauth::redirect::OAuthRedirectBrokerHandle,
+    credentials: postexia_core::accounts::credentials::CredentialStoreHandle,
+    oauth_redirects: postexia_core::oauth::redirect::OAuthRedirectBrokerHandle,
     startup_tx: UiSender<StartupUpdate>,
     metrics: StartupMetrics,
 ) {
@@ -1758,7 +1758,7 @@ fn spawn_startup_load(
             }
         }
         // Rows saved in the other grouping would be replaced at once.
-        let grouping = postexa_core::startup_presentation(&paths).grouping;
+        let grouping = postexia_core::startup_presentation(&paths).grouping;
         let warm = load_warm_start_snapshot(&paths.warm_start_file())
             .await
             .filter(|snapshot| snapshot.grouping == grouping);
@@ -1824,7 +1824,7 @@ fn spawn_startup_load(
 }
 
 /// Keep the launcher's activation token and clear it from the environment,
-/// so programs Postexa starts do not inherit it.
+/// so programs Postexia starts do not inherit it.
 ///
 /// # Safety
 ///
@@ -1852,9 +1852,9 @@ pub fn run_desktop(platform: PlatformContext) -> Result<(), Box<dyn std::error::
 pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> {
     let startup_metrics = StartupMetrics::from_environment();
     let benchmark_tray = startup_metrics.enabled()
-        && std::env::var_os("POSTEXA_BENCHMARK_TRAY_INTERVAL_MS").is_some();
+        && std::env::var_os("POSTEXIA_BENCHMARK_TRAY_INTERVAL_MS").is_some();
     let benchmark_disable_background =
-        std::env::var("POSTEXA_BENCHMARK_DISABLE_SYNC").as_deref() == Ok("1");
+        std::env::var("POSTEXIA_BENCHMARK_DISABLE_SYNC").as_deref() == Ok("1");
     normalize_appimage_environment();
     // Overlaps the system's font lookups with the rest of startup.
     han_fallback::warm_up();
@@ -1898,11 +1898,11 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
             Ok(Acquired::Forwarded) => return Ok(()),
             Ok(Acquired::Unresponsive(error)) => {
                 return Err(
-                    format!("Postexa is already running but did not respond: {error}").into(),
+                    format!("Postexia is already running but did not respond: {error}").into(),
                 );
             }
             Err(error) => {
-                eprintln!("could not coordinate with other Postexa processes: {error}");
+                eprintln!("could not coordinate with other Postexia processes: {error}");
                 None
             }
         }
@@ -1922,7 +1922,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
     let preferred_renderer = renderer_preferences::load(&renderer_preference_path);
     let requested_renderer = renderer_preferences::requested(preferred_renderer);
     eprintln!(
-        "POSTEXA_RENDERER {}",
+        "POSTEXIA_RENDERER {}",
         serde_json::json!({
             "event": "requested", "pid": std::process::id(),
             "preferred": preferred_renderer.key(), "requested": requested_renderer.key(),
@@ -1932,7 +1932,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
     // Read before the backend is selected: native frame attributes are fixed
     // when the window is created. This is the same zero-wait lookup used for
     // the rest of the first frame's presentation state.
-    let startup_presentation = postexa_core::startup_presentation(&platform.paths);
+    let startup_presentation = postexia_core::startup_presentation(&platform.paths);
     let window_frame = startup_presentation.window_frame.as_deref().map_or_else(
         window_chrome::WindowFrame::default,
         window_chrome::WindowFrame::parse,
@@ -1947,7 +1947,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
     let (use_wgpu, cpu_renderer) = (false, platform::select_renderer()?);
 
     eprintln!(
-        "POSTEXA_RENDERER {}",
+        "POSTEXIA_RENDERER {}",
         serde_json::json!({
             "event": "selected", "pid": std::process::id(),
             "preferred": preferred_renderer.key(), "requested": requested_renderer.key(),
@@ -1959,13 +1959,13 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
         })
     );
 
-    // Match resources/io.github.berksemerci.Postexa.desktop so Wayland compositors and XDG
+    // Match resources/io.github.berksemerci.Postexia.desktop so Wayland compositors and XDG
     // window managers can associate the native window with the installed icon.
     #[cfg(all(
         unix,
         not(any(mobile, target_os = "macos"))
     ))]
-    slint::set_xdg_app_id("io.github.berksemerci.Postexa")?;
+    slint::set_xdg_app_id("io.github.berksemerci.Postexia")?;
 
     // Register the deterministic emoji face and the Han fallback before any
     // initial text is measured.
@@ -2100,21 +2100,21 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
         eprintln!("email images unavailable: {error}");
     }
     #[cfg(desktop)]
-    if let Some(value) = std::env::var_os("POSTEXA_PREVIEW_SIZE") {
+    if let Some(value) = std::env::var_os("POSTEXIA_PREVIEW_SIZE") {
         match value.to_str().map(parse_preview_window_size) {
             Some(Ok(size)) => app.window().set_size(size),
-            Some(Err(error)) => eprintln!("ignoring POSTEXA_PREVIEW_SIZE: {error}"),
-            None => eprintln!("ignoring POSTEXA_PREVIEW_SIZE: value is not valid UTF-8"),
+            Some(Err(error)) => eprintln!("ignoring POSTEXIA_PREVIEW_SIZE: {error}"),
+            None => eprintln!("ignoring POSTEXIA_PREVIEW_SIZE: value is not valid UTF-8"),
         }
     }
     app.set_compose_from_label(app.global::<I18n>().invoke_no_connected_account());
     app.set_remote_images_available(cfg!(feature = "remote-content"));
     app.set_remote_images_enabled(false);
     app.set_google_oauth_bundled(
-        postexa_core::oauth::providers::has_bundled_credentials(Provider::Gmail),
+        postexia_core::oauth::providers::has_bundled_credentials(Provider::Gmail),
     );
     app.set_microsoft_oauth_bundled(
-        postexa_core::oauth::providers::has_bundled_credentials(Provider::Microsoft),
+        postexia_core::oauth::providers::has_bundled_credentials(Provider::Microsoft),
     );
     // A start in the tray needs its icon now; a visible start registers it
     // once full settings are applied, after the first frame.
@@ -2179,13 +2179,13 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                     let info = device.adapter_info();
                     if let Err(error) = initialized {
                         email_renderer_for_notifier.borrow_mut().teardown_gpu();
-                        eprintln!("POSTEXA_RENDERER {}", serde_json::json!({
+                        eprintln!("POSTEXIA_RENDERER {}", serde_json::json!({
                             "event": "email_gpu_init_fallback", "slint": "femtovg-wgpu",
                             "blitz": "vello-cpu", "error": error.clone(),
                         }));
                         email_gpu_unavailable = Some(error);
                     }
-                    eprintln!("POSTEXA_RENDERER {}", serde_json::json!({
+                    eprintln!("POSTEXIA_RENDERER {}", serde_json::json!({
                         "event": "gpu_ready", "wgpu_version": 30,
                         "backend": format!("{:?}", info.backend), "adapter": info.name,
                         "device_type": format!("{:?}", info.device_type),
@@ -2283,7 +2283,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                     }
                     Ok(None) => {}
                     Err(gpu_error) => {
-                        eprintln!("POSTEXA_RENDERER {}", serde_json::json!({
+                        eprintln!("POSTEXIA_RENDERER {}", serde_json::json!({
                             "event": "email_render_fallback", "slint": "femtovg-wgpu",
                             "blitz": "vello-cpu", "error": gpu_error,
                         }));
@@ -2754,7 +2754,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
         apply_contact_rows(&app, &contacts_for_new);
     });
 
-    app.on_usable_contact_email(|email| postexa_core::carddav::vcard::usable_email(&email));
+    app.on_usable_contact_email(|email| postexia_core::carddav::vcard::usable_email(&email));
     let values_app = app.as_weak();
     app.on_add_contact_value(move |kind| {
         let Some(app) = values_app.upgrade() else {
@@ -3363,7 +3363,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
             .cloned();
         let Some(event) = event else {
             app.set_sync_status(UiMessage::plain(
-                "Only events created in Postexa can be edited.",
+                "Only events created in Postexia can be edited.",
             ));
             return;
         };
@@ -3432,7 +3432,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
             .map(|event| event.is_local)
         else {
             app.set_sync_status(UiMessage::plain(
-                "Only events created in Postexa can be deleted.",
+                "Only events created in Postexia can be deleted.",
             ));
             return;
         };
@@ -3956,7 +3956,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                     || state.connected_accounts.iter().any(|account| {
                         account.id == folder.account_id
                             && account.mail_protocol
-                                == postexa_core::models::MailProtocol::Pop3
+                                == postexia_core::models::MailProtocol::Pop3
                     })
             })
     });
@@ -4098,7 +4098,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
         let scope = label_listing_state.borrow().scope;
         let updates = label_listing_updates.clone();
         label_listing_runtime.spawn(async move {
-            use postexa_core::models::LabelListVisibility;
+            use postexia_core::models::LabelListVisibility;
             let visibility = if listed {
                 LabelListVisibility::Show
             } else {
@@ -4294,7 +4294,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                         apply_local_mail(
                             &app,
                             &mail_metadata_state,
-                            local_mail.map(|account_id| postexa_core::models::LocalMail {
+                            local_mail.map(|account_id| postexia_core::models::LocalMail {
                                 account_id,
                                 messages: 0,
                                 bytes: 0,
@@ -6356,13 +6356,13 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                     }
                 }
                 [
-                    postexa_core::models::ActionTarget::Threads(threads),
-                    postexa_core::models::ActionTarget::Messages(messages),
+                    postexia_core::models::ActionTarget::Threads(threads),
+                    postexia_core::models::ActionTarget::Messages(messages),
                 ]
                 .into_iter()
                 .filter(|target| match target {
-                    postexa_core::models::ActionTarget::Threads(ids)
-                    | postexa_core::models::ActionTarget::Messages(ids) => !ids.is_empty(),
+                    postexia_core::models::ActionTarget::Threads(ids)
+                    | postexia_core::models::ActionTarget::Messages(ids) => !ids.is_empty(),
                 })
                 .collect::<Vec<_>>()
             };
@@ -6939,7 +6939,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
             return;
         };
         startup::refresh_oauth_availability(&app);
-        if postexa_core::oauth::providers::resolve_credentials(provider).is_err() {
+        if postexia_core::oauth::providers::resolve_credentials(provider).is_err() {
             app.set_sync_status(UiMessage::plain(
                 "Add app keys in Sign-in settings to enable this provider.",
             ));
@@ -8433,21 +8433,21 @@ mod tests {
         assert!(
             filtered
                 .iter()
-                .any(|email| email.account == "Postexa Support")
+                .any(|email| email.account == "Postexia Support")
         );
-        assert!(filtered.iter().any(|email| email.account == "Postexa"));
+        assert!(filtered.iter().any(|email| email.account == "Postexia"));
     }
 
     #[test]
     fn folder_scope_and_search_can_be_combined() {
         let messages = fixture_messages();
-        let postexa = messages
+        let postexia = messages
             .iter()
-            .find(|message| message.account == "Postexa")
+            .find(|message| message.account == "Postexia")
             .unwrap()
             .account_id;
         let scope = Scope::Account {
-            account_id: postexa,
+            account_id: postexia,
             mailbox: StandardMailbox::Inbox,
         };
         let filtered = filtered_messages(&messages, scope, "calendar", "All mail", None);
@@ -8546,7 +8546,7 @@ mod tests {
 
     #[test]
     fn selecting_a_contact_replaces_the_active_token() {
-        let contact = postexa_core::models::Address {
+        let contact = postexia_core::models::Address {
             name: Some("Maya Chen".to_owned()),
             email: "maya@example.com".to_owned(),
         };
@@ -8642,7 +8642,7 @@ mod tests {
         assert_eq!(title(MailboxRole::Scheduled, "", false), "Scheduled");
         assert_eq!(title(MailboxRole::None, "Person", true), "Receipts");
         // The automatic categories are named by their roles as well.
-        for category in postexa_core::autolabel::Category::ALL {
+        for category in postexia_core::autolabel::Category::ALL {
             let role = mail_scope::category_role(category);
             assert_eq!(words.invoke_name(role), category.default_name());
             assert_eq!(title(role, "", false), category.default_name());
@@ -8677,7 +8677,7 @@ mod tests {
             assert_eq!(title(MailboxRole::None, "", false), "Receipts");
             // Whatever a catalog calls the categories, a title names one by
             // the same words as its role.
-            for category in postexa_core::autolabel::Category::ALL {
+            for category in postexia_core::autolabel::Category::ALL {
                 let role = mail_scope::category_role(category);
                 let name = words.invoke_name(role);
                 assert_eq!(title(role, "", false), name);
@@ -8690,7 +8690,7 @@ mod tests {
         for language in ["en", "es", "ru", "tr", "zh_Hans", "de"] {
             assert_eq!(
                 privacy_policy_url(language),
-                "https://github.com/berksemerci/postexa/blob/main/PRIVACY.md",
+                "https://github.com/berksemerci/postexia/blob/main/PRIVACY.md",
                 "{language}"
             );
         }

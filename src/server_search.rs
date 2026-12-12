@@ -4,7 +4,7 @@
 //! needs reading again when a search of the servers is done.
 
 use super::*;
-use postexa_core::models::ServerSearchCursor;
+use postexia_core::models::ServerSearchCursor;
 
 /// How many messages a search of the servers brings at a time from each
 /// account, besides the matches here already that it passes.

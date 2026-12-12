@@ -9,7 +9,7 @@ use std::path::Path;
 /// profiles never share one.
 fn endpoint_name(data_dir: &Path) -> String {
     format!(
-        "io.github.berksemerci.Postexa-{}-agents",
+        "io.github.berksemerci.Postexia-{}-agents",
         crate::single_instance::profile_key(data_dir)
     )
 }

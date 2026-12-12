@@ -69,6 +69,6 @@ async fn read_certificate(path: &std::path::Path) -> Result<String, String> {
     if pem.trim().is_empty() {
         return Err("The certificate file is empty".into());
     }
-    postexa_core::net::tls::trusted_certificates(&pem).map_err(|e| e.to_string())?;
+    postexia_core::net::tls::trusted_certificates(&pem).map_err(|e| e.to_string())?;
     Ok(pem)
 }

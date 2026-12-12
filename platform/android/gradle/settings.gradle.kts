@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PostexaAndroid"
+rootProject.name = "PostexiaAndroid"
 include(":app")

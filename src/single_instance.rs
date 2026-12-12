@@ -4,7 +4,7 @@
 //! the profile and listens on a private local endpoint: a Unix socket, or on
 //! Windows a named pipe only this user can open. A later launch asks that
 //! process to show its window, passing on any mail links it was opened with,
-//! and exits. So opening Postexa from a launcher or a `mailto:` link while
+//! and exits. So opening Postexia from a launcher or a `mailto:` link while
 //! it runs in the tray uses the existing window instead of starting a second
 //! sync engine on the same database. A sign-in launch that finds the
 //! application already running exits without disturbing it.
@@ -19,7 +19,7 @@
 //! exits, even after a crash, so a stale endpoint never blocks a later launch.
 
 use crate::mailto_links::MAX_LAUNCH_LINKS;
-use postexa_core::mailto;
+use postexia_core::mailto;
 use sha2::{Digest, Sha256};
 use std::{
     fs::{File, TryLockError},
@@ -340,7 +340,7 @@ mod imp {
             .map(PathBuf::from)
             .filter(|directory| directory.is_absolute() && directory.is_dir())
             .map(|directory| {
-                directory.join(format!("io.github.berksemerci.Postexa-{}.sock", profile_key(data_dir)))
+                directory.join(format!("io.github.berksemerci.Postexia-{}.sock", profile_key(data_dir)))
             })
             .unwrap_or_else(|| data_dir.join("instance.sock"))
     }
@@ -471,7 +471,7 @@ mod imp {
     /// owner listens under a new random name, kept in the data directory.
     fn pipe_name(data_dir: &Path, nonce: &str) -> String {
         format!(
-            r"\\.\pipe\io.github.berksemerci.Postexa-{}-{nonce}",
+            r"\\.\pipe\io.github.berksemerci.Postexia-{}-{nonce}",
             profile_key(data_dir)
         )
     }

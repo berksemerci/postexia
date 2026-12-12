@@ -4,8 +4,8 @@
 //! (ui/dialogs/contact-import-dialog.slint).
 
 use super::*;
-use postexa_core::carddav::import::MAX_FILE_BYTES;
-use postexa_core::models::{ContactFileProblem, ContactImportPreview, ImportedDuplicates};
+use postexia_core::carddav::import::MAX_FILE_BYTES;
+use postexia_core::models::{ContactFileProblem, ContactImportPreview, ImportedDuplicates};
 use std::path::PathBuf;
 use std::sync::Arc;
 

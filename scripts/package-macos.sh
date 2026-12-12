@@ -3,7 +3,7 @@ set -euo pipefail
 trap 'status=$?; printf "macOS packaging failed at line %s: %s\n" "$LINENO" "$BASH_COMMAND" >&2; exit "$status"' ERR
 
 project_dir="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-binary_path="${1:-$project_dir/target/release/postexa}"
+binary_path="${1:-$project_dir/target/release/postexia}"
 output_dir="${2:-$project_dir/target/macos}"
 architecture="${3:-$(uname -m)}"
 case "$architecture" in
@@ -20,8 +20,8 @@ case "$architecture" in
     exit 1
     ;;
 esac
-app_dir="$output_dir/Postexa.app"
-archive_path="$output_dir/postexa-macos-$asset_architecture"
+app_dir="$output_dir/Postexia.app"
+archive_path="$output_dir/postexia-macos-$asset_architecture"
 
 if [[ ! -x "$binary_path" ]]; then
   printf 'Missing release binary: %s\n' "$binary_path" >&2
@@ -33,15 +33,15 @@ mkdir -p \
   "$app_dir/Contents/MacOS" \
   "$app_dir/Contents/Frameworks" \
   "$app_dir/Contents/Library/LaunchAgents" \
-  "$app_dir/Contents/Resources/Licenses/Postexa" \
+  "$app_dir/Contents/Resources/Licenses/Postexia" \
   "$app_dir/Contents/Resources/Licenses/Google Sans Flex" \
   "$app_dir/Contents/Resources/Licenses/Noto Emoji" \
   "$app_dir/Contents/Resources/Licenses/PDFium"
-cp "$binary_path" "$app_dir/Contents/MacOS/postexa"
+cp "$binary_path" "$app_dir/Contents/MacOS/postexia"
 # Registered with Login Items through SMAppService for "Start automatically".
-cp "$project_dir/platform/macos/io.github.berksemerci.Postexa.login.plist" \
-  "$app_dir/Contents/Library/LaunchAgents/io.github.berksemerci.Postexa.login.plist"
-plutil -lint "$app_dir/Contents/Library/LaunchAgents/io.github.berksemerci.Postexa.login.plist"
+cp "$project_dir/platform/macos/io.github.berksemerci.Postexia.login.plist" \
+  "$app_dir/Contents/Library/LaunchAgents/io.github.berksemerci.Postexia.login.plist"
+plutil -lint "$app_dir/Contents/Library/LaunchAgents/io.github.berksemerci.Postexia.login.plist"
 
 python3 "$project_dir/scripts/stage-pdfium.py" \
   "$pdfium_target" "$app_dir/Contents/Frameworks" \
@@ -50,13 +50,13 @@ chmod 0755 "$app_dir/Contents/Frameworks/libpdfium.dylib"
 
 # Every size follows Apple's macOS icon grid (resources/app-icon/generate.py),
 # so the Dock shows the icon at the size of other apps' icons.
-iconutil -c icns "$project_dir/resources/app-icon/postexa.iconset" \
-  -o "$app_dir/Contents/Resources/Postexa.icns"
+iconutil -c icns "$project_dir/resources/app-icon/postexia.iconset" \
+  -o "$app_dir/Contents/Resources/Postexia.icns"
 
-cp "$project_dir/LICENSE" "$app_dir/Contents/Resources/Licenses/Postexa/LICENSE"
-cp -R "$project_dir/LICENSES" "$app_dir/Contents/Resources/Licenses/Postexa/LICENSES"
+cp "$project_dir/LICENSE" "$app_dir/Contents/Resources/Licenses/Postexia/LICENSE"
+cp -R "$project_dir/LICENSES" "$app_dir/Contents/Resources/Licenses/Postexia/LICENSES"
 cp "$project_dir/THIRD_PARTY_NOTICES.md" \
-  "$app_dir/Contents/Resources/Licenses/Postexa/THIRD_PARTY_NOTICES.md"
+  "$app_dir/Contents/Resources/Licenses/Postexia/THIRD_PARTY_NOTICES.md"
 cp "$project_dir/resources/fonts/google-sans-flex/OFL.txt" \
   "$app_dir/Contents/Resources/Licenses/Google Sans Flex/OFL.txt"
 cp "$project_dir/resources/fonts/google-sans-flex/README.md" \
@@ -82,7 +82,7 @@ codesign --force --sign - "$app_dir/Contents/Frameworks/libpdfium.dylib"
 # entitlements turn that one check off. Drop them once one Developer ID signs
 # both. With library validation off, Gatekeeper rejects any library or rpath
 # load command that points outside the app and the system.
-entitlements="$project_dir/platform/macos/postexa.entitlements"
+entitlements="$project_dir/platform/macos/postexia.entitlements"
 plutil -lint "$entitlements"
 codesign --force --options runtime --entitlements "$entitlements" --sign - "$app_dir"
 signature="$(codesign --display --verbose=2 "$app_dir" 2>&1)"
@@ -93,7 +93,7 @@ if [[ ! "$signature" =~ $runtime_flag ]]; then
 fi
 # The PDF preview test runs the signed app, so it also shows that the
 # hardened runtime still lets the worker load PDFium.
-python3 "$project_dir/scripts/test-pdf-preview.py" "$app_dir/Contents/MacOS/postexa"
+python3 "$project_dir/scripts/test-pdf-preview.py" "$app_dir/Contents/MacOS/postexia"
 
 mkdir -p "$output_dir"
 ditto -c -k --sequesterRsrc --keepParent "$app_dir" "$archive_path.zip"
@@ -104,9 +104,9 @@ printf 'Built %s\n' "$archive_path.zip"
 staging="$output_dir/dmg-staging"
 rm -rf "$staging"
 mkdir -p "$staging"
-ditto "$app_dir" "$staging/Postexa.app"
+ditto "$app_dir" "$staging/Postexia.app"
 ln -s /Applications "$staging/Applications"
-hdiutil create -volname "Postexa" -srcfolder "$staging" -ov -format UDZO \
+hdiutil create -volname "Postexia" -srcfolder "$staging" -ov -format UDZO \
   "$archive_path.dmg"
 hdiutil verify "$archive_path.dmg"
 codesign --verify --deep --strict "$app_dir"

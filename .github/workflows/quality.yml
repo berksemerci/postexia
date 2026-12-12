@@ -97,7 +97,7 @@ jobs:
         # branches conflict with its pending commits and lock the component.
         if: >-
           github.event_name == 'pull_request' &&
-          !(github.head_ref == 'weblate-postexa-mail' &&
+          !(github.head_ref == 'weblate-postexia-mail' &&
             github.event.pull_request.head.repo.full_name == github.repository)
         shell: bash
         run: |
@@ -108,7 +108,7 @@ jobs:
           changed=$(git diff --name-only HEAD^1 HEAD -- 'lang/*/LC_MESSAGES/*.po')
           if [[ -n $changed ]]; then
             printf '%s\n' "$changed"
-            echo "::error::Only Weblate edits lang/*/LC_MESSAGES. Commit lang/postexa.pot alone (scripts/update-translation-template.sh) and translate on https://github.com/berksemerci/postexa"
+            echo "::error::Only Weblate edits lang/*/LC_MESSAGES. Commit lang/postexia.pot alone (scripts/update-translation-template.sh) and translate on https://github.com/berksemerci/postexia"
             exit 1
           fi
       - name: Validate repository support files
@@ -189,11 +189,11 @@ jobs:
       - name: Check every default target
         run: cargo check --workspace --all-targets --locked
       - name: Check the capability-minimal application
-        run: cargo check -p postexa --no-default-features --locked
+        run: cargo check -p postexia --no-default-features --locked
       - name: Check the Flatpak application profile
-        run: cargo check -p postexa --no-default-features --features remote-content,gpu-renderer,flatpak --locked
+        run: cargo check -p postexia --no-default-features --features remote-content,gpu-renderer,flatpak --locked
       - name: Check the CPU-only renderer build
-        run: cargo check -p postexa --no-default-features --features remote-content --locked
+        run: cargo check -p postexia --no-default-features --features remote-content --locked
       - name: Lint without warnings
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Validate translations
@@ -209,9 +209,9 @@ jobs:
         run: |
           python3 scripts/stage-pdfium.py linux-x64 target/pdfium-mobile-test
           python3 scripts/test-pdf-preview.py --fixture "$RUNNER_TEMP/mobile-preview.pdf"
-          POSTEXA_TEST_PDFIUM="$PWD/target/pdfium-mobile-test/libpdfium.so" \
-          POSTEXA_TEST_PDF="$RUNNER_TEMP/mobile-preview.pdf" \
-            cargo test -p postexa --lib --locked mobile_native_pages_and_rejection -- --ignored
+          POSTEXIA_TEST_PDFIUM="$PWD/target/pdfium-mobile-test/libpdfium.so" \
+          POSTEXIA_TEST_PDF="$RUNNER_TEMP/mobile-preview.pdf" \
+            cargo test -p postexia --lib --locked mobile_native_pages_and_rejection -- --ignored
 
   platforms:
     if: github.event_name != 'schedule'
@@ -276,11 +276,11 @@ jobs:
           archive=""
           # Cargo 1.100 keeps a build script's output in build/<package>/<hash>,
           # earlier versions in build/<package>-<hash>.
-          for candidate in target/aarch64-apple-ios/debug/build/postexa{-*,/*}/out/libpostexa_documents.a; do
+          for candidate in target/aarch64-apple-ios/debug/build/postexia{-*,/*}/out/libpostexia_documents.a; do
             if [[ -z "$archive" || "$candidate" -nt "$archive" ]]; then archive="$candidate"; fi
           done
           if [[ -z "$archive" ]]; then
-            echo "::error::The iOS lint left no libpostexa_documents.a to check."
+            echo "::error::The iOS lint left no libpostexia_documents.a to check."
             exit 1
           fi
           undefined="$(nm -u "$archive")"
@@ -325,7 +325,7 @@ jobs:
           cargo build --release
       - name: Install it under the app's id
         working-directory: packaging/flatpak/secret-portal-test
-        run: flatpak-builder --user --install --force-clean --disable-rofiles-fuse build io.github.berksemerci.Postexa.yml
+        run: flatpak-builder --user --install --force-clean --disable-rofiles-fuse build io.github.berksemerci.Postexia.yml
       - name: Store, reload and move credentials through the portal
         run: dbus-run-session -- bash packaging/flatpak/secret-portal-test/run.sh
 

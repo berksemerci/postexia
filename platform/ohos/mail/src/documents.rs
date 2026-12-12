@@ -8,7 +8,7 @@
 
 use std::path::PathBuf;
 
-use postexa::documents::{DocumentDialog, DocumentFuture, DocumentProvider, ImportedDocument};
+use postexia::documents::{DocumentDialog, DocumentFuture, DocumentProvider, ImportedDocument};
 
 /// Routes import/export through `bridge::pick_open` / `bridge::pick_save`.
 pub(super) struct OhosDocuments;

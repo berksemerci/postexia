@@ -1,4 +1,4 @@
-# cargo-deny policy for Postexa (AGPL-3.0-only).
+# cargo-deny policy for Postexia (AGPL-3.0-only).
 # Run: cargo deny check
 
 [graph]

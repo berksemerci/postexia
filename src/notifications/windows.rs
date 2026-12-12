@@ -52,11 +52,11 @@ use windows::{
 
 /// The installed copy's app id, on its process, its Start menu shortcut and
 /// its toasts (platform/windows/installer.iss).
-const INSTALLED_AUMID: &str = "Postexa.Postexa";
+const INSTALLED_AUMID: &str = "Postexia.Postexia";
 /// A portable copy's app id, apart from the installed copy's.
-const PORTABLE_AUMID: &str = "Postexa.Postexa.Portable";
+const PORTABLE_AUMID: &str = "Postexia.Postexia.Portable";
 /// The `Application Id` in platform/windows/msix/AppxManifest.xml.in.
-const PACKAGE_APPLICATION_ID: &str = "Postexa";
+const PACKAGE_APPLICATION_ID: &str = "Postexia";
 /// The activator class the installer registers.
 const INSTALLED_ACTIVATOR: GUID = GUID::from_u128(0xED445996_CA23_4190_9817_4AABA2693036);
 /// The activator class a portable copy registers for itself.
@@ -78,7 +78,7 @@ const SETTING_NOT_KEPT_YET: HRESULT = HRESULT(0x8007_0490_u32 as i32);
 const INTRODUCTION_TAG: &str = "introduction";
 const INTRODUCTION_GROUP: &str = "app";
 
-/// How this copy of Postexa is installed, which decides who registers
+/// How this copy of Postexia is installed, which decides who registers
 /// its app id and activator.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Install {
@@ -125,7 +125,7 @@ impl Install {
     }
 }
 
-/// A copy of Postexa without package identity, whose taskbar button,
+/// A copy of Postexia without package identity, whose taskbar button,
 /// shortcuts and toasts share its app id.
 pub(crate) struct Unpackaged {
     pub(crate) app_id: &'static str,
@@ -186,7 +186,7 @@ pub(crate) fn host() -> Option<Arc<dyn NotificationHost>> {
     let (jobs, inbox) = mpsc::channel::<Job>();
     let thread_install = install.clone();
     let started = std::thread::Builder::new()
-        .name("postexa-notifications".into())
+        .name("postexia-notifications".into())
         .spawn(move || serve(&thread_install, &inbox));
     if let Err(error) = started {
         tracing::warn!(%error, "notifications: could not start the toast thread");
@@ -403,7 +403,7 @@ impl Toasts {
         let notifier = self.notifier()?;
         let document = XmlDocument::new()?;
         document.LoadXml(&HSTRING::from(
-            r#"<toast><visual><binding template="ToastGeneric"><text>Postexa</text></binding></visual><audio silent="true"/></toast>"#,
+            r#"<toast><visual><binding template="ToastGeneric"><text>Postexia</text></binding></visual><audio silent="true"/></toast>"#,
         ))?;
         let toast = ToastNotification::CreateToastNotification(&document)?;
         toast.SetTag(&HSTRING::from(INTRODUCTION_TAG))?;
@@ -781,7 +781,7 @@ impl IClassFactory_Impl for Factory_Impl {
 
 /// The app icon a portable copy's toasts show, written where the registry
 /// can point at it.
-const PORTABLE_ICON: &[u8] = include_bytes!("../../resources/app-icon/postexa-window.png");
+const PORTABLE_ICON: &[u8] = include_bytes!("../../resources/app-icon/postexia-window.png");
 
 /// Register a portable copy's app id and activator for the current user,
 /// pointing at this executable: what the installer does for an installed
@@ -793,7 +793,7 @@ fn register_portable() -> Result<(), String> {
     let app = windows_registry::CURRENT_USER
         .create(format!(r"Software\Classes\AppUserModelId\{PORTABLE_AUMID}"))
         .map_err(|error| error.to_string())?;
-    app.set_expand_string("DisplayName", "Postexa")
+    app.set_expand_string("DisplayName", "Postexia")
         .and_then(|()| app.set_string("CustomActivator", &activator))
         .map_err(|error| error.to_string())?;
     if let Some(icon) = portable_icon() {
@@ -814,7 +814,7 @@ fn register_portable() -> Result<(), String> {
 /// The icon file for a portable copy's toasts, in the user's local app data.
 fn portable_icon() -> Option<std::path::PathBuf> {
     let directory =
-        std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("postexa");
+        std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("postexia");
     let icon = directory.join("notification-icon.png");
     let current = std::fs::read(&icon).is_ok_and(|written| written == PORTABLE_ICON);
     if !current {
@@ -996,8 +996,8 @@ mod tests {
         assert!(xml.contains(r#"scenario="reminder""#));
         assert!(xml.contains(&format!(r#"<audio src="{REMINDER_SOUND}"/>"#)));
         assert!(xml.contains(r#"<text>Room 4</text>"#));
-        assert!(xml.contains(r#"content="Join" arguments="postexa-notification:1;join;2;;;8;0;1762592400000;tag="#));
-        assert!(xml.contains(r#"content="Dismiss" arguments="postexa-notification:1;dismiss;2;;;8;0;1762592400000;tag="#));
+        assert!(xml.contains(r#"content="Join" arguments="postexia-notification:1;join;2;;;8;0;1762592400000;tag="#));
+        assert!(xml.contains(r#"content="Dismiss" arguments="postexia-notification:1;dismiss;2;;;8;0;1762592400000;tag="#));
         assert_eq!(
             tag_and_group(reminder.id),
             ("reminder-8-0".into(), REMINDERS_GROUP.into())

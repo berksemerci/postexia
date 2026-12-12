@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run only in a disposable container of a supported RPM distribution (Fedora,
 # openSUSE or an Enterprise Linux rebuild): installs packages and a test user.
-# Installs Postexa from the signed repository scripts/build-rpm-repo.sh
+# Installs Postexia from the signed repository scripts/build-rpm-repo.sh
 # builds, through its published .repo file pointed at the local copy, with
 # package and metadata signature checks on.
 # Usage: bash scripts/test-rpm.sh /absolute/path/rpm-repo /results
@@ -38,12 +38,12 @@ project_dir="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 repo="$(realpath "${1:?Repository directory is required}")"
 results="$(realpath "${2:?Results directory is required}")"
 mkdir -p "$results"
-if rpm -q postexa; then
-  printf 'Expected a clean container without Postexa installed.\n' >&2
+if rpm -q postexia; then
+  printf 'Expected a clean container without Postexia installed.\n' >&2
   exit 1
 fi
 # openSUSE's base image has no find, so pick the package with a glob.
-packages=("$repo"/postexa-*."$(uname -m)".rpm)
+packages=("$repo"/postexia-*."$(uname -m)".rpm)
 package=${packages[0]}
 test -f "$package"
 
@@ -51,30 +51,30 @@ rpm -qip "$package"
 rpm -qp --requires "$package" | tee "$results/requires.txt"
 # The published .repo file, served from the local copy instead.
 sed -e "s|^baseurl=.*|baseurl=file://$repo|" \
-  -e "s|^gpgkey=.*|gpgkey=file://$repo/RPM-GPG-KEY-postexa|" \
-  "$repo/postexa.repo" >"$results/postexa.repo"
-grep -qx 'gpgcheck=1' "$results/postexa.repo"
-grep -qx 'repo_gpgcheck=1' "$results/postexa.repo"
+  -e "s|^gpgkey=.*|gpgkey=file://$repo/RPM-GPG-KEY-postexia|" \
+  "$repo/postexia.repo" >"$results/postexia.repo"
+grep -qx 'gpgcheck=1' "$results/postexia.repo"
+grep -qx 'repo_gpgcheck=1' "$results/postexia.repo"
 if [[ "$family" == suse ]]; then
-  cp "$results/postexa.repo" /etc/zypp/repos.d/postexa.repo
-  zypper --non-interactive --gpg-auto-import-keys refresh postexa
+  cp "$results/postexia.repo" /etc/zypp/repos.d/postexia.repo
+  zypper --non-interactive --gpg-auto-import-keys refresh postexia
 else
-  cp "$results/postexa.repo" /etc/yum.repos.d/postexa.repo
+  cp "$results/postexia.repo" /etc/yum.repos.d/postexia.repo
 fi
 # Resolve dependencies before adding any test tools. Build packages and weak
 # dependencies must not hide missing runtime requirements.
-install_packages postexa
-rpm -V postexa
+install_packages postexia
+rpm -V postexia
 # Installed through signature checks, by the repository's key.
 # rpmsign signs the header alone on current rpm, the whole package on older.
 rpm -q --queryformat '%|RSAHEADER?{%{RSAHEADER:pgpsig}}:{%|SIGPGP?{%{SIGPGP:pgpsig}}:{(none)}|}|\n' \
-  postexa | tee "$results/signature.txt"
+  postexia | tee "$results/signature.txt"
 if grep -q '(none)' "$results/signature.txt"; then
   printf 'Installed an unsigned package.\n' >&2
   exit 1
 fi
-test -x /usr/bin/postexa
-test -f /usr/lib64/postexa/libpdfium.so
+test -x /usr/bin/postexia
+test -f /usr/lib64/postexia/libpdfium.so
 rpm -qa | sort > "$results/installed-packages.txt"
 
 # Exercise dynamically loaded libraries and the installed PDF worker before
@@ -95,10 +95,10 @@ for library in (
     ctypes.CDLL(library)
     print(f"Loaded runtime library: {library}")
 PY
-useradd --create-home postexa-rpm-test
-chown postexa-rpm-test:postexa-rpm-test "$results"
-runuser -u postexa-rpm-test -- python3 "$project_dir/scripts/test-pdf-preview.py" \
-  /usr/bin/postexa "$results/pdf-preview.png"
+useradd --create-home postexia-rpm-test
+chown postexia-rpm-test:postexia-rpm-test "$results"
+runuser -u postexia-rpm-test -- python3 "$project_dir/scripts/test-pdf-preview.py" \
+  /usr/bin/postexia "$results/pdf-preview.png"
 
 # Enterprise Linux 10 dropped the X server, Xvfb included, and runs X11
 # programs through Xwayland, so it checks Wayland startup only.
@@ -116,23 +116,23 @@ else
   install_packages appstream desktop-file-utils dbus-daemon weston
   x11=0
 fi
-desktop-file-validate /usr/share/applications/io.github.berksemerci.Postexa.desktop
-appstreamcli validate --no-net /usr/share/metainfo/io.github.berksemerci.Postexa.metainfo.xml
+desktop-file-validate /usr/share/applications/io.github.berksemerci.Postexia.desktop
+appstreamcli validate --no-net /usr/share/metainfo/io.github.berksemerci.Postexia.metainfo.xml
 
 # Require an actual rendered frame and a successful exit, rather than treating
 # an application that hangs for 15 seconds as a successful launch.
 startup=(python3 "$project_dir/scripts/benchmark-startup.py"
-  --binary /usr/bin/postexa --rounds 1 --settle-seconds 0 --idle-seconds 1)
+  --binary /usr/bin/postexia --rounds 1 --settle-seconds 0 --idle-seconds 1)
 if ((x11)); then
   # Ask for the 24-bit screen desktops use. openSUSE's xvfb-run defaults to an
   # 8-bit one, which softbuffer cannot draw to.
-  runuser -u postexa-rpm-test -- dbus-run-session -- xvfb-run -a -s '-screen 0 1280x1024x24' \
+  runuser -u postexia-rpm-test -- dbus-run-session -- xvfb-run -a -s '-screen 0 1280x1024x24' \
     "${startup[@]}" --output "$results/x11.json"
 fi
 
 runtime_dir="$(mktemp -d)"
-chown postexa-rpm-test:postexa-rpm-test "$runtime_dir"
-runuser -u postexa-rpm-test -- env XDG_RUNTIME_DIR="$runtime_dir" \
+chown postexia-rpm-test:postexia-rpm-test "$runtime_dir"
+runuser -u postexia-rpm-test -- env XDG_RUNTIME_DIR="$runtime_dir" \
   weston --backend=headless --renderer=pixman --socket=wayland-rpm --idle-time=0 \
   --no-config > "$results/wayland-compositor.log" 2>&1 &
 weston_pid=$!
@@ -146,21 +146,21 @@ for ((attempt = 0; attempt < 100; attempt++)); do
   sleep 0.1
 done
 test -S "$runtime_dir/wayland-rpm"
-runuser -u postexa-rpm-test -- env -u DISPLAY \
+runuser -u postexia-rpm-test -- env -u DISPLAY \
   XDG_RUNTIME_DIR="$runtime_dir" WAYLAND_DISPLAY=wayland-rpm \
   dbus-run-session -- "${startup[@]}" --output "$results/wayland.json"
 
-remove_packages postexa
+remove_packages postexia
 if [[ "$family" == suse ]]; then
-  rm /etc/zypp/repos.d/postexa.repo
+  rm /etc/zypp/repos.d/postexia.repo
 else
-  rm /etc/yum.repos.d/postexa.repo
+  rm /etc/yum.repos.d/postexia.repo
 fi
-if rpm -q postexa; then exit 1; fi
-test ! -e /usr/bin/postexa
-test ! -e /usr/lib64/postexa
-test ! -e /usr/share/applications/io.github.berksemerci.Postexa.desktop
-test ! -e /usr/share/metainfo/io.github.berksemerci.Postexa.metainfo.xml
+if rpm -q postexia; then exit 1; fi
+test ! -e /usr/bin/postexia
+test ! -e /usr/lib64/postexia
+test ! -e /usr/share/applications/io.github.berksemerci.Postexia.desktop
+test ! -e /usr/share/metainfo/io.github.berksemerci.Postexia.metainfo.xml
 if ((x11)); then
   printf 'RPM installation, PDF rendering, X11/Wayland startup and removal passed.\n'
 else

@@ -5,7 +5,7 @@
 //! changes. Message zoom and the composer's text size stay separate.
 
 use crate::{AppWindow, InterfaceText};
-use postexa_core::models::InterfaceTextSize;
+use postexia_core::models::InterfaceTextSize;
 use slint::ComponentHandle;
 
 /// Show the interface at `size`.

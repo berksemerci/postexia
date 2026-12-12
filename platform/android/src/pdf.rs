@@ -25,13 +25,13 @@ pub fn configure(app: &slint::android::AndroidApp) -> Result<(), String> {
         .get_string(&JString::from(directory))
         .map_err(|e| e.to_string())?
         .into();
-    postexa::platform::configure_pdfium(directory.into())
+    postexia::platform::configure_pdfium(directory.into())
 }
 
 #[unsafe(no_mangle)]
-extern "system" fn Java_io_github_berksemerci_postexa_PostexaActivity_nativeSuspendPdfPreview(
+extern "system" fn Java_io_github_berksemerci_postexia_PostexiaActivity_nativeSuspendPdfPreview(
     _env: jni::JNIEnv,
     _class: JClass,
 ) {
-    postexa::suspend_file_preview();
+    postexia::suspend_file_preview();
 }

@@ -12,9 +12,9 @@ use std::rc::Rc;
 
 slint::slint! {
     #[edition = "1.19"]
-    import { PostexaTray } from "../ui/tray.slint";
+    import { PostexiaTray } from "../ui/tray.slint";
 
-    export component TrayHarness inherits PostexaTray {
+    export component TrayHarness inherits PostexiaTray {
         in property <int> count;
         in property <bool> grouped;
         in property <bool> name-shown: true;
@@ -46,30 +46,30 @@ impl Platform for Headless {
 fn the_tooltip_says_the_count_under_the_name() {
     slint::platform::set_platform(Box::new(Headless)).unwrap();
     let tray = TrayHarness::new().unwrap();
-    assert_eq!(tray.get_shown_tooltip(), "Postexa");
+    assert_eq!(tray.get_shown_tooltip(), "Postexia");
     tray.set_count(3);
-    assert_eq!(tray.get_shown_tooltip(), "Postexa\n3 unread messages");
+    assert_eq!(tray.get_shown_tooltip(), "Postexia\n3 unread messages");
     tray.set_count(1);
-    assert_eq!(tray.get_shown_tooltip(), "Postexa\n1 unread message");
+    assert_eq!(tray.get_shown_tooltip(), "Postexia\n1 unread message");
     tray.set_count(0);
-    assert_eq!(tray.get_shown_tooltip(), "Postexa");
+    assert_eq!(tray.get_shown_tooltip(), "Postexia");
     // The count is of conversations where the mail list shows those.
     tray.set_grouped(true);
     tray.set_count(4);
-    assert_eq!(tray.get_shown_tooltip(), "Postexa\n4 unread conversations");
+    assert_eq!(tray.get_shown_tooltip(), "Postexia\n4 unread conversations");
     tray.set_count(1);
-    assert_eq!(tray.get_shown_tooltip(), "Postexa\n1 unread conversation");
+    assert_eq!(tray.get_shown_tooltip(), "Postexia\n1 unread conversation");
 }
 
 #[test]
 fn the_name_beside_the_icon_can_be_left_out() {
     slint::platform::set_platform(Box::new(Headless)).unwrap();
     let tray = TrayHarness::new().unwrap();
-    assert_eq!(tray.get_shown_title(), "Postexa");
+    assert_eq!(tray.get_shown_title(), "Postexia");
     tray.set_name_shown(false);
     assert_eq!(tray.get_shown_title(), "");
     // The tooltip keeps the name.
-    assert_eq!(tray.get_shown_tooltip(), "Postexa");
+    assert_eq!(tray.get_shown_tooltip(), "Postexia");
 }
 
 #[test]

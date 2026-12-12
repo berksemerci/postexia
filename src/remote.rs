@@ -425,7 +425,7 @@ async fn pinned_public_client(url: &reqwest::Url) -> Option<reqwest::Client> {
         return None;
     }
     if let Some(proxy) =
-        postexa_core::net::proxy::http_proxy(postexa_core::net::proxy::Owner::App, url)
+        postexia_core::net::proxy::http_proxy(postexia_core::net::proxy::Owner::App, url)
     {
         return proxied_client(proxy);
     }
@@ -441,7 +441,7 @@ async fn pinned_public_client(url: &reqwest::Url) -> Option<reqwest::Client> {
     if addresses.is_empty()
         || addresses
             .iter()
-            .any(|address| !postexa_core::net::public_ip(address.ip()))
+            .any(|address| !postexia_core::net::public_ip(address.ip()))
     {
         return None;
     }
@@ -472,8 +472,8 @@ async fn pinned_public_client(url: &reqwest::Url) -> Option<reqwest::Client> {
 
 #[cfg(feature = "remote-content")]
 fn image_client_builder() -> reqwest::ClientBuilder {
-    postexa_core::net::tls::client_builder()
-        .user_agent("Postexa bounded remote image loader/0.1")
+    postexia_core::net::tls::client_builder()
+        .user_agent("Postexia bounded remote image loader/0.1")
         .connect_timeout(Duration::from_secs(4))
         .timeout(Duration::from_secs(12))
         .pool_max_idle_per_host(2)
@@ -488,7 +488,7 @@ fn proxied_client(proxy: reqwest::Url) -> Option<reqwest::Client> {
     static CLIENTS: std::sync::OnceLock<Mutex<HashMap<String, reqwest::Client>>> =
         std::sync::OnceLock::new();
     let cache = CLIENTS.get_or_init(Default::default);
-    let key = format!("{}|{proxy}", postexa_core::net::proxy::generation());
+    let key = format!("{}|{proxy}", postexia_core::net::proxy::generation());
     let mut clients = cache.lock().ok()?;
     if let Some(client) = clients.get(&key) {
         return Some(client.clone());
@@ -647,8 +647,8 @@ fn safe_remote_url_shape(url: &reqwest::Url) -> bool {
         }
     }
     match url.host() {
-        Some(url::Host::Ipv4(address)) => postexa_core::net::public_ip(address.into()),
-        Some(url::Host::Ipv6(address)) => postexa_core::net::public_ip(address.into()),
+        Some(url::Host::Ipv4(address)) => postexia_core::net::public_ip(address.into()),
+        Some(url::Host::Ipv6(address)) => postexia_core::net::public_ip(address.into()),
         Some(url::Host::Domain(_)) => true,
         None => false,
     }
@@ -956,7 +956,7 @@ mod tests {
             "::ffff:127.0.0.1",
         ] {
             assert!(
-                !postexa_core::net::public_ip(value.parse().unwrap()),
+                !postexia_core::net::public_ip(value.parse().unwrap()),
                 "{value}"
             );
         }
@@ -1014,7 +1014,7 @@ mod tests {
                 stream.write_all(&body).unwrap();
             });
             let actual = rt.block_on(async {
-                let response = postexa_core::net::tls::client_builder()
+                let response = postexia_core::net::tls::client_builder()
                     .no_proxy()
                     .timeout(std::time::Duration::from_secs(2))
                     .build()

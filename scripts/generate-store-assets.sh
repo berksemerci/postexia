@@ -6,9 +6,9 @@
 # names and logos without permission. Run it after interface changes, as
 # scripts/generate-screenshots.sh, and commit the images it writes.
 #
-# The feature graphic is set in Postexa's brand fonts, which stay in the
+# The feature graphic is set in Postexia's brand fonts, which stay in the
 # private example.com repository and never enter this one. The render reads
-# them from a checkout of it, POSTEXA_SITE or else example.com next to the
+# them from a checkout of it, POSTEXIA_SITE or else example.com next to the
 # main checkout of this repository. Without one, the script renders the
 # screenshots and leaves the feature graphic as it is.
 #
@@ -44,17 +44,17 @@ done
 
 # Worktrees share the main checkout's git directory, so example.com is found
 # next to the main checkout from any of them.
-site="${POSTEXA_SITE:-}"
+site="${POSTEXIA_SITE:-}"
 if [[ -z "$site" ]]; then
   git_dir="$(git -C "$repo_dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null ||
     echo "$repo_dir/.git")"
   site="$(dirname "$(dirname "$git_dir")")/example.com"
 fi
 brand_fonts="$site/src/assets/fonts"
-if [[ -f "$brand_fonts/PostexaSerif-Regular.woff2" && -f "$brand_fonts/PostexaGrotesk-VF.woff2" ]]; then
+if [[ -f "$brand_fonts/PostexiaSerif-Regular.woff2" && -f "$brand_fonts/PostexiaGrotesk-VF.woff2" ]]; then
   feature_graphic=true
-elif [[ -n "${POSTEXA_SITE:-}" ]]; then
-  echo "POSTEXA_SITE has no Postexa Serif and Postexa Grotesk in src/assets/fonts" >&2
+elif [[ -n "${POSTEXIA_SITE:-}" ]]; then
+  echo "POSTEXIA_SITE has no Postexia Serif and Postexia Grotesk in src/assets/fonts" >&2
   exit 1
 else
   feature_graphic=false
@@ -167,9 +167,9 @@ prepare 5-inbox-dark dark mail week "$data"
 # README's screenshots.
 prepare 2-message light mail week "$message_data"
 echo "Rendering the open message's body"
-POSTEXA_SCREENSHOT_DATA="$temporary_dir/2-message/data.json" \
-POSTEXA_EMAIL_SCREENSHOTS="$temporary_dir/email" cargo test --quiet --locked \
-  --manifest-path "$repo_dir/Cargo.toml" -p postexa --lib \
+POSTEXIA_SCREENSHOT_DATA="$temporary_dir/2-message/data.json" \
+POSTEXIA_EMAIL_SCREENSHOTS="$temporary_dir/email" cargo test --quiet --locked \
+  --manifest-path "$repo_dir/Cargo.toml" -p postexia --lib \
   screenshot_email::store_email_screenshot -- --ignored --exact
 prepare 2-message light mail week "$message_data" "$(<"$temporary_dir/email/store-email.json")"
 
@@ -188,13 +188,13 @@ if [[ "$feature_graphic" == true ]]; then
   graphic="$temporary_dir/graphic"
   mkdir -p "$graphic/fonts"
   cp "$store_dir/feature-graphic.html" "$temporary_dir/1-inbox/screen.png" "$graphic/"
-  cp "$repo_dir/resources/app-icon/postexa-masked.svg" "$graphic/icon.svg"
-  cp "$brand_fonts/PostexaSerif-Regular.woff2" "$brand_fonts/PostexaGrotesk-VF.woff2" "$graphic/fonts/"
+  cp "$repo_dir/resources/app-icon/postexia-masked.svg" "$graphic/icon.svg"
+  cp "$brand_fonts/PostexiaSerif-Regular.woff2" "$brand_fonts/PostexiaGrotesk-VF.woff2" "$graphic/fonts/"
   echo "Rendering the feature graphic"
   capture "$graphic/feature-graphic.html" 1024 500 1 "$temporary_dir/feature-graphic.png"
   python3 "$repo_dir/scripts/png-opaque.py" "$temporary_dir/feature-graphic.png" "$images_dir/featureGraphic.png"
 else
-  echo "Left the feature graphic as it is, since its brand fonts need a example.com checkout (POSTEXA_SITE)" >&2
+  echo "Left the feature graphic as it is, since its brand fonts need a example.com checkout (POSTEXIA_SITE)" >&2
 fi
 
 python3 "$repo_dir/scripts/check-store-listing.py"

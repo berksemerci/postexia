@@ -1,5 +1,5 @@
 //! Opening mailto links, whether clicked in a message or handed over by the
-//! system when Postexa is the default email app.
+//! system when Postexia is the default email app.
 //!
 //! Links wait until the mail store is ready and an account can send, then
 //! each opens the main window's composer pre-filled for the user to review;
@@ -9,7 +9,7 @@
 //! their own are left alone.
 
 use super::*;
-use postexa_core::mailto::{self, Mailbox, Mailto};
+use postexia_core::mailto::{self, Mailbox, Mailto};
 use std::collections::VecDeque;
 
 #[cfg(target_os = "macos")]
@@ -20,7 +20,7 @@ mod macos;
 pub(crate) const MAX_LAUNCH_LINKS: usize = 16;
 
 /// The option the Windows registration puts before the link it passes:
-/// `postexa.exe --mailto "%1"`.
+/// `postexia.exe --mailto "%1"`.
 #[cfg(desktop)]
 pub(crate) const MAILTO_OPTION: &str = "--mailto";
 
@@ -123,9 +123,9 @@ pub(super) fn open<S: AsRef<str>>(
     });
     if received + unreadable > 0 {
         // Whether a link reached the application, without any of its
-        // content, like the POSTEXA_RENDERER lines.
+        // content, like the POSTEXIA_RENDERER lines.
         eprintln!(
-            "POSTEXA_LINKS {}",
+            "POSTEXIA_LINKS {}",
             serde_json::json!({
                 "event": "received", "source": source,
                 "links": received, "unreadable": unreadable,

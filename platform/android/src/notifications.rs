@@ -7,7 +7,7 @@
 //! reminder's Join).
 
 use crate::{credentials::AndroidCredentialStore, oauth::AndroidOAuthBroker};
-use postexa::{
+use postexia::{
     Act, Alert, AlertId, Availability, Controls, EngineServices, Failure, FixedWords, HostFuture,
     NotificationHost, Response, parse_payload, payload,
 };
@@ -38,9 +38,9 @@ pub(super) struct AndroidNotifications {
 
 static HOST: OnceLock<Arc<AndroidNotifications>> = OnceLock::new();
 
-const NOTIFICATIONS: &str = "io.github.berksemerci.postexa.Notifications";
-const MAIL_CHECKS: &str = "io.github.berksemerci.postexa.MailChecks";
-const REMINDERS: &str = "io.github.berksemerci.postexa.Reminders";
+const NOTIFICATIONS: &str = "io.github.berksemerci.postexia.Notifications";
+const MAIL_CHECKS: &str = "io.github.berksemerci.postexia.MailChecks";
+const REMINDERS: &str = "io.github.berksemerci.postexia.Reminders";
 
 impl AndroidNotifications {
     /// The process's service, made from `context`, any Context of the app,
@@ -197,7 +197,7 @@ impl AndroidNotifications {
         match shown {
             Ok(true) => Ok(()),
             Ok(false) => Err(Failure::Unavailable(
-                "notifications are off for Postexa".into(),
+                "notifications are off for Postexia".into(),
             )),
             Err(error) => Err(Failure::Retry(error)),
         }
@@ -401,8 +401,8 @@ impl AndroidNotifications {
     }
 
     /// Whether Android lets the app check for mail in the background.
-    pub(super) fn background_checks(&self) -> postexa::platform::BackgroundRefresh {
-        use postexa::platform::BackgroundRefresh;
+    pub(super) fn background_checks(&self) -> postexia::platform::BackgroundRefresh {
+        use postexia::platform::BackgroundRefresh;
         let state = self.call(NOTIFICATIONS, |env, class, context| {
             env.call_static_method(
                 class,
@@ -444,7 +444,7 @@ pub(super) fn window_host(
             .map_err(|error| error.to_string())?,
     ));
     let (state, open) = (host.clone(), host.clone());
-    postexa::platform::configure_background(postexa::platform::BackgroundBridge {
+    postexia::platform::configure_background(postexia::platform::BackgroundBridge {
         state: Box::new(move || state.background_checks()),
         open_settings: Box::new(move || open.open_app_settings()),
     });
@@ -488,7 +488,7 @@ fn background_services(env: &mut JNIEnv, context: &JObject) -> Result<EngineServ
     .map_err(|error| error.to_string())?;
     let host = AndroidNotifications::global(env, context)?;
     Ok(EngineServices {
-        paths: postexa::PlatformContext::app_private_paths(internal.clone(), cache),
+        paths: postexia::PlatformContext::app_private_paths(internal.clone(), cache),
         credentials: Arc::new(credentials),
         oauth_redirects,
         host,
@@ -497,26 +497,26 @@ fn background_services(env: &mut JNIEnv, context: &JObject) -> Result<EngineServ
 
 /// The activity came to the front.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_berksemerci_postexa_PostexaActivity_nativeResumed(
+pub extern "system" fn Java_io_github_berksemerci_postexia_PostexiaActivity_nativeResumed(
     _env: JNIEnv,
     _class: JClass,
 ) {
-    postexa::platform::set_app_active(true);
+    postexia::platform::set_app_active(true);
 }
 
 /// The activity left the front.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_berksemerci_postexa_PostexaActivity_nativePaused(
+pub extern "system" fn Java_io_github_berksemerci_postexia_PostexiaActivity_nativePaused(
     _env: JNIEnv,
     _class: JClass,
 ) {
-    postexa::platform::set_app_active(false);
+    postexia::platform::set_app_active(false);
 }
 
 /// A tap on a notification: open what it is about once the mail store is
 /// open.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_berksemerci_postexa_PostexaActivity_nativeNotificationOpened(
+pub extern "system" fn Java_io_github_berksemerci_postexia_PostexiaActivity_nativeNotificationOpened(
     mut env: JNIEnv,
     _class: JClass,
     request: JString,
@@ -525,7 +525,7 @@ pub extern "system" fn Java_io_github_berksemerci_postexa_PostexaActivity_native
         return;
     };
     if let Some((route, _)) = parse_payload(&request) {
-        postexa::respond(Response {
+        postexia::respond(Response {
             route,
             act: Act::Open,
             activation_token: None,
@@ -535,7 +535,7 @@ pub extern "system" fn Java_io_github_berksemerci_postexa_PostexaActivity_native
 
 /// The user answered the permission dialog, or Android answered for them.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_berksemerci_postexa_PostexaActivity_nativeNotificationPermissionAnswered(
+pub extern "system" fn Java_io_github_berksemerci_postexia_PostexiaActivity_nativeNotificationPermissionAnswered(
     _env: JNIEnv,
     _class: JClass,
 ) {
@@ -550,7 +550,7 @@ pub extern "system" fn Java_io_github_berksemerci_postexa_PostexaActivity_native
 
 /// A button on a notification: returns once its action is saved.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_berksemerci_postexa_NotificationActionReceiver_nativeRespond(
+pub extern "system" fn Java_io_github_berksemerci_postexia_NotificationActionReceiver_nativeRespond(
     mut env: JNIEnv,
     _class: JClass,
     context: JObject,
@@ -559,24 +559,24 @@ pub extern "system" fn Java_io_github_berksemerci_postexa_NotificationActionRece
     let Ok(request) = env.get_string(&request).map(String::from) else {
         return;
     };
-    postexa::respond_in_background(|| background_services(&mut env, &context), &request);
+    postexia::respond_in_background(|| background_services(&mut env, &context), &request);
 }
 
 /// The alarm for the next reminder went off, or what cancels or moves it
 /// happened: show what is due and set the alarm again. Returns once done.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_berksemerci_postexa_ReminderReceiver_nativeRemind(
+pub extern "system" fn Java_io_github_berksemerci_postexia_ReminderReceiver_nativeRemind(
     mut env: JNIEnv,
     _class: JClass,
     context: JObject,
 ) {
-    postexa::remind(|| background_services(&mut env, &context));
+    postexia::remind(|| background_services(&mut env, &context));
 }
 
 /// A reminder's Join: dismiss the reminder, and give back the meeting link
 /// to open, or null.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_berksemerci_postexa_JoinActivity_nativeJoin(
+pub extern "system" fn Java_io_github_berksemerci_postexia_JoinActivity_nativeJoin(
     mut env: JNIEnv,
     _class: JClass,
     context: JObject,
@@ -586,7 +586,7 @@ pub extern "system" fn Java_io_github_berksemerci_postexa_JoinActivity_nativeJoi
         return std::ptr::null_mut();
     };
     let Some(link) =
-        postexa::join_meeting(|| background_services(&mut env, &context), &request)
+        postexia::join_meeting(|| background_services(&mut env, &context), &request)
     else {
         return std::ptr::null_mut();
     };
@@ -596,22 +596,22 @@ pub extern "system" fn Java_io_github_berksemerci_postexa_JoinActivity_nativeJoi
 
 /// A check for new mail: returns once done.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_berksemerci_postexa_MailCheckJob_nativeCheck(
+pub extern "system" fn Java_io_github_berksemerci_postexia_MailCheckJob_nativeCheck(
     mut env: JNIEnv,
     _class: JClass,
     context: JObject,
     job: jint,
 ) -> jboolean {
-    let every = postexa::check_for_mail(|| background_services(&mut env, &context), job);
+    let every = postexia::check_for_mail(|| background_services(&mut env, &context), job);
     if every { JNI_TRUE } else { JNI_FALSE }
 }
 
 /// Android wants the check's time back.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_berksemerci_postexa_MailCheckJob_nativeStop(
+pub extern "system" fn Java_io_github_berksemerci_postexia_MailCheckJob_nativeStop(
     _env: JNIEnv,
     _class: JClass,
     job: jint,
 ) {
-    postexa::stop_check(job);
+    postexia::stop_check(job);
 }

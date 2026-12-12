@@ -4,7 +4,7 @@
 
 use i_slint_core::items::ColorScheme;
 use i_slint_core::window::WindowInner;
-use postexa::{AppTheme, AppWindow, ComposerWindow, MessageColors};
+use postexia::{AppTheme, AppWindow, ComposerWindow, MessageColors};
 use slint::ComponentHandle;
 use slint::platform::{
     Platform, WindowAdapter,

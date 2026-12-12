@@ -14,14 +14,14 @@ mod windows;
 #[cfg(any(test, target_os = "windows"))]
 mod windows_settings;
 
-use postexa_core::net::proxy::SystemProxies;
+use postexia_core::net::proxy::SystemProxies;
 
 /// Hand the platform's reader to the core. Later calls do nothing.
 pub(crate) fn install() {
     static INSTALLED: std::sync::Once = std::sync::Once::new();
     INSTALLED.call_once(|| {
         if let Some(reader) = reader() {
-            postexa_core::net::proxy::set_system_source(reader);
+            postexia_core::net::proxy::set_system_source(reader);
         }
     });
 }

@@ -38,7 +38,7 @@ slint::slint! {
         SidebarSectionHeader {
             y: 40px;
             width: parent.width;
-            label: "Postexa";
+            label: "Postexia";
             detail: "alex@example.com";
             account-menu: true;
             toggled(open) => { root.account-toggles += 1; }

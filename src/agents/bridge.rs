@@ -1,7 +1,7 @@
-//! `postexa mcp`, the process an agent's app starts. It speaks the Model
+//! `postexia mcp`, the process an agent's app starts. It speaks the Model
 //! Context Protocol over stdio with rmcp, which handles both the 2025-11-25
 //! handshake and the 2026-07-28 discovery. It lists the tools itself, so an
-//! agent can connect while Postexa is closed, and hands each call to the
+//! agent can connect while Postexia is closed, and hands each call to the
 //! running app, which alone decides what it may see.
 
 use super::{
@@ -23,10 +23,10 @@ use std::{io, path::PathBuf, sync::Arc, time::Duration};
 /// How long a tool call may take in the app.
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(60);
 
-const NOT_REACHABLE: &str = "Postexa isn't running, or agent access is off. Open Postexa \
+const NOT_REACHABLE: &str = "Postexia isn't running, or agent access is off. Open Postexia \
 Mail and turn on AI agents in Settings, then try again.";
 
-/// Runs the bridge when the desktop launcher was started as `postexa
+/// Runs the bridge when the desktop launcher was started as `postexia
 /// mcp`, before anything else starts, and returns its exit code.
 pub fn run_bridge_if_requested() -> Option<i32> {
     if std::env::args_os().nth(1).as_deref() != Some(std::ffi::OsStr::new("mcp")) {
@@ -36,10 +36,10 @@ pub fn run_bridge_if_requested() -> Option<i32> {
 }
 
 fn run() -> i32 {
-    let data_dir = match postexa_core::config::Paths::default_dirs() {
+    let data_dir = match postexia_core::config::Paths::default_dirs() {
         Ok(paths) => paths.data_dir,
         Err(error) => {
-            eprintln!("Postexa's agent connection can't find its data folder: {error}");
+            eprintln!("Postexia's agent connection can't find its data folder: {error}");
             return 1;
         }
     };
@@ -49,7 +49,7 @@ fn run() -> i32 {
     {
         Ok(runtime) => runtime,
         Err(error) => {
-            eprintln!("Postexa's agent connection couldn't start: {error}");
+            eprintln!("Postexia's agent connection couldn't start: {error}");
             return 1;
         }
     };
@@ -61,12 +61,12 @@ fn run() -> i32 {
             Ok(service) => match service.waiting().await {
                 Ok(_) => 0,
                 Err(error) => {
-                    eprintln!("Postexa's agent connection stopped: {error}");
+                    eprintln!("Postexia's agent connection stopped: {error}");
                     1
                 }
             },
             Err(error) => {
-                eprintln!("Postexa's agent connection couldn't start: {error}");
+                eprintln!("Postexia's agent connection couldn't start: {error}");
                 1
             }
         }
@@ -82,8 +82,8 @@ impl ServerHandler for Bridge {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
             .with_server_info(
-                Implementation::new("postexa", env!("CARGO_PKG_VERSION"))
-                    .with_title("Postexa"),
+                Implementation::new("postexia", env!("CARGO_PKG_VERSION"))
+                    .with_title("Postexia"),
             )
             .with_instructions(tools::INSTRUCTIONS)
     }
@@ -181,13 +181,13 @@ async fn forward(data_dir: &std::path::Path, request: &Request) -> Response {
     {
         Ok(Ok(response)) if response.protocol == protocol::PROTOCOL => response,
         Ok(Ok(response)) => Response::error(format!(
-            "Postexa {} is running, but the agent's app started Postexa {}. Restart \
-             Postexa, then try again.",
+            "Postexia {} is running, but the agent's app started Postexia {}. Restart \
+             Postexia, then try again.",
             response.version,
             env!("CARGO_PKG_VERSION"),
         )),
-        Ok(Err(_)) => Response::error("Postexa's answer couldn't be read."),
-        Err(_) => Response::error("Postexa didn't answer in time."),
+        Ok(Err(_)) => Response::error("Postexia's answer couldn't be read."),
+        Err(_) => Response::error("Postexia didn't answer in time."),
     }
 }
 
@@ -219,7 +219,7 @@ mod tests {
         let profile = tempfile::tempdir().unwrap();
         let data_dir = profile.path().to_path_buf();
         let core = Arc::new(
-            postexa_core::Core::start(postexa_core::config::Paths::for_tests(&data_dir))
+            postexia_core::Core::start(postexia_core::config::Paths::for_tests(&data_dir))
                 .await
                 .unwrap(),
         );
@@ -260,7 +260,7 @@ mod tests {
         .await;
         let initialized = receive(&mut lines).await;
         assert_eq!(initialized["result"]["protocolVersion"], "2025-11-25");
-        assert_eq!(initialized["result"]["serverInfo"]["name"], "postexa");
+        assert_eq!(initialized["result"]["serverInfo"]["name"], "postexia");
         assert!(
             initialized["result"]["instructions"]
                 .as_str()
@@ -422,32 +422,32 @@ mod tests {
                 (
                     "test-host",
                     "send_draft",
-                    postexa_core::models::AgentOutcome::Refused
+                    postexia_core::models::AgentOutcome::Refused
                 ),
                 (
                     "test-host",
                     "move_messages",
-                    postexa_core::models::AgentOutcome::Refused
+                    postexia_core::models::AgentOutcome::Refused
                 ),
                 (
                     "test-host",
                     "create_draft",
-                    postexa_core::models::AgentOutcome::Refused
+                    postexia_core::models::AgentOutcome::Refused
                 ),
                 (
                     "test-host",
                     "create_draft",
-                    postexa_core::models::AgentOutcome::Refused
+                    postexia_core::models::AgentOutcome::Refused
                 ),
                 (
                     "test-host",
                     "list_folders",
-                    postexa_core::models::AgentOutcome::Refused
+                    postexia_core::models::AgentOutcome::Refused
                 ),
                 (
                     "test-host",
                     "list_accounts",
-                    postexa_core::models::AgentOutcome::Done
+                    postexia_core::models::AgentOutcome::Done
                 ),
             ]
         );

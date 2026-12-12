@@ -3,7 +3,7 @@
 //! and a list of servers that skip it, with `*` wildcards and `<local>`.
 //! (WINHTTP_PROXY_INFO and WinINet "Enabling Internet Functionality".)
 
-use postexa_core::net::proxy::Bypass;
+use postexia_core::net::proxy::Bypass;
 use url::Url;
 
 /// The proxies Windows' fixed settings name for a connection to `url`, in

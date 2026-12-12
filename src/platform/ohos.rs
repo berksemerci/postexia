@@ -2,7 +2,7 @@
 //! XComponent Slint backend live in that host tree; this module only holds
 //! what the shared application needs at runtime.
 
-use postexa_core::models::AppIcon;
+use postexia_core::models::AppIcon;
 use std::{
     path::PathBuf,
     sync::{
@@ -18,13 +18,13 @@ pub(crate) const NAME: &str = "ohos";
 
 /// How the host reads the system's proxy settings; see
 /// [`configure_system_proxy`].
-pub use postexa_core::net::proxy::SystemProxies;
+pub use postexia_core::net::proxy::SystemProxies;
 
 /// Supply the reader of the system's proxy settings, before the first
 /// connection. The first reader counts.
 pub fn configure_system_proxy(reader: impl SystemProxies + 'static) {
     static CONFIGURED: std::sync::Once = std::sync::Once::new();
-    CONFIGURED.call_once(|| postexa_core::net::proxy::set_system_source(reader));
+    CONFIGURED.call_once(|| postexia_core::net::proxy::set_system_source(reader));
 }
 
 type MeteredRead = Box<dyn Fn() -> bool + Send + Sync>;

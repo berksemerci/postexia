@@ -4,7 +4,7 @@ Slint 1.19 starts no fling when the operating system asks for less motion
 ([Slint #13630](https://github.com/slint-ui/slint/pull/13630)). On Android it
 takes that from `ValueAnimator.areAnimatorsEnabled()`, which Battery Saver and
 the animator duration scale in Developer options turn off as well as Remove
-animations. Every list in Postexa then stopped dead where the finger left
+animations. Every list in Postexia then stopped dead where the finger left
 the screen, while Android's own lists keep moving: `OverScroller` times a fling
 with the frame clock and never reads the animation scale. WCAG counts the
 movement of scrolling itself as essential, not as animation to remove.

@@ -1,11 +1,11 @@
 //! The server address the CalDAV and CardDAV dialogs fill in for a new
 //! connection (#478), from what
-//! `postexa_core::accounts::autoconfig::discover_dav` finds for the
+//! `postexia_core::accounts::autoconfig::discover_dav` finds for the
 //! account's email address. It's filled in only while the field is still
 //! empty, so an address the person typed is never replaced.
 
 use super::*;
-use postexa_core::accounts::autoconfig::{self, DavDiscovery, DavService, DavSource, Source};
+use postexia_core::accounts::autoconfig::{self, DavDiscovery, DavService, DavSource, Source};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Counts the lookups, so one for a dialog that has since closed or moved
@@ -158,7 +158,7 @@ fn source_name(source: DavSource) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::{lookup_domain, source_name};
-    use postexa_core::accounts::autoconfig::{DavSource, Source};
+    use postexia_core::accounts::autoconfig::{DavSource, Source};
 
     #[test]
     fn every_source_has_a_notice() {

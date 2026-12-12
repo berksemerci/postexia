@@ -11,7 +11,7 @@ use std::{
 
 const MIME_TYPE: &str = "x-scheme-handler/mailto";
 /// The desktop entry the packages and the AppImage's `--integrate` install.
-const DESKTOP_ID: &str = "io.github.berksemerci.Postexa.desktop";
+const DESKTOP_ID: &str = "io.github.berksemerci.Postexia.desktop";
 const DEFAULTS: &str = "Default Applications";
 const ADDED: &str = "Added Associations";
 const CACHE: &str = "MIME Cache";
@@ -202,7 +202,7 @@ impl Dirs {
         let id = self.own_desktop_id().ok_or_else(|| {
             io::Error::new(
                 io::ErrorKind::NotFound,
-                "Postexa is not in the applications menu",
+                "Postexia is not in the applications menu",
             )
         })?;
         let user = &self.config[0];
@@ -391,7 +391,7 @@ mod tests {
 
     /// The entry this release installs, which opens mail links.
     const ENTRY: &str =
-        "[Desktop Entry]\nExec=postexa %U\nMimeType=x-scheme-handler/mailto;\n";
+        "[Desktop Entry]\nExec=postexia %U\nMimeType=x-scheme-handler/mailto;\n";
 
     struct Fixture {
         _root: tempfile::TempDir,
@@ -431,16 +431,16 @@ mod tests {
             "# mine\n[Default Applications]\ntext/html=firefox.desktop\n\n[Added Associations]\nx-scheme-handler/mailto = thunderbird.desktop;\n",
         );
         assert_eq!(list.get(ADDED, MIME_TYPE), Some("thunderbird.desktop;"));
-        list.set(DEFAULTS, MIME_TYPE, "io.github.berksemerci.Postexa.desktop;");
+        list.set(DEFAULTS, MIME_TYPE, "io.github.berksemerci.Postexia.desktop;");
         list.set(
             ADDED,
             MIME_TYPE,
-            "io.github.berksemerci.Postexa.desktop;thunderbird.desktop;",
+            "io.github.berksemerci.Postexia.desktop;thunderbird.desktop;",
         );
         list.set("Removed Associations", "text/plain", "x.desktop;");
         assert_eq!(
             list.text(),
-            "# mine\n[Default Applications]\ntext/html=firefox.desktop\nx-scheme-handler/mailto=io.github.berksemerci.Postexa.desktop;\n\n[Added Associations]\nx-scheme-handler/mailto=io.github.berksemerci.Postexa.desktop;thunderbird.desktop;\n\n[Removed Associations]\ntext/plain=x.desktop;\n"
+            "# mine\n[Default Applications]\ntext/html=firefox.desktop\nx-scheme-handler/mailto=io.github.berksemerci.Postexia.desktop;\n\n[Added Associations]\nx-scheme-handler/mailto=io.github.berksemerci.Postexia.desktop;thunderbird.desktop;\n\n[Removed Associations]\ntext/plain=x.desktop;\n"
         );
         list.remove(DEFAULTS, MIME_TYPE);
         assert_eq!(list.get(DEFAULTS, MIME_TYPE), None);
@@ -474,7 +474,7 @@ mod tests {
         // The user's choice wins, and the desktop's own list over it.
         fixture.write(
             &dirs.config[0].join("mimeapps.list"),
-            "[Default Applications]\nx-scheme-handler/mailto=io.github.berksemerci.Postexa.desktop;\n",
+            "[Default Applications]\nx-scheme-handler/mailto=io.github.berksemerci.Postexia.desktop;\n",
         );
         assert_eq!(dirs.default_handler().as_deref(), Some(DESKTOP_ID));
         fixture.write(
@@ -485,7 +485,7 @@ mod tests {
     }
 
     #[test]
-    fn choosing_postexa_writes_the_users_list() {
+    fn choosing_postexia_writes_the_users_list() {
         let fixture = Fixture::new(&["kde"]);
         let dirs = &fixture.dirs;
         fixture.install(1, "org.kde.kmail2.desktop", "[Desktop Entry]\n");
@@ -493,7 +493,7 @@ mod tests {
         let user = dirs.config[0].join("mimeapps.list");
         fixture.write(
             &user,
-            "[Added Associations]\nx-scheme-handler/mailto=org.kde.kmail2.desktop;io.github.berksemerci.Postexa.desktop;\n",
+            "[Added Associations]\nx-scheme-handler/mailto=org.kde.kmail2.desktop;io.github.berksemerci.Postexia.desktop;\n",
         );
         let desktop = dirs.config[0].join("kde-mimeapps.list");
         fixture.write(
@@ -509,7 +509,7 @@ mod tests {
         assert_eq!(dirs.default_handler().as_deref(), Some(DESKTOP_ID));
         assert_eq!(
             fs::read_to_string(&user).unwrap(),
-            "[Added Associations]\nx-scheme-handler/mailto=io.github.berksemerci.Postexa.desktop;org.kde.kmail2.desktop;\n\n[Default Applications]\nx-scheme-handler/mailto=io.github.berksemerci.Postexa.desktop;\n"
+            "[Added Associations]\nx-scheme-handler/mailto=io.github.berksemerci.Postexia.desktop;org.kde.kmail2.desktop;\n\n[Default Applications]\nx-scheme-handler/mailto=io.github.berksemerci.Postexia.desktop;\n"
         );
         assert_eq!(
             fs::read_to_string(&desktop).unwrap(),
@@ -536,7 +536,7 @@ mod tests {
         assert!(
             fs::read_to_string(dotfiles)
                 .unwrap()
-                .contains("x-scheme-handler/mailto=io.github.berksemerci.Postexa.desktop;")
+                .contains("x-scheme-handler/mailto=io.github.berksemerci.Postexia.desktop;")
         );
     }
 
@@ -546,11 +546,11 @@ mod tests {
         assert_eq!(fixture.dirs.own_desktop_id(), None);
         assert!(fixture.dirs.set_default().is_err());
 
-        fixture.dirs.appimage = Some(PathBuf::from("/home/me/Apps/Postexa \"Mail\".AppImage"));
+        fixture.dirs.appimage = Some(PathBuf::from("/home/me/Apps/Postexia \"Mail\".AppImage"));
         fixture.install(
             0,
-            "appimagekit_0123-Postexa_Mail.desktop",
-            "[Desktop Entry]\nExec=\"/home/me/Apps/Postexa \\\"Mail\\\".AppImage\" %U\nMimeType=x-scheme-handler/mailto;\n",
+            "appimagekit_0123-Postexia_Mail.desktop",
+            "[Desktop Entry]\nExec=\"/home/me/Apps/Postexia \\\"Mail\\\".AppImage\" %U\nMimeType=x-scheme-handler/mailto;\n",
         );
         fixture.install(
             0,
@@ -559,7 +559,7 @@ mod tests {
         );
         assert_eq!(
             fixture.dirs.own_desktop_id().as_deref(),
-            Some("appimagekit_0123-Postexa_Mail.desktop")
+            Some("appimagekit_0123-Postexia_Mail.desktop")
         );
         // The entry the packages install is preferred when there is one.
         fixture.install(1, DESKTOP_ID, ENTRY);
@@ -573,7 +573,7 @@ mod tests {
         fixture.install(
             0,
             DESKTOP_ID,
-            "[Desktop Entry]\nExec=\"/home/me/Applications/postexa.AppImage\"\n",
+            "[Desktop Entry]\nExec=\"/home/me/Applications/postexia.AppImage\"\n",
         );
         fixture.install(1, DESKTOP_ID, ENTRY);
         assert_eq!(
@@ -585,7 +585,7 @@ mod tests {
         fixture.install(
             0,
             DESKTOP_ID,
-            "[Desktop Entry]\nExec=postexa %U\nMimeType=text/html;\n",
+            "[Desktop Entry]\nExec=postexia %U\nMimeType=text/html;\n",
         );
         assert_eq!(fixture.dirs.own_desktop_id(), None);
         fixture.install(0, DESKTOP_ID, ENTRY);
@@ -616,8 +616,8 @@ mod tests {
     #[test]
     fn exec_programs_are_unquoted() {
         assert_eq!(
-            exec_program("postexa %U").as_deref(),
-            Some("postexa")
+            exec_program("postexia %U").as_deref(),
+            Some("postexia")
         );
         assert_eq!(
             exec_program("\"/a b/c\\\\d\" %U").as_deref(),

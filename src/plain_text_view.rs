@@ -7,8 +7,8 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use postexa_core::mime::flowed::quote_marks;
-use postexa_core::models::MessageView;
+use postexia_core::mime::flowed::quote_marks;
+use postexia_core::models::MessageView;
 use slint::ComponentHandle;
 
 use crate::email_document::append_escaped;
@@ -220,7 +220,7 @@ pub(crate) fn shown_html(message: &MailMessage) -> Option<String> {
     if !shows_plain(message) {
         return None;
     }
-    let text = postexa_core::mime::body_text(
+    let text = postexia_core::mime::body_text(
         message
             .text
             .as_deref()

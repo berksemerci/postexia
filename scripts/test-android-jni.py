@@ -21,7 +21,7 @@ native = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(native)
 
 ANDROID = Path(__file__).resolve().parents[1] / "platform/android"
-APP_JAVA = ANDROID / "gradle/app/src/main/java/io/github/berksemerci/postexa"
+APP_JAVA = ANDROID / "gradle/app/src/main/java/io/github/berksemerci/postexia"
 JAVA_PRIMITIVES = {
     "boolean": "Z", "byte": "B", "char": "C", "short": "S",
     "int": "I", "long": "J", "float": "F", "double": "D", "void": "V",
@@ -44,7 +44,7 @@ def java_descriptor(java_type, imports, app_classes):
     elif outer in imports:
         qualified = imports[outer] + ("$" + inner.replace(".", "$") if inner else "")
     elif outer in app_classes:
-        qualified = "io.github.berksemerci.Postexa." + name.replace(".", "$")
+        qualified = "io.github.berksemerci.Postexia." + name.replace(".", "$")
     else:
         # Java imports java.lang itself.
         qualified = "java.lang." + name
@@ -110,7 +110,7 @@ class JniExportsTests(unittest.TestCase):
 
     def test_every_native_declaration_is_required(self):
         declared = {
-            f"Java_io_github_berksemerci_postexa_{source.stem}_{method}"
+            f"Java_io_github_berksemerci_postexia_{source.stem}_{method}"
             for source in APP_JAVA.glob("*.java")
             for method in re.findall(r"\bnative\s+\w+\s+(\w+)\s*\(", source.read_text())
         }
@@ -150,7 +150,7 @@ class JniExportsTests(unittest.TestCase):
                         native.verify_jni_exports(data, "fixture.so")
 
     def test_non_callable_symbols_do_not_satisfy_the_contract(self):
-        name = "Java_io_github_berksemerci_postexa_PostexaActivity_nativeGoogleAuthorizationResult"
+        name = "Java_io_github_berksemerci_postexia_PostexiaActivity_nativeGoogleAuthorizationResult"
         variants = {
             "hidden": f'__attribute__((visibility("hidden"))) void {name}(void) {{}}',
             "local": f"static void {name}(void) {{}}",
@@ -169,7 +169,7 @@ class JniExportsTests(unittest.TestCase):
     def test_apk_checks_each_packaged_abi(self):
         with tempfile.TemporaryDirectory() as directory:
             complete = self.build_library(directory)
-            name = "Java_io_github_berksemerci_postexa_PostexaActivity_nativeGoogleAuthorizationResult"
+            name = "Java_io_github_berksemerci_postexia_PostexiaActivity_nativeGoogleAuthorizationResult"
             incomplete = self.build_library(directory, (name, ""))
             apk = Path(directory) / "fixture.apk"
             for second_library in (complete, incomplete):
@@ -177,7 +177,7 @@ class JniExportsTests(unittest.TestCase):
                     for abi, app in (("arm64-v8a", complete), ("x86_64", second_library)):
                         # Host ELF fixtures represent each packaging location;
                         # they are never executed as Android code.
-                        archive.writestr(f"lib/{abi}/libpostexa_android.so", app)
+                        archive.writestr(f"lib/{abi}/libpostexia_android.so", app)
                         archive.writestr(f"lib/{abi}/libpdfium.so", complete)
                         notices = f"assets/licenses/PDFium/{abi}/pdfium-licenses"
                         archive.writestr(f"{notices}/build.json", "{}")

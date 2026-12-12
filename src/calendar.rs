@@ -10,7 +10,7 @@ use chrono::{
     Datelike, Duration as ChronoDuration, Local, NaiveDate, NaiveDateTime, NaiveTime, TimeZone,
     Timelike, Utc,
 };
-use postexa_core::models::{
+use postexia_core::models::{
     Account, Address, Calendar, CalendarConnectionKind, CalendarEvent, EventAttendee,
 };
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};

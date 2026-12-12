@@ -1,7 +1,7 @@
 //! Account secrets in an Apple Keychain, as the iOS host stores them.
 //!
 //! Each account keeps its secrets as generic-password items under its own
-//! service, `io.github.berksemerci.Postexa.account.<id>`, with the slot as the item's
+//! service, `io.github.berksemerci.Postexia.account.<id>`, with the slot as the item's
 //! account name. Removing an account therefore deletes one service. Items are
 //! readable once the device has been unlocked after starting up, so future
 //! background sync can reach them, and never leave the device: like the
@@ -11,8 +11,8 @@
 //! The Keychain itself sits behind [`Keychain`], so these rules run in the
 //! unit tests on every platform.
 
-use postexa_core::accounts::credentials::{CredentialStore, Slot};
-use postexa_core::error::{CoreError, Result};
+use postexia_core::accounts::credentials::{CredentialStore, Slot};
+use postexia_core::error::{CoreError, Result};
 use std::sync::{Mutex, PoisonError};
 
 /// `errSecItemNotFound`
@@ -69,7 +69,7 @@ impl<K: Keychain> KeychainCredentialStore<K> {
 }
 
 fn service(account_id: i64) -> String {
-    format!("io.github.berksemerci.Postexa.account.{account_id}")
+    format!("io.github.berksemerci.Postexia.account.{account_id}")
 }
 
 fn unavailable(error: KeychainError) -> CoreError {
@@ -269,8 +269,8 @@ mod tests {
         assert_eq!(store.load(70, Slot::Password).unwrap(), "other account");
         assert_eq!(store.load(7, Slot::CaldavPassword(3)).unwrap(), "calendar");
         let items = store.keychain.items.lock().unwrap();
-        assert!(items.contains_key(&key("io.github.berksemerci.Postexa.account.7", "password")));
-        assert!(items.contains_key(&key("io.github.berksemerci.Postexa.account.7", "caldav_password:3")));
+        assert!(items.contains_key(&key("io.github.berksemerci.Postexia.account.7", "password")));
+        assert!(items.contains_key(&key("io.github.berksemerci.Postexia.account.7", "caldav_password:3")));
         // A new item is added once; a later store updates it in place.
         drop(items);
         let calls = store.keychain.calls.lock().unwrap().clone();
@@ -298,7 +298,7 @@ mod tests {
             Err(CoreError::Auth(message)) if message == "no stored credential"
         ));
         store.keychain.items.lock().unwrap().insert(
-            key("io.github.berksemerci.Postexa.account.1", "password"),
+            key("io.github.berksemerci.Postexia.account.1", "password"),
             vec![0xff, 0xfe],
         );
         assert!(matches!(

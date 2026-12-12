@@ -1,11 +1,11 @@
 //! Rules that sort new mail as it arrives (#238): their list in Settings and
 //! the editor. The core runs them as sync stores new mail
-//! (`postexa_core::rules`), and puts them on servers that can run them.
+//! (`postexia_core::rules`), and puts them on servers that can run them.
 
 use super::*;
-use postexa_core::Core;
-use postexa_core::events::CoreEvent;
-use postexa_core::models::{
+use postexia_core::Core;
+use postexia_core::events::CoreEvent;
+use postexia_core::models::{
     MailProtocol, MailRule, Provider, RuleAction, RuleCondition, RuleField, RuleOp, ServerRules,
     ServerRulesAnswer, ServerRulesState,
 };
@@ -126,9 +126,9 @@ pub(super) fn refresh() {
 /// What the editor offers: the accounts that receive mail, their folders
 /// and the labels.
 fn choices_of(
-    accounts: Vec<postexa_core::models::Account>,
-    folders: Vec<postexa_core::models::FolderInfo>,
-    labels: Vec<postexa_core::models::Label>,
+    accounts: Vec<postexia_core::models::Account>,
+    folders: Vec<postexia_core::models::FolderInfo>,
+    labels: Vec<postexia_core::models::Label>,
 ) -> Choices {
     Choices {
         accounts: accounts
@@ -628,11 +628,11 @@ impl Controller {
                     app.set_oauth_browser_error(false);
                     app.set_sync_status(if gmail {
                         UiMessage::plain(
-                            "Allow Postexa to change Gmail settings in your browser.",
+                            "Allow Postexia to change Gmail settings in your browser.",
                         )
                     } else {
                         UiMessage::plain(
-                            "Allow Postexa to change Outlook settings in your browser.",
+                            "Allow Postexia to change Outlook settings in your browser.",
                         )
                     });
                 });
@@ -721,7 +721,7 @@ impl Controller {
             let value = row.value.trim().to_owned();
             let header = row.header.trim().to_owned();
             if field == RuleField::Header
-                && !postexa_core::rules::is_valid_header_name(&header)
+                && !postexia_core::rules::is_valid_header_name(&header)
             {
                 return Err(UiMessage::detail(
                     "Condition {}: name a header, such as X-Spam-Flag.",
@@ -739,7 +739,7 @@ impl Controller {
                     }
                 }
                 RuleOp::Matches => {
-                    if value.is_empty() || !postexa_core::rules::is_valid_pattern(&value) {
+                    if value.is_empty() || !postexia_core::rules::is_valid_pattern(&value) {
                         return Err(UiMessage::detail(
                             "Condition {}: this isn't a valid regular expression.",
                             number,
@@ -823,7 +823,7 @@ impl Controller {
         }
         if actions
             .iter()
-            .filter(|action| postexa_core::rules::files_away(action))
+            .filter(|action| postexia_core::rules::files_away(action))
             .count()
             > 1
         {

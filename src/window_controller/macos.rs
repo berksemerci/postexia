@@ -1,4 +1,4 @@
-//! Show the window when the user opens Postexa again from the Dock,
+//! Show the window when the user opens Postexia again from the Dock,
 //! Finder or Spotlight.
 //!
 //! macOS does not start a second process for an application that is already
@@ -26,7 +26,7 @@ thread_local! {
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "PostexaReopenHandler"]
+    #[name = "PostexiaReopenHandler"]
     struct ReopenHandler;
 
     impl ReopenHandler {

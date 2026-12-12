@@ -1,6 +1,6 @@
 //! Bounded database work for interactive mail navigation and mutations.
 use super::*;
-use postexa_core::models::{ActionKind, CancelledSend, KeptForSending};
+use postexia_core::models::{ActionKind, CancelledSend, KeptForSending};
 
 #[derive(Clone)]
 struct PageRequest {
@@ -1393,9 +1393,9 @@ mod tests {
     /// notice puts back in Drafts, no longer scheduled.
     #[test]
     fn trash_asks_before_it_cancels_a_scheduled_send() {
-        use postexa_core::accounts::credentials::DevelopmentFileCredentialStore;
-        use postexa_core::db::repo;
-        use postexa_core::models::{
+        use postexia_core::accounts::credentials::DevelopmentFileCredentialStore;
+        use postexia_core::db::repo;
+        use postexia_core::models::{
             AccountSettings, Address, AuthKind, ConnectionSecurity, MailConnectionSettings,
             MailProtocol, Provider, QueueSendArgs, SaveDraftArgs, roles,
         };
@@ -1424,11 +1424,11 @@ mod tests {
         };
         let source = runtime
             .block_on(CoreMailSource::start(
-                postexa_core::config::Paths::for_tests(dir.path()),
+                postexia_core::config::Paths::for_tests(dir.path()),
                 Arc::new(DevelopmentFileCredentialStore::new(
                     dir.path().join("credentials.json"),
                 )),
-                Arc::new(postexa_core::oauth::redirect::LoopbackRedirectBroker::default()),
+                Arc::new(postexia_core::oauth::redirect::LoopbackRedirectBroker::default()),
             ))
             .unwrap();
         let core = source.file_core();

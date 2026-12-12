@@ -7,7 +7,7 @@ mod spelling;
 
 pub(crate) use spelling::spell_checker;
 
-use postexa_core::models::AppIcon;
+use postexia_core::models::AppIcon;
 use std::{
     ffi::{CStr, c_void},
     path::PathBuf,
@@ -17,17 +17,17 @@ use std::{
 unsafe extern "C" {
     fn install_pdf_lifecycle_observers();
     fn install_memory_pressure_observers();
-    fn postexa_reduce_motion() -> bool;
-    fn postexa_watch_reduce_motion();
-    fn postexa_set_app_icon(name: *const std::ffi::c_char);
-    fn postexa_register_background_checks();
-    fn postexa_check_finished(context: *mut c_void, checked: bool);
-    fn postexa_app_is_active() -> bool;
-    fn postexa_background_refresh_state() -> std::ffi::c_int;
-    fn postexa_open_notification_settings();
-    fn postexa_open_app_settings();
-    fn postexa_stay_awake_begin() -> *mut c_void;
-    fn postexa_stay_awake_end(awake: *mut c_void);
+    fn postexia_reduce_motion() -> bool;
+    fn postexia_watch_reduce_motion();
+    fn postexia_set_app_icon(name: *const std::ffi::c_char);
+    fn postexia_register_background_checks();
+    fn postexia_check_finished(context: *mut c_void, checked: bool);
+    fn postexia_app_is_active() -> bool;
+    fn postexia_background_refresh_state() -> std::ffi::c_int;
+    fn postexia_open_notification_settings();
+    fn postexia_open_app_settings();
+    fn postexia_stay_awake_begin() -> *mut c_void;
+    fn postexia_stay_awake_end(awake: *mut c_void);
 }
 
 /// Names this platform to the settings that describe it.
@@ -39,14 +39,14 @@ pub(crate) const CHECKS_SPELLING: bool = true;
 /// Called by PdfPreview.m when the app is backgrounded or under memory
 /// pressure.
 #[unsafe(no_mangle)]
-extern "C" fn postexa_suspend_pdf_preview() {
+extern "C" fn postexia_suspend_pdf_preview() {
     crate::suspend_file_preview();
 }
 
 /// Called by MemoryPressure.m: `critical` for a memory warning, otherwise the
 /// app moved to the background.
 #[unsafe(no_mangle)]
-extern "C" fn postexa_memory_pressure(critical: bool) {
+extern "C" fn postexia_memory_pressure(critical: bool) {
     crate::memory::memory_pressure(if critical {
         crate::memory::MemoryPressure::Critical
     } else {
@@ -65,19 +65,19 @@ pub(crate) fn watch_memory_pressure() {
 pub(crate) fn purge_allocator(_purge: crate::memory::Purge) {}
 
 /// Called by BackgroundChecks.m when iOS starts a check for new mail.
-/// `context` goes back to postexa_check_finished once the check is done; the
-/// returned handle cancels it until postexa_release_check.
+/// `context` goes back to postexia_check_finished once the check is done; the
+/// returned handle cancels it until postexia_release_check.
 #[unsafe(no_mangle)]
-extern "C" fn postexa_check_for_mail(context: *mut c_void) -> *mut c_void {
+extern "C" fn postexia_check_for_mail(context: *mut c_void) -> *mut c_void {
     struct Context(*mut c_void);
     // SAFETY: the Objective-C side's reference to its check object, which it
     // takes back on any thread.
     unsafe impl Send for Context {}
     impl Context {
         fn finish(self, checked: bool) {
-            // SAFETY: the reference postexa_check_for_mail was given, handed
+            // SAFETY: the reference postexia_check_for_mail was given, handed
             // back once.
-            unsafe { postexa_check_finished(self.0, checked) };
+            unsafe { postexia_check_finished(self.0, checked) };
         }
     }
     let context = Context(context);
@@ -87,29 +87,29 @@ extern "C" fn postexa_check_for_mail(context: *mut c_void) -> *mut c_void {
 
 /// Called by BackgroundChecks.m when iOS wants the check's time back.
 #[unsafe(no_mangle)]
-extern "C" fn postexa_cancel_check(check: *mut c_void) {
-    // SAFETY: a handle postexa_check_for_mail returned and not yet released.
+extern "C" fn postexia_cancel_check(check: *mut c_void) {
+    // SAFETY: a handle postexia_check_for_mail returned and not yet released.
     unsafe { &*check.cast::<crate::notifications::BackgroundCheck>() }.cancel();
 }
 
 /// Called by BackgroundChecks.m once nothing can cancel the check any more.
 #[unsafe(no_mangle)]
-extern "C" fn postexa_release_check(check: *mut c_void) {
-    // SAFETY: a handle postexa_check_for_mail returned, released once.
+extern "C" fn postexia_release_check(check: *mut c_void) {
+    // SAFETY: a handle postexia_check_for_mail returned, released once.
     drop(unsafe { Box::from_raw(check.cast::<crate::notifications::BackgroundCheck>()) });
 }
 
 /// Called by BackgroundChecks.m to decide whether to ask iOS for the next
 /// check.
 #[unsafe(no_mangle)]
-extern "C" fn postexa_wants_background_checks() -> bool {
+extern "C" fn postexia_wants_background_checks() -> bool {
     crate::notifications::background_checks_wanted()
 }
 
 /// Called by BackgroundChecks.m on the main thread when the app comes to the
 /// front.
 #[unsafe(no_mangle)]
-extern "C" fn postexa_app_became_active() {
+extern "C" fn postexia_app_became_active() {
     crate::motion::system_changed();
     crate::notifications::app_became_active();
     let _ = slint::invoke_from_event_loop(crate::notifications::ui::came_to_front);
@@ -118,38 +118,38 @@ extern "C" fn postexa_app_became_active() {
 /// Called by BackgroundChecks.m on the main thread when Background App
 /// Refresh or Low Power Mode changes.
 #[unsafe(no_mangle)]
-extern "C" fn postexa_background_refresh_changed() {
+extern "C" fn postexia_background_refresh_changed() {
     let _ = slint::invoke_from_event_loop(crate::notifications::ui::refresh_availability);
 }
 
 /// Settings > Accessibility > Motion > Reduce Motion. Main thread only.
 pub(crate) fn reduce_motion() -> bool {
     // SAFETY: a plain query, made on the main thread like the rest of the UI.
-    unsafe { postexa_reduce_motion() }
+    unsafe { postexia_reduce_motion() }
 }
 
 pub(crate) fn watch_reduce_motion() {
     // SAFETY: installs a NotificationCenter observer that lives for the
     // process. The Objective-C side takes no arguments.
-    unsafe { postexa_watch_reduce_motion() };
+    unsafe { postexia_watch_reduce_motion() };
 }
 
 /// Called by ReduceMotion.m on the main thread when Reduce Motion changes.
 #[unsafe(no_mangle)]
-extern "C" fn postexa_reduce_motion_changed() {
+extern "C" fn postexia_reduce_motion_changed() {
     crate::motion::system_changed();
 }
 
 /// Whether the app is in front of the user. Main thread only.
 pub(crate) fn app_is_active() -> bool {
     // SAFETY: called on the main thread, as the Objective-C side requires.
-    unsafe { postexa_app_is_active() }
+    unsafe { postexia_app_is_active() }
 }
 
 /// Whether iOS checks for new mail in the background now.
 pub(crate) fn background_refresh() -> super::BackgroundRefresh {
     // SAFETY: called on the main thread, as the Objective-C side requires.
-    match unsafe { postexa_background_refresh_state() } {
+    match unsafe { postexia_background_refresh_state() } {
         0 => super::BackgroundRefresh::On,
         2 => super::BackgroundRefresh::LowPower,
         _ => super::BackgroundRefresh::Off,
@@ -165,33 +165,33 @@ unsafe impl Send for Awake {}
 
 impl Drop for Awake {
     fn drop(&mut self) {
-        // SAFETY: the handle postexa_stay_awake_begin returned, ended once.
-        unsafe { postexa_stay_awake_end(self.0) }
+        // SAFETY: the handle postexia_stay_awake_begin returned, ended once.
+        unsafe { postexia_stay_awake_end(self.0) }
     }
 }
 
 /// Keep the app running in the background until the returned guard drops.
 pub(crate) fn stay_awake() -> Awake {
     // SAFETY: UIKit takes background tasks on any thread.
-    Awake(unsafe { postexa_stay_awake_begin() })
+    Awake(unsafe { postexia_stay_awake_begin() })
 }
 
 /// Open the app's notification settings.
 pub(crate) fn open_notification_settings() {
     // SAFETY: opens a system URL on the main queue; no arguments.
-    unsafe { postexa_open_notification_settings() }
+    unsafe { postexia_open_notification_settings() }
 }
 
 /// Open the app's page in Settings, where Background App Refresh is.
 pub(crate) fn open_app_settings() {
     // SAFETY: opens a system URL on the main queue; no arguments.
-    unsafe { postexa_open_app_settings() }
+    unsafe { postexia_open_app_settings() }
 }
 
 /// Build the platform context for the process launcher in src/desktop.rs.
-pub fn launch_context() -> Result<crate::PlatformContext, postexa_core::error::CoreError> {
+pub fn launch_context() -> Result<crate::PlatformContext, postexia_core::error::CoreError> {
     let root = std::env::var_os("HOME").map(PathBuf::from).ok_or_else(|| {
-        postexa_core::error::CoreError::Other(
+        postexia_core::error::CoreError::Other(
             "iOS did not supply the application sandbox.".into(),
         )
     })?;
@@ -199,7 +199,7 @@ pub fn launch_context() -> Result<crate::PlatformContext, postexa_core::error::C
     let authorize = sign_in.clone();
     // SAFETY: on the main thread before the app finishes launching, where iOS
     // takes background task handlers.
-    unsafe { postexa_register_background_checks() };
+    unsafe { postexia_register_background_checks() };
     Ok(crate::PlatformContext {
         // Mail links open in Safari; sign-in pages in a web authentication
         // session that returns the provider's redirect to the app.
@@ -212,9 +212,9 @@ pub fn launch_context() -> Result<crate::PlatformContext, postexa_core::error::C
         app_language: crate::AppLanguage::default(),
         // The app's own, through crate::platform::spell_checker.
         spelling: None,
-        paths: postexa_core::config::Paths::new(
-            root.join("Library/Application Support/Postexa"),
-            root.join("Library/Caches/Postexa"),
+        paths: postexia_core::config::Paths::new(
+            root.join("Library/Application Support/Postexia"),
+            root.join("Library/Caches/Postexia"),
         ),
         documents: Arc::new(documents::IosDocuments),
         credentials: Arc::new(super::keychain::KeychainCredentialStore::new(
@@ -250,7 +250,7 @@ pub(crate) fn lower_current_thread_priority() {
 
 pub(crate) fn install_preview_lifecycle() {
     // SAFETY: PdfPreview.m registers NotificationCenter observers that call
-    // postexa_suspend_pdf_preview; registration has no other preconditions.
+    // postexia_suspend_pdf_preview; registration has no other preconditions.
     unsafe { install_pdf_lifecycle_observers() }
 }
 
@@ -269,7 +269,7 @@ pub(crate) fn show_app_icon(icon: AppIcon) {
     };
     // SAFETY: AppIcon.m copies the NUL-terminated name, or takes NULL for the
     // primary icon, before returning.
-    unsafe { postexa_set_app_icon(name.map_or(std::ptr::null(), CStr::as_ptr)) }
+    unsafe { postexia_set_app_icon(name.map_or(std::ptr::null(), CStr::as_ptr)) }
 }
 
 /// iOS reaches system fonts through the fontique system backend.

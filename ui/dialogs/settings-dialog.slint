@@ -207,7 +207,7 @@ component StorageUsageCard inherits Rectangle {
         width: parent.width - 40px;
         height: max(22px, self.preferred-height);
         text: root.loading && !root.loaded ? @tr("Calculating local storage…")
-            : root.loaded ? @tr("{} used by Postexa", root.total)
+            : root.loaded ? @tr("{} used by Postexia", root.total)
             : root.error == "failed" ? @tr("Storage usage could not be calculated. Try again.")
             : @tr("Open Storage to calculate local usage.");
         color: root.secondary-text;
@@ -309,7 +309,7 @@ component StorageUsageCard inherits Rectangle {
     }
 }
 
-// Paid Postexa services. One that is still planned is previewed without
+// Paid Postexia services. One that is still planned is previewed without
 // implying anything is connected; one that is `available` opens its settings.
 component ServicePreviewCard inherits Rectangle {
     in property <bool> compact: false;
@@ -739,10 +739,10 @@ export component SettingsDialog inherits Rectangle {
     callback load_storage_usage();
     pure callback settings-search-matches(string, string) -> bool;
     callback open-link(string);
-    // Postexa Base services are previewed in the Services page until the
+    // Postexia Base services are previewed in the Services page until the
     // base.example.com integration ships; enabling this exposes sign-in.
-    in property <bool> postexa-services-available: false;
-    callback start_postexa_sign_in();
+    in property <bool> postexia-services-available: false;
+    callback start_postexia_sign_in();
 
     // Whether one of the dialogs at the end of this page is open; keep it in
     // step with them. They cover the whole page, and the window dims around
@@ -913,9 +913,9 @@ export component SettingsDialog inherits Rectangle {
         && (SystemNotifications.availability == "denied" || SystemNotifications.availability == "refused"
             || SystemNotifications.availability == "unavailable");
     private property <string> notifications-blocked-text: SystemNotifications.availability == "denied"
-        ? @tr("Notifications from Postexa are turned off in your system settings.")
+        ? @tr("Notifications from Postexia are turned off in your system settings.")
         : SystemNotifications.availability == "refused"
-        ? @tr("macOS doesn't allow notifications from Postexa where it is now. Move it to the Applications folder, then open it again.")
+        ? @tr("macOS doesn't allow notifications from Postexia where it is now. Move it to the Applications folder, then open it again.")
         : @tr("This system has no notification service running, so notifications can't be shown.");
     private property <bool> notifications-settings-offered: SystemNotifications.availability == "denied"
         && SystemNotifications.settings-openable;
@@ -929,15 +929,15 @@ export component SettingsDialog inherits Rectangle {
         && (root.notifications_enabled || root.unread_badge_enabled) && !root.notifications-blocked;
     private property <string> background-checks-text: AppIcon.platform == "android"
         ? (SystemNotifications.background-checks == "off"
-            ? @tr("Android restricts Postexa in the background, so new mail shows up only while the app is open.")
+            ? @tr("Android restricts Postexia in the background, so new mail shows up only while the app is open.")
             : SystemNotifications.background-checks == "low-power"
-            ? @tr("Battery Saver pauses checking for new mail while Postexa is in the background.")
-            : @tr("Postexa checks for new mail about every 15 minutes in the background, and less often while your phone is idle."))
+            ? @tr("Battery Saver pauses checking for new mail while Postexia is in the background.")
+            : @tr("Postexia checks for new mail about every 15 minutes in the background, and less often while your phone is idle."))
         : SystemNotifications.background-checks == "off"
-        ? @tr("Background App Refresh is off for Postexa, so new mail shows up only while the app is open.")
+        ? @tr("Background App Refresh is off for Postexia, so new mail shows up only while the app is open.")
         : SystemNotifications.background-checks == "low-power"
-        ? @tr("Low Power Mode pauses checking for new mail while Postexa is in the background.")
-        : @tr("iOS decides how often Postexa checks for new mail in the background, so notifications can arrive late.");
+        ? @tr("Low Power Mode pauses checking for new mail while Postexia is in the background.")
+        : @tr("iOS decides how often Postexia checks for new mail in the background, so notifications can arrive late.");
     private property <int> language-index: root.language_mode == "en" ? 1
         : root.language_mode == "es" ? 2
         : root.language_mode == "tr" ? 3
@@ -999,8 +999,8 @@ export component SettingsDialog inherits Rectangle {
             : section == "Agents"
             ? @tr("ai agents assistant local model llm mcp model context protocol automation connected apps access activity")
             : section == "Services"
-            ? @tr("services postexa base account sign in subscription paid sync devices business email custom domain mailbox")
-            : @tr("about version credits contributors license postexa") + " " + @tr("Privacy policy")
+            ? @tr("services postexia base account sign in subscription paid sync devices business email custom domain mailbox")
+            : @tr("about version credits contributors license postexia") + " " + @tr("Privacy policy")
                 + (root.privacy-consent-withdrawable ? " " + @tr("Withdraw consent…") : "");
         return root.settings-search-matches(terms, root.settings-search-query);
     }
@@ -1750,7 +1750,7 @@ export component SettingsDialog inherits Rectangle {
                                     SettingsSelectRow {
                                         compact: root.compact;
                                         title: @tr("Display language");
-                                        description: root.language_mode == "system" ? @tr("Follow your device language when a translation is available.") : @tr("Choose the language used throughout Postexa.");
+                                        description: root.language_mode == "system" ? @tr("Follow your device language when a translation is available.") : @tr("Choose the language used throughout Postexia.");
                                         choices: root.language-options;
                                         selected-index: root.language-index;
                                         title-color: root.body-text;
@@ -2091,8 +2091,8 @@ export component SettingsDialog inherits Rectangle {
                                     VerticalBox {
                                         spacing: 5px;
                                         tray-title := Text { height: max(20px, self.preferred-height); text: root.tray_supported ? @tr("Keep running in system tray") : @tr("Keep running in the background"); color: root.heading; font-size: TypeScale.subtitle; font-weight: 700; }
-                                        tray-description := Text { height: max(17px, self.preferred-height); text: @tr("Closing the window hides Postexa while mail continues syncing."); color: root.faint-text; font-size: TypeScale.secondary; wrap: word-wrap; }
-                                        tray-note := Text { height: max(16px, self.preferred-height); text: root.tray_supported ? @tr("Disabled by default; Quit from the tray menu stops the app.") : @tr("Disabled by default; open Postexa again to bring its window back."); color: root.faint-text; font-size: TypeScale.caption; wrap: word-wrap; }
+                                        tray-description := Text { height: max(17px, self.preferred-height); text: @tr("Closing the window hides Postexia while mail continues syncing."); color: root.faint-text; font-size: TypeScale.secondary; wrap: word-wrap; }
+                                        tray-note := Text { height: max(16px, self.preferred-height); text: root.tray_supported ? @tr("Disabled by default; Quit from the tray menu stops the app.") : @tr("Disabled by default; open Postexia again to bring its window back."); color: root.faint-text; font-size: TypeScale.caption; wrap: word-wrap; }
                                     }
                                     Rectangle { horizontal-stretch: 1; }
                                     Switch {
@@ -2119,7 +2119,7 @@ export component SettingsDialog inherits Rectangle {
                                     VerticalBox {
                                         spacing: 5px;
                                         login-title := Text { height: max(20px, self.preferred-height); text: @tr("Start automatically"); color: root.heading; font-size: TypeScale.subtitle; font-weight: 700; }
-                                        login-description := Text { height: max(17px, self.preferred-height); text: !root.close_to_tray ? @tr("Opens Postexa when you sign in.") : root.tray_supported ? @tr("Starts Postexa in the system tray when you sign in.") : @tr("Starts Postexa in the background when you sign in."); color: root.faint-text; font-size: TypeScale.secondary; wrap: word-wrap; }
+                                        login-description := Text { height: max(17px, self.preferred-height); text: !root.close_to_tray ? @tr("Opens Postexia when you sign in.") : root.tray_supported ? @tr("Starts Postexia in the system tray when you sign in.") : @tr("Starts Postexia in the background when you sign in."); color: root.faint-text; font-size: TypeScale.secondary; wrap: word-wrap; }
                                         login-note := Text { height: max(16px, self.preferred-height); text: @tr("Disabled by default; also listed in your system's startup apps."); color: root.faint-text; font-size: TypeScale.caption; wrap: word-wrap; }
                                     }
                                     Rectangle { horizontal-stretch: 1; }
@@ -2149,17 +2149,17 @@ export component SettingsDialog inherits Rectangle {
                                         mailto-title := Text { height: max(20px, self.preferred-height); text: @tr("Default email app"); color: root.heading; font-size: TypeScale.subtitle; font-weight: 700; }
                                         mailto-description := Text {
                                             height: max(17px, self.preferred-height);
-                                            text: DefaultEmailApp.status == "default" ? @tr("Email links in browsers and other apps open in Postexa.")
-                                                : DefaultEmailApp.status == "system-settings" ? @tr("To open email links from browsers and other apps here, choose Postexa for email in your system's default apps.")
-                                                : DefaultEmailApp.status == "not-installed" ? @tr("Add Postexa to your applications menu to open email links from browsers and other apps here.")
-                                                : @tr("Open email links from browsers and other apps in Postexa.");
+                                            text: DefaultEmailApp.status == "default" ? @tr("Email links in browsers and other apps open in Postexia.")
+                                                : DefaultEmailApp.status == "system-settings" ? @tr("To open email links from browsers and other apps here, choose Postexia for email in your system's default apps.")
+                                                : DefaultEmailApp.status == "not-installed" ? @tr("Add Postexia to your applications menu to open email links from browsers and other apps here.")
+                                                : @tr("Open email links from browsers and other apps in Postexia.");
                                             color: root.faint-text;
                                             font-size: TypeScale.secondary;
                                             wrap: word-wrap;
                                         }
                                         mailto-note := Text {
                                             height: max(16px, self.preferred-height);
-                                            text: DefaultEmailApp.status == "not-default" && AppIcon.platform == "windows" ? @tr("Opens Default apps in Windows Settings, where you choose Postexa.")
+                                            text: DefaultEmailApp.status == "not-default" && AppIcon.platform == "windows" ? @tr("Opens Default apps in Windows Settings, where you choose Postexia.")
                                                 : DefaultEmailApp.status == "not-default" && AppIcon.platform == "macos" ? @tr("macOS asks you to confirm the change.")
                                                 : DefaultEmailApp.status == "not-installed" ? @tr("Run the AppImage with --integrate, or add it with your AppImage manager.")
                                                 : @tr("Links fill in a new message for you to review; files are never attached from them.");
@@ -2265,7 +2265,7 @@ export component SettingsDialog inherits Rectangle {
                                     SettingsSelectRow {
                                         compact: root.compact;
                                         title: @tr("Renderer");
-                                        description: RendererSettings.gpu-supported ? @tr("Changes take effect after restarting Postexa.") : @tr("GPU mode is unavailable in this build.");
+                                        description: RendererSettings.gpu-supported ? @tr("Changes take effect after restarting Postexia.") : @tr("GPU mode is unavailable in this build.");
                                         choices: RendererSettings.gpu-supported ? [@tr("CPU — Low Memory"), @tr("GPU — WGPU")] : [@tr("CPU — Low Memory")];
                                         selected-index: RendererSettings.gpu-supported && RendererSettings.preferred == "gpu" ? 1 : 0;
                                         title-color: root.body-text;
@@ -2531,7 +2531,7 @@ export component SettingsDialog inherits Rectangle {
                                     Text { text: @tr("Blocked senders"); color: root.heading; font-size: TypeScale.subtitle; font-weight: 700; wrap: word-wrap; }
                                     Text {
                                         height: self.preferred-height;
-                                        text: @tr("Their mail goes to Spam when Postexa receives it. Block a sender from the menu of one of their messages.");
+                                        text: @tr("Their mail goes to Spam when Postexia receives it. Block a sender from the menu of one of their messages.");
                                         color: root.faint-text;
                                         font-size: TypeScale.caption;
                                         wrap: word-wrap;
@@ -2649,7 +2649,7 @@ export component SettingsDialog inherits Rectangle {
                             SettingsPageTitle { label: @tr("Rules"); title-color: root.title-color; }
                             Text {
                                 height: max(root.compact ? 86px : 51px, self.preferred-height);
-                                text: @tr("Rules sort new mail as it arrives in an Inbox, trying them from the top. Where the server can run a rule, it does, so the rule works while Postexa is closed. Other rules run while Postexa is open.");
+                                text: @tr("Rules sort new mail as it arrives in an Inbox, trying them from the top. Where the server can run a rule, it does, so the rule works while Postexia is closed. Other rules run while Postexia is open.");
                                 color: root.secondary-text;
                                 font-size: TypeScale.secondary;
                                 wrap: word-wrap;
@@ -2667,18 +2667,18 @@ export component SettingsDialog inherits Rectangle {
                                         col: 0;
                                         horizontal-stretch: 1;
                                         vertical-alignment: center;
-                                        text: notice.kind == "run-before" ? @tr("The server for {} runs your filter script “{}”. Postexa can run its rules there too, before that script, so they work while Postexa is closed.", notice.account, notice.detail)
-                                            : notice.kind == "others" && notice.has-rules ? @tr("The server for {} runs rules saved on another device, so the rules here run while Postexa is open.", notice.account)
+                                        text: notice.kind == "run-before" ? @tr("The server for {} runs your filter script “{}”. Postexia can run its rules there too, before that script, so they work while Postexia is closed.", notice.account, notice.detail)
+                                            : notice.kind == "others" && notice.has-rules ? @tr("The server for {} runs rules saved on another device, so the rules here run while Postexia is open.", notice.account)
                                             : notice.kind == "others" ? @tr("The server for {} runs rules saved on another device.", notice.account)
-                                            : notice.kind == "edited" ? @tr("The script Postexa keeps on the server for {} was changed elsewhere, so the rules here run while Postexa is open.", notice.account)
-                                            : notice.kind == "allow" && notice.detail == "google" && !notice.has-rules ? @tr("Gmail still runs filters Postexa put there for {}. Google asks you to let Postexa change Gmail settings again, so it can remove them.", notice.account)
-                                            : notice.kind == "allow" && !notice.has-rules ? @tr("Outlook still runs inbox rules Postexa put there for {}. Microsoft asks you to let Postexa change Outlook settings again, so it can remove them.", notice.account)
-                                            : notice.kind == "allow" && notice.detail == "google" ? @tr("Gmail can run some of these rules for {}, so they work while Postexa is closed. Google asks you to let Postexa change Gmail settings first.", notice.account)
-                                            : notice.kind == "allow" ? @tr("Outlook can run some of these rules for {}, so they work while Postexa is closed. Microsoft asks you to let Postexa change Outlook settings and see your folders first.", notice.account)
-                                            : notice.kind == "changed" && notice.has-rules ? @tr("The rules Postexa put on the server for {} were changed elsewhere, so the rules here run while Postexa is open.", notice.account)
-                                            : notice.kind == "changed" ? @tr("The rules Postexa put on the server for {} were changed elsewhere.", notice.account)
-                                            : notice.kind == "alongside" && notice.detail == "google" ? @tr("Your own Gmail filters for {} move some mail out of the Inbox. Postexa can run its rules on Gmail too, so they work while it's closed, but Gmail would then run them on that mail as well.", notice.account)
-                                            : notice.kind == "alongside" ? @tr("Your own Outlook rules for {} move some mail without stopping the rules after them. Postexa can run its rules on Outlook too, so they work while it's closed, but Outlook would then run them on that mail as well.", notice.account)
+                                            : notice.kind == "edited" ? @tr("The script Postexia keeps on the server for {} was changed elsewhere, so the rules here run while Postexia is open.", notice.account)
+                                            : notice.kind == "allow" && notice.detail == "google" && !notice.has-rules ? @tr("Gmail still runs filters Postexia put there for {}. Google asks you to let Postexia change Gmail settings again, so it can remove them.", notice.account)
+                                            : notice.kind == "allow" && !notice.has-rules ? @tr("Outlook still runs inbox rules Postexia put there for {}. Microsoft asks you to let Postexia change Outlook settings again, so it can remove them.", notice.account)
+                                            : notice.kind == "allow" && notice.detail == "google" ? @tr("Gmail can run some of these rules for {}, so they work while Postexia is closed. Google asks you to let Postexia change Gmail settings first.", notice.account)
+                                            : notice.kind == "allow" ? @tr("Outlook can run some of these rules for {}, so they work while Postexia is closed. Microsoft asks you to let Postexia change Outlook settings and see your folders first.", notice.account)
+                                            : notice.kind == "changed" && notice.has-rules ? @tr("The rules Postexia put on the server for {} were changed elsewhere, so the rules here run while Postexia is open.", notice.account)
+                                            : notice.kind == "changed" ? @tr("The rules Postexia put on the server for {} were changed elsewhere.", notice.account)
+                                            : notice.kind == "alongside" && notice.detail == "google" ? @tr("Your own Gmail filters for {} move some mail out of the Inbox. Postexia can run its rules on Gmail too, so they work while it's closed, but Gmail would then run them on that mail as well.", notice.account)
+                                            : notice.kind == "alongside" ? @tr("Your own Outlook rules for {} move some mail without stopping the rules after them. Postexia can run its rules on Outlook too, so they work while it's closed, but Outlook would then run them on that mail as well.", notice.account)
                                             : @tr("The rules couldn't go to the server for {}. {}", notice.account, notice.detail);
                                         color: root.body-text;
                                         font-size: TypeScale.secondary;
@@ -2871,7 +2871,7 @@ export component SettingsDialog inherits Rectangle {
                             }
                             Text {
                                 height: max(root.compact ? 52px : 34px, self.preferred-height);
-                                text: @tr("Postexa empties them while it's open, counting from when mail went into each folder. Gmail and Outlook.com empty both after 30 days themselves.");
+                                text: @tr("Postexia empties them while it's open, counting from when mail went into each folder. Gmail and Outlook.com empty both after 30 days themselves.");
                                 color: root.secondary-text;
                                 font-size: TypeScale.secondary;
                                 wrap: word-wrap;
@@ -3463,7 +3463,7 @@ export component SettingsDialog inherits Rectangle {
                                                 control-shift: drop-target.switch-shift;
                                                 description: account.check_interval == "manual"
                                                     ? @tr("Off while the account checks only when you ask.")
-                                                    : @tr("The server tells Postexa of new mail as soon as it arrives.");
+                                                    : @tr("The server tells Postexia of new mail as soon as it arrives.");
                                                 checked: account.push && account.check_interval != "manual";
                                                 enabled: account.check_interval != "manual";
                                                 title-color: root.body-text;
@@ -3492,8 +3492,8 @@ export component SettingsDialog inherits Rectangle {
                                                 compact: root.compact;
                                                 title: @tr("Sent copies");
                                                 compact-description-height: 51px;
-                                                description: @tr("Choose who saves sent mail. Use Postexa if your server does not save a copy.");
-                                                choices: [@tr("Provider default"), @tr("Server saves a copy"), @tr("Postexa saves a copy")];
+                                                description: @tr("Choose who saves sent mail. Use Postexia if your server does not save a copy.");
+                                                choices: [@tr("Provider default"), @tr("Server saves a copy"), @tr("Postexia saves a copy")];
                                                 selected-index: account.sent_copy_policy == "server" ? 1 : account.sent_copy_policy == "client" ? 2 : 0;
                                                 title-color: root.body-text;
                                                 description-color: root.faint-text;
@@ -3560,7 +3560,7 @@ export component SettingsDialog inherits Rectangle {
                                                 compact-description-height: 51px;
                                                 description: account.keep_on_server == "untilDeleted" ? @tr("Mail you delete here is removed from the server too.")
                                                     : account.keep_on_server == "untilDownloaded" ? @tr("Mail is removed from the server once it's on this device.")
-                                                    : account.keep_on_server == "always" ? @tr("Postexa never removes mail from the server.")
+                                                    : account.keep_on_server == "always" ? @tr("Postexia never removes mail from the server.")
                                                     : @tr("Mail is removed after this time, or once deleted here.");
                                                 choices: root.keep-on-server-options;
                                                 selected-index: root.keep-on-server-index(account.keep_on_server);
@@ -3876,7 +3876,7 @@ export component SettingsDialog inherits Rectangle {
                             SettingsPageTitle { label: @tr("Storage"); title-color: root.title-color; }
                             Text {
                                 height: max(root.compact ? 34px : 20px, self.preferred-height);
-                                text: @tr("See what Postexa stores locally and manage the data on this device.");
+                                text: @tr("See what Postexia stores locally and manage the data on this device.");
                                 color: root.secondary-text;
                                 font-size: TypeScale.secondary;
                                 vertical-alignment: center;
@@ -3965,7 +3965,7 @@ export component SettingsDialog inherits Rectangle {
                         content-width: self.visible-width;
                         VerticalBox { x: root.compact ? 16px : max(24px, (notifications-scroll.visible-width - 920px) / 2); width: root.compact ? notifications-scroll.visible-width - 32px : min(920px, notifications-scroll.visible-width - 48px); padding-top: root.compact ? LayoutMetrics.compact-header-height + 16px : 28px; padding-bottom: 32px; spacing: 10px;
                             SettingsPageTitle { label: @tr("Notifications"); title-color: root.title-color; }
-                            Text { height: max(20px, self.preferred-height); text: @tr("Choose how Postexa gets your attention."); color: root.secondary-text; font-size: TypeScale.secondary; vertical-alignment: center; wrap: word-wrap; }
+                            Text { height: max(20px, self.preferred-height); text: @tr("Choose how Postexia gets your attention."); color: root.secondary-text; font-size: TypeScale.secondary; vertical-alignment: center; wrap: word-wrap; }
                             Rectangle {
                                 height: max(root.compact ? 228px : 152px, self.preferred-height);
                                 vertical-stretch: 0;
@@ -4163,7 +4163,7 @@ export component SettingsDialog inherits Rectangle {
                                 ShortcutRow { title: @tr("Go to last tab"); keys: [Shortcuts.last-tab]; title-color: root.body-text; separator-color: root.faint-text; }
                             }
                             if WindowChrome.platform == "linux" : ShortcutSection { vertical-stretch: 0; title: @tr("General"); surface: root.surface; card-border-color: root.border-subtle; heading: root.heading;
-                                ShortcutRow { title: @tr("Quit Postexa"); keys: [Shortcuts.quit]; title-color: root.body-text; separator-color: root.faint-text; }
+                                ShortcutRow { title: @tr("Quit Postexia"); keys: [Shortcuts.quit]; title-color: root.body-text; separator-color: root.faint-text; }
                             }
                         }
                     }
@@ -4210,29 +4210,29 @@ export component SettingsDialog inherits Rectangle {
                             spacing: 12px;
 
                             SettingsPageTitle { label: @tr("Services"); title-color: root.title-color; }
-                            Text { height: max(root.compact ? 34px : 17px, self.preferred-height); text: @tr("Optional paid services from Postexa. Postexa stays free and works without them."); color: root.secondary-text; font-size: TypeScale.secondary; vertical-alignment: center; wrap: word-wrap; }
+                            Text { height: max(root.compact ? 34px : 17px, self.preferred-height); text: @tr("Optional paid services from Postexia. Postexia stays free and works without them."); color: root.secondary-text; font-size: TypeScale.secondary; vertical-alignment: center; wrap: word-wrap; }
 
                             Rectangle {
                                 height: account-note.y + account-note.height + (root.compact ? 70px : 22px);
                                 vertical-stretch: 0;
-                                account-card := SettingsCard { title: @tr("Postexa account"); description: @tr("Not signed in"); surface: root.surface; card-border-color: root.border-subtle; heading: root.heading; secondary-text: root.faint-text; }
+                                account-card := SettingsCard { title: @tr("Postexia account"); description: @tr("Not signed in"); surface: root.surface; card-border-color: root.border-subtle; heading: root.heading; secondary-text: root.faint-text; }
                                 Image { x: 20px; y: account-note.y + (account-note.height - self.height) / 2; width: LayoutMetrics.icon-size; height: LayoutMetrics.icon-size; source: @image-url("../icons/lucide/outline/lock.svg"); colorize: root.accent; image-fit: contain; accessible-role: none; }
-                                account-note := Text { x: 48px; y: account-card.content-y + 14px; width: root.compact ? parent.width - 68px : sign-in-button.x - 70px; height: max(root.compact ? 68px : 42px, self.preferred-height); text: @tr("A Postexa account is only needed for business email. Learn more at github.com/berksemerci/postexa."); color: root.secondary-text; font-size: TypeScale.caption; wrap: word-wrap; vertical-alignment: center; }
+                                account-note := Text { x: 48px; y: account-card.content-y + 14px; width: root.compact ? parent.width - 68px : sign-in-button.x - 70px; height: max(root.compact ? 68px : 42px, self.preferred-height); text: @tr("A Postexia account is only needed for business email. Learn more at github.com/berksemerci/postexia."); color: root.secondary-text; font-size: TypeScale.caption; wrap: word-wrap; vertical-alignment: center; }
                                 // Phones say sign-in is coming in a line of text that can wrap,
                                 // since the disabled button can't fit the label in some languages.
                                 sign-in-button := Button {
-                                    visible: !root.compact || root.postexa-services-available;
+                                    visible: !root.compact || root.postexia-services-available;
                                     x: root.compact ? 20px : parent.width - self.width - 20px;
                                     y: root.compact ? account-note.y + account-note.height + 18px : account-note.y + (account-note.height - self.height) / 2;
                                     width: root.compact ? parent.width - 40px : max(210px, self.content-width);
-                                    text: root.postexa-services-available ? @tr("Sign in with Postexa") : @tr("Sign-in coming soon");
+                                    text: root.postexia-services-available ? @tr("Sign in with Postexia") : @tr("Sign-in coming soon");
                                     icon: @image-url("../icons/lucide/outline/browser.svg");
                                     has-icon: true;
-                                    primary: root.postexa-services-available;
-                                    enabled: root.postexa-services-available;
-                                    clicked => { root.start_postexa_sign_in(); }
+                                    primary: root.postexia-services-available;
+                                    enabled: root.postexia-services-available;
+                                    clicked => { root.start_postexia_sign_in(); }
                                 }
-                                if root.compact && !root.postexa-services-available : Text {
+                                if root.compact && !root.postexia-services-available : Text {
                                     x: 20px;
                                     y: account-note.y + account-note.height + 18px;
                                     width: parent.width - 40px;
@@ -4251,11 +4251,11 @@ export component SettingsDialog inherits Rectangle {
                                 icon: @image-url("../icons/lucide/filled/building.svg");
                                 title: @tr("Business email");
                                 tagline: @tr("Mailboxes on your own domain");
-                                description: @tr("Professional addresses such as you@yourcompany.com, hosted by Postexa.");
+                                description: @tr("Professional addresses such as you@yourcompany.com, hosted by Postexia.");
                                 features: [
                                     @tr("Connect a domain you already own"),
                                     @tr("Create and manage mailboxes for your team"),
-                                    @tr("New mailboxes appear in Postexa automatically"),
+                                    @tr("New mailboxes appear in Postexia automatically"),
                                 ];
                                 note: @tr("Billed per mailbox.");
                                 surface: root.surface;
@@ -4266,10 +4266,10 @@ export component SettingsDialog inherits Rectangle {
                                 faint-text: root.faint-text;
                                 accent: ServiceIconPalette.business;
                                 accent-soft: ServiceIconPalette.business.with-alpha(AppTheme.dark ? 0.16 : 0.10);
-                                learn-more => { root.open-link("https://github.com/berksemerci/postexa"); }
+                                learn-more => { root.open-link("https://github.com/berksemerci/postexia"); }
                             }
 
-                            Text { height: max(root.compact ? 34px : 17px, self.preferred-height); text: @tr("Plans and prices will be announced on github.com/berksemerci/postexa."); color: root.faint-text; font-size: TypeScale.caption; vertical-alignment: center; wrap: word-wrap; }
+                            Text { height: max(root.compact ? 34px : 17px, self.preferred-height); text: @tr("Plans and prices will be announced on github.com/berksemerci/postexia."); color: root.faint-text; font-size: TypeScale.caption; vertical-alignment: center; wrap: word-wrap; }
                         }
                     }
 
@@ -4287,7 +4287,7 @@ export component SettingsDialog inherits Rectangle {
                             spacing: 14px;
 
                             SettingsPageTitle { label: @tr("About"); title-color: root.title-color; }
-                            Text { height: max(root.compact ? 34px : 17px, self.preferred-height); text: @tr("Postexa, its makers, and its community."); color: root.secondary-text; font-size: TypeScale.secondary; vertical-alignment: center; wrap: word-wrap; }
+                            Text { height: max(root.compact ? 34px : 17px, self.preferred-height); text: @tr("Postexia, its makers, and its community."); color: root.secondary-text; font-size: TypeScale.secondary; vertical-alignment: center; wrap: word-wrap; }
 
                             Rectangle {
                                 height: about-version.y + about-version.height + (root.compact ? 31px : 18px);
@@ -4303,14 +4303,14 @@ export component SettingsDialog inherits Rectangle {
                                     height: 62px;
                                     source: AppIcon.logo(AppIcon.variant);
                                     image-fit: contain;
-                                    accessible-label: @tr("Postexa logo");
+                                    accessible-label: @tr("Postexia logo");
                                 }
                                 about-name := Text {
                                     x: 20px;
                                     y: 104px;
                                     width: parent.width - 40px;
                                     height: max(28px, self.preferred-height);
-                                    text: @tr("Postexa");
+                                    text: @tr("Postexia");
                                     color: root.title-color;
                                     font-size: TypeScale.display-large;
                                     font-weight: 600;
@@ -4346,7 +4346,7 @@ export component SettingsDialog inherits Rectangle {
                             Rectangle {
                                 height: credits-links.y + credits-links.height + 10px;
                                 vertical-stretch: 0;
-                                credits-card := SettingsCard { title: @tr("Credits"); description: @tr("Based on Flectar Mail. Postexa is not produced, sponsored or supported by Flectar."); surface: root.surface; card-border-color: root.border-subtle; heading: root.heading; secondary-text: root.faint-text; }
+                                credits-card := SettingsCard { title: @tr("Credits"); description: @tr("Based on Flectar Mail. Postexia is not produced, sponsored or supported by Flectar."); surface: root.surface; card-border-color: root.border-subtle; heading: root.heading; secondary-text: root.faint-text; }
                                 credits-links := VerticalBox {
                                     x: 20px;
                                     y: credits-card.content-y + 8px;
@@ -4355,15 +4355,15 @@ export component SettingsDialog inherits Rectangle {
                                     padding-bottom: 0px;
                                     spacing: 0px;
                                     SettingsLinkRow {
-                                        text: @tr("Postexa");
+                                        text: @tr("Postexia");
                                         description: @tr("Source code on GitHub");
-                                        icon: @image-url("../../resources/app-icon/postexa-masked.svg");
+                                        icon: @image-url("../../resources/app-icon/postexia-masked.svg");
                                         colorize-icon: false;
                                         accent: root.accent;
                                         body-text: root.body-text;
                                         muted-text: root.faint-text;
                                         hover-background: root.accent-soft;
-                                        clicked => { root.open-link("https://github.com/berksemerci/postexa"); }
+                                        clicked => { root.open-link("https://github.com/berksemerci/postexia"); }
                                     }
                                     SettingsLinkRow {
                                         text: @tr("Open-source contributors");
@@ -4373,7 +4373,7 @@ export component SettingsDialog inherits Rectangle {
                                         body-text: root.body-text;
                                         muted-text: root.faint-text;
                                         hover-background: root.accent-soft;
-                                        clicked => { root.open-link("https://github.com/berksemerci/postexa/graphs/contributors"); }
+                                        clicked => { root.open-link("https://github.com/berksemerci/postexia/graphs/contributors"); }
                                     }
                                 }
                             }
@@ -4381,7 +4381,7 @@ export component SettingsDialog inherits Rectangle {
                             Rectangle {
                                 height: privacy-links.y + privacy-links.height + 10px;
                                 vertical-stretch: 0;
-                                privacy-card := SettingsCard { title: @tr("Privacy"); description: @tr("How Postexa handles your data."); surface: root.surface; card-border-color: root.border-subtle; heading: root.heading; secondary-text: root.faint-text; }
+                                privacy-card := SettingsCard { title: @tr("Privacy"); description: @tr("How Postexia handles your data."); surface: root.surface; card-border-color: root.border-subtle; heading: root.heading; secondary-text: root.faint-text; }
                                 privacy-links := VerticalBox {
                                     x: 20px;
                                     y: privacy-card.content-y + 8px;
@@ -4403,7 +4403,7 @@ export component SettingsDialog inherits Rectangle {
                                     if root.privacy-consent-withdrawable : Rectangle {
                                         height: root.compact ? withdraw-button.y + withdraw-button.height + 8px : max(withdraw-note.y + withdraw-note.height, withdraw-button.y + withdraw-button.height) + 8px;
                                         Image { x: 10px; y: withdraw-note.y + (withdraw-note.height - self.height) / 2; width: LayoutMetrics.icon-size; height: LayoutMetrics.icon-size; source: @image-url("../icons/lucide/outline/check-circle.svg"); colorize: root.accent; image-fit: contain; accessible-role: none; }
-                                        withdraw-note := Text { x: 48px; y: 10px; width: root.compact ? parent.width - 48px : withdraw-button.x - 68px; height: max(42px, self.preferred-height); text: @tr("You agreed to this policy when you started Postexa. Withdrawing consent closes the app until you agree again."); color: root.secondary-text; font-size: TypeScale.caption; wrap: word-wrap; vertical-alignment: center; }
+                                        withdraw-note := Text { x: 48px; y: 10px; width: root.compact ? parent.width - 48px : withdraw-button.x - 68px; height: max(42px, self.preferred-height); text: @tr("You agreed to this policy when you started Postexia. Withdrawing consent closes the app until you agree again."); color: root.secondary-text; font-size: TypeScale.caption; wrap: word-wrap; vertical-alignment: center; }
                                         withdraw-button := Button { x: root.compact ? 0px : parent.width - self.width; y: root.compact ? withdraw-note.y + withdraw-note.height + 12px : withdraw-note.y + (withdraw-note.height - self.height) / 2; width: root.compact ? parent.width : max(170px, self.content-width); text: @tr("Withdraw consent…"); clicked => { root.withdraw_privacy_confirmation = true; } }
                                     }
                                 }
@@ -4411,7 +4411,7 @@ export component SettingsDialog inherits Rectangle {
 
                             Rectangle {
                                 height: license-notice.y + license-notice.height + (root.compact ? 50px : 38px);
-                                license-card := SettingsCard { title: @tr("License"); description: root.compact ? @tr("AGPL-3.0-only.") : @tr("Postexa is released under the GNU Affero General Public License v3.0 only."); surface: root.surface; card-border-color: root.border-subtle; heading: root.heading; secondary-text: root.faint-text; }
+                                license-card := SettingsCard { title: @tr("License"); description: root.compact ? @tr("AGPL-3.0-only.") : @tr("Postexia is released under the GNU Affero General Public License v3.0 only."); surface: root.surface; card-border-color: root.border-subtle; heading: root.heading; secondary-text: root.faint-text; }
                                 license-notice := Text {
                                     x: 20px;
                                     y: license-card.content-y + 18px;
@@ -5285,7 +5285,7 @@ export component SettingsDialog inherits Rectangle {
             height: parent.height;
             open <=> root.delete_data_confirmation;
             title: @tr("Delete all local data?");
-            description: @tr("This removes every account, downloaded message, calendar, contact, preference, and credential stored by Postexa on this device.");
+            description: @tr("This removes every account, downloaded message, calendar, contact, preference, and credential stored by Postexia on this device.");
             detail: LocalMailUi.account-id >= 0
                 ? @tr("Mail on this device and the mail of any POP3 account are stored only here and will be deleted. Mail and events on Gmail, Outlook, and IMAP servers will not be deleted.")
                 : root.has_device_mail
@@ -5311,7 +5311,7 @@ export component SettingsDialog inherits Rectangle {
             height: parent.height;
             open <=> root.withdraw_privacy_confirmation;
             title: @tr("Withdraw privacy consent?");
-            description: @tr("Postexa will stop and show the privacy consent screen the next time you open it.");
+            description: @tr("Postexia will stop and show the privacy consent screen the next time you open it.");
             detail: @tr("Your local mail and settings stay on this device. You can delete them on the Storage page in Settings.");
             confirm-label: @tr("Withdraw consent");
             cancel-label: @tr("Cancel");

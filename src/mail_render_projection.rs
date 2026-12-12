@@ -191,7 +191,7 @@ pub(super) fn message_details(email: &MailMessage) -> MessageDetails {
             None => address.into(),
         }
     };
-    let lines = |people: &[postexa_core::models::Address]| {
+    let lines = |people: &[postexia_core::models::Address]| {
         ModelRc::new(VecModel::from(
             people
                 .iter()

@@ -1,6 +1,6 @@
 use base64::Engine;
-use postexa::postexa_core::accounts::credentials::{CredentialStore, Slot};
-use postexa::postexa_core::error::{CoreError, Result};
+use postexia::postexia_core::accounts::credentials::{CredentialStore, Slot};
+use postexia::postexia_core::error::{CoreError, Result};
 use jni::{
     JNIEnv, JavaVM,
     objects::{JByteArray, JObject, JValue},
@@ -13,7 +13,7 @@ use std::{
     sync::Mutex,
 };
 
-const KEY_ALIAS: &str = "io.github.berksemerci.postexa.credentials.v1";
+const KEY_ALIAS: &str = "io.github.berksemerci.postexia.credentials.v1";
 const FORMAT_PREFIX: &str = "v1";
 const MAX_CREDENTIAL_FILE_BYTES: u64 = 1024 * 1024;
 

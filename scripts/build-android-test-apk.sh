@@ -59,11 +59,11 @@ export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$toolchain/aarch64-linux-andro
 
 # Local development may generate its own key; these APKs are never published.
 data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
-keystore_dir="$data_home/postexa/android"
-keystore="${POSTEXA_ANDROID_TEST_KEYSTORE:-$keystore_dir/test-signing.keystore}"
+keystore_dir="$data_home/postexia/android"
+keystore="${POSTEXIA_ANDROID_TEST_KEYSTORE:-$keystore_dir/test-signing.keystore}"
 mkdir -p "$keystore_dir"
 
-if [[ -n "${POSTEXA_ANDROID_TEST_KEYSTORE:-}" && ! -f "$keystore" ]]; then
+if [[ -n "${POSTEXIA_ANDROID_TEST_KEYSTORE:-}" && ! -f "$keystore" ]]; then
   printf 'Configured Android test keystore does not exist: %s\n' "$keystore" >&2
   exit 1
 fi
@@ -76,7 +76,7 @@ if [[ ! -f "$keystore" ]]; then
     -storepass android \
     -alias androiddebugkey \
     -keypass android \
-    -dname 'CN=Postexa Test,O=Android,C=US' \
+    -dname 'CN=Postexia Test,O=Android,C=US' \
     -keyalg RSA \
     -keysize 2048 \
     -validity 10000
@@ -92,17 +92,17 @@ cargo build \
   --release \
   --lib
 
-native_lib="$target_dir/aarch64-linux-android/release/libpostexa_android.so"
+native_lib="$target_dir/aarch64-linux-android/release/libpostexia_android.so"
 jni_dir="$target_dir/android/gradle-jni/arm64-v8a"
 mkdir -p "$jni_dir"
-cp "$native_lib" "$jni_dir/libpostexa_android.so"
+cp "$native_lib" "$jni_dir/libpostexia_android.so"
 python3 "$project_dir/scripts/stage-pdfium.py" android-arm64 "$jni_dir" \
   --cache "$target_dir/pdfium-downloads"
 
-export POSTEXA_ANDROID_KEYSTORE="$keystore"
-export POSTEXA_ANDROID_KEYSTORE_PASSWORD=android
-export POSTEXA_ANDROID_KEY_ALIAS=androiddebugkey
-export POSTEXA_ANDROID_KEY_PASSWORD=android
+export POSTEXIA_ANDROID_KEYSTORE="$keystore"
+export POSTEXIA_ANDROID_KEYSTORE_PASSWORD=android
+export POSTEXIA_ANDROID_KEY_ALIAS=androiddebugkey
+export POSTEXIA_ANDROID_KEY_PASSWORD=android
 "$gradle_command" \
   --no-daemon \
   --project-cache-dir "$target_dir/android/gradle-cache" \
@@ -112,5 +112,5 @@ export POSTEXA_ANDROID_KEY_PASSWORD=android
 gradle_apk="$target_dir/android/gradle/app/outputs/apk/release/app-release.apk"
 artifact_dir="$target_dir/android/release/apk"
 mkdir -p "$artifact_dir"
-cp "$gradle_apk" "$artifact_dir/postexa.apk"
-printf 'Built Google-AuthorizationClient Android package %s\n' "$artifact_dir/postexa.apk"
+cp "$gradle_apk" "$artifact_dir/postexia.apk"
+printf 'Built Google-AuthorizationClient Android package %s\n' "$artifact_dir/postexia.apk"

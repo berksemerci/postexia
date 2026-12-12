@@ -59,7 +59,7 @@ fn gmail_mail_transport(address: &str, protocol: MailProtocol) -> Option<Account
     {
         return None;
     }
-    let servers = &postexa_core::accounts::providers::GMAIL;
+    let servers = &postexia_core::accounts::providers::GMAIL;
     Some(AccountConfig {
         id: 0,
         email: address.trim().into(),
@@ -67,7 +67,7 @@ fn gmail_mail_transport(address: &str, protocol: MailProtocol) -> Option<Account
         name: None,
         avatar_url: None,
         provider: Provider::Generic,
-        auth_kind: postexa_core::models::AuthKind::Password,
+        auth_kind: postexia_core::models::AuthKind::Password,
         mail_protocol: MailProtocol::Imap,
         username: String::new(),
         jmap_url: String::new(),
@@ -76,7 +76,7 @@ fn gmail_mail_transport(address: &str, protocol: MailProtocol) -> Option<Account
         incoming_port: servers.incoming_port,
         smtp_host: servers.smtp_host.into(),
         smtp_port: servers.smtp_port,
-        settings: postexa_core::models::AccountSettings::new(servers.connection()),
+        settings: postexia_core::models::AccountSettings::new(servers.connection()),
     })
 }
 
@@ -382,7 +382,7 @@ pub(super) fn apply_connected_accounts(
                 drag_key: account.id.to_string().into(),
                 name: name.clone().into(),
                 custom_name: account.name.clone().unwrap_or_default().into(),
-                default_name: postexa_core::models::account_label(
+                default_name: postexia_core::models::account_label(
                     None,
                     account.display_name.as_deref(),
                     &account.email,
@@ -462,7 +462,7 @@ pub(super) fn apply_connected_accounts(
                     .unwrap_or(-1),
                 calendar_connections: calendar_connection_rows(calendars),
                 provider_calendar_connected: calendars.iter().any(|connection| {
-                    connection.kind != postexa_core::models::CalendarConnectionKind::Generic
+                    connection.kind != postexia_core::models::CalendarConnectionKind::Generic
                 }),
                 provider_calendar_error: calendar_errors
                     .get(&account.id)
@@ -471,7 +471,7 @@ pub(super) fn apply_connected_accounts(
                     .into(),
                 carddav_connected: carddav.is_some(),
                 carddav_google: carddav.is_some_and(|connection| {
-                    connection.kind == postexa_core::models::CardDavKind::Google
+                    connection.kind == postexia_core::models::CardDavKind::Google
                 }),
                 carddav_enabled: carddav.is_some_and(|connection| connection.enabled),
                 carddav_status: carddav
@@ -586,7 +586,7 @@ pub(super) fn refresh_connected_accounts(app: &AppWindow, state: &Rc<RefCell<Inb
 pub(super) fn apply_local_mail(
     app: &AppWindow,
     state: &Rc<RefCell<InboxState>>,
-    local_mail: Option<postexa_core::models::LocalMail>,
+    local_mail: Option<postexia_core::models::LocalMail>,
 ) {
     state.borrow_mut().local_mail = local_mail;
     refresh_connected_accounts(app, state);
@@ -607,7 +607,7 @@ pub(super) fn refresh_local_mail(
         state.local_mail_reloads += 1;
         (core, state.local_mail_reloads)
     };
-    let load: documents::DocumentFuture<Option<postexa_core::models::LocalMail>> =
+    let load: documents::DocumentFuture<Option<postexia_core::models::LocalMail>> =
         Box::pin(async move { core.load_local_mail().await });
     let app = app.as_weak();
     let state = Rc::clone(state);
@@ -962,7 +962,7 @@ pub(super) fn print_shown_message(
         .html
         .ok_or_else(|| "message body is not ready".to_owned())?;
     let printable = crate::email_document::export_html(&html, true);
-    open_temporary_html("postexa-print-", &printable)
+    open_temporary_html("postexia-print-", &printable)
 }
 
 /// Open the message `reader` shows in the browser.
@@ -976,7 +976,7 @@ pub(super) fn open_shown_message_in_browser(
         .html
         .unwrap_or_else(|| preview_document(&message.preview));
     open_temporary_html(
-        "postexa-message-",
+        "postexia-message-",
         &crate::email_document::export_html(&html, false),
     )
 }
@@ -1002,7 +1002,7 @@ fn open_temporary_html(prefix: &str, html: &str) -> Result<(), String> {
         return Err(error.to_string());
     }
     let _ = std::thread::Builder::new()
-        .name("postexa-temp-cleanup".into())
+        .name("postexia-temp-cleanup".into())
         .spawn(move || {
             std::thread::sleep(std::time::Duration::from_secs(10 * 60));
             let _ = std::fs::remove_file(path);
@@ -1038,7 +1038,7 @@ mod mail_transport_suggestion_tests {
             name: None,
             avatar_url: None,
             provider: Provider::Generic,
-            auth_kind: postexa_core::models::AuthKind::Password,
+            auth_kind: postexia_core::models::AuthKind::Password,
             mail_protocol: MailProtocol::Imap,
             username: email.into(),
             jmap_url: String::new(),
@@ -1047,7 +1047,7 @@ mod mail_transport_suggestion_tests {
             incoming_port: 993,
             smtp_host: smtp_host.into(),
             smtp_port: 465,
-            settings: postexa_core::models::AccountSettings::new(MailConnectionSettings::new(
+            settings: postexia_core::models::AccountSettings::new(MailConnectionSettings::new(
                 ConnectionSecurity::Tls,
                 ConnectionSecurity::Tls,
             )),

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Measure Postexa startup milestones and idle Linux process resources.
+"""Measure Postexia startup milestones and idle Linux process resources.
 
 The application emits structured startup events only while this harness sets
-POSTEXA_STARTUP_METRICS. Each run uses an isolated copy of the supplied local
+POSTEXIA_STARTUP_METRICS. Each run uses an isolated copy of the supplied local
 profile, disables provider sync, waits for a real rendered core-ready frame,
 then samples /proc after a configurable idle interval.
 """
@@ -27,8 +27,8 @@ from pathlib import Path
 from typing import Any
 
 
-METRIC_PREFIX = "POSTEXA_STARTUP_METRIC "
-RENDERER_PREFIX = "POSTEXA_RENDERER "
+METRIC_PREFIX = "POSTEXIA_STARTUP_METRIC "
+RENDERER_PREFIX = "POSTEXIA_RENDERER "
 RESOURCE_KEYS = (
     "Rss",
     "Pss",
@@ -254,22 +254,22 @@ def run_once(
     round_number: int,
     include_mappings: bool = False,
 ) -> dict[str, Any]:
-    with tempfile.TemporaryDirectory(prefix="postexa-startup-benchmark-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="postexia-startup-benchmark-") as temporary:
         root = Path(temporary)
         data_home = root / "data-home"
         cache_home = root / "cache-home"
-        copy_profile(profile_data, data_home / "postexa")
-        copy_profile(profile_cache, cache_home / "postexa")
+        copy_profile(profile_data, data_home / "postexia")
+        copy_profile(profile_cache, cache_home / "postexia")
 
         environment = os.environ.copy()
         environment.update(
             {
                 "XDG_DATA_HOME": str(data_home),
                 "XDG_CACHE_HOME": str(cache_home),
-                "POSTEXA_STARTUP_METRICS": "1",
-                "POSTEXA_RENDERER": "cpu",
-                "POSTEXA_BENCHMARK_DISABLE_SYNC": "1",
-                "POSTEXA_BENCHMARK_EXIT_AFTER_MS": str(
+                "POSTEXIA_STARTUP_METRICS": "1",
+                "POSTEXIA_RENDERER": "cpu",
+                "POSTEXIA_BENCHMARK_DISABLE_SYNC": "1",
+                "POSTEXIA_BENCHMARK_EXIT_AFTER_MS": str(
                     int((settle_seconds + idle_seconds) * 1000) + 1500
                 ),
             }
@@ -396,12 +396,12 @@ def main() -> None:
     parser.add_argument(
         "--profile-data-dir",
         type=Path,
-        help="Optional postexa data directory copied into every isolated run.",
+        help="Optional postexia data directory copied into every isolated run.",
     )
     parser.add_argument(
         "--profile-cache-dir",
         type=Path,
-        help="Optional postexa cache directory containing the warm projection.",
+        help="Optional postexia cache directory containing the warm projection.",
     )
     parser.add_argument("--rounds", type=int, default=5)
     parser.add_argument(

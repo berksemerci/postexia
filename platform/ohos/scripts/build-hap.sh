@@ -2,7 +2,7 @@
 # Build an OHOS hap for this repo: Rust cdylib -> ArkTS shell abc -> staging -> sign.
 #
 # APP=demo (default) builds the Slint backend demo; APP=mail builds the
-# postexa shell (both share the ArkTS project; the XComponent page
+# postexia shell (both share the ArkTS project; the XComponent page
 # template selects the native library).
 #
 # Signing modes:
@@ -62,15 +62,15 @@ log "version: $VERSION_NAME ($VERSION_CODE)"
 APP="${APP:-demo}"
 case "$APP" in
     demo) CRATE="slint-ohos-demo"; LIB="slint_ohos_demo" ;;
-    mail) CRATE="postexa-ohos"; LIB="postexa_ohos" ;;
+    mail) CRATE="postexia-ohos"; LIB="postexia_ohos" ;;
     *) die "APP must be demo or mail (got: $APP)" ;;
 esac
 # The demo must not install over the real mail app. Keep the mail bundle stable
 # for store uploads and signing profiles; BUNDLE still overrides either value.
 if [ "$APP" = demo ]; then
-    BUNDLE="${BUNDLE:-com.postexa.demo}"
+    BUNDLE="${BUNDLE:-com.postexia.demo}"
 else
-    BUNDLE="${BUNDLE:-io.github.berksemerci.postexa}"
+    BUNDLE="${BUNDLE:-io.github.berksemerci.postexia}"
 fi
 log "bundle: $BUNDLE"
 UNSIGNED="$BUILD_DIR/$LIB-unsigned.hap"

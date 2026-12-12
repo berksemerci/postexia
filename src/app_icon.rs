@@ -22,7 +22,7 @@
 //! choice is not offered there.
 
 use crate::{AppIconVariant, AppWindow};
-use postexa_core::models;
+use postexia_core::models;
 use slint::ComponentHandle;
 
 #[cfg(any(target_os = "windows", test))]
@@ -145,7 +145,7 @@ fn png_512(icon: models::AppIcon) -> Option<&'static [u8]> {
 
 #[cfg(target_os = "macos")]
 mod dock {
-    use postexa_core::models::AppIcon;
+    use postexia_core::models::AppIcon;
     use objc2::{AnyThread, MainThreadMarker};
     use objc2_app_kit::{NSApplication, NSImage};
     use objc2_foundation::NSData;
@@ -222,7 +222,7 @@ mod dock {
 /// themselves is left alone.
 #[cfg(all(linux_desktop, not(feature = "flatpak")))]
 mod launcher {
-    use postexa_core::models::AppIcon;
+    use postexia_core::models::AppIcon;
     use std::{
         io::{self, Write},
         path::{Path, PathBuf},
@@ -233,8 +233,8 @@ mod launcher {
     /// Where the theme looks for the installed icon, matching the scalable
     /// and 512 px copies the packages install.
     const SLOTS: [&str; 2] = [
-        "scalable/apps/io.github.berksemerci.Postexa.svg",
-        "512x512/apps/io.github.berksemerci.Postexa.png",
+        "scalable/apps/io.github.berksemerci.Postexia.svg",
+        "512x512/apps/io.github.berksemerci.Postexia.png",
     ];
 
     /// The latest icon to write; a single change in flight applies whichever

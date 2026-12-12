@@ -172,9 +172,9 @@ def event_defaults:
     | .attachment_total = (.attachment_total // 0)
     | .message_count = (if $show_threads and .selected then ([1, $thread_count] | max) else (.message_count // 1) end)
     | .checked = (.checked // false)
-    | .account_id = (if .account == "Postexa Support" then 2 else 1 end)
-    | .account_color = (if .account == "Postexa Support" then "#ea580c" else "#8b5cf6" end)
-    | .account_profile = (if .account == "Postexa Support" then "Support" else "Work" end)
+    | .account_id = (if .account == "Postexia Support" then 2 else 1 end)
+    | .account_color = (if .account == "Postexia Support" then "#ea580c" else "#8b5cf6" end)
+    | .account_profile = (if .account == "Postexia Support" then "Support" else "Work" end)
     | .show_account_marker = $show_account_markers
     | .labels |= map(
         .account_id = (.account_id // -1)

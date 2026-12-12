@@ -20,21 +20,21 @@
 
 [Setup]
 AppId={{B3F4C53F-77C7-4639-9938-C01A21F4A0B9}
-AppName=Postexa
+AppName=Postexia
 AppVersion={#AppVersion}
 VersionInfoVersion={#NativeVersion}
-AppPublisher=Postexa
-AppPublisherURL=https://github.com/berksemerci/postexa
-DefaultDirName={localappdata}\Programs\Postexa
+AppPublisher=Postexia
+AppPublisherURL=https://github.com/berksemerci/postexia
+DefaultDirName={localappdata}\Programs\Postexia
 PrivilegesRequired=lowest
 ArchitecturesAllowed={#Architectures}
 ArchitecturesInstallIn64BitMode={#Architectures}
 MinVersion=10.0
 DisableProgramGroupPage=yes
-UninstallDisplayIcon={app}\postexa.exe
-SetupIconFile=..\..\resources\app-icon\postexa.ico
+UninstallDisplayIcon={app}\postexia.exe
+SetupIconFile=..\..\resources\app-icon\postexia.ico
 OutputDir=..\..\target
-OutputBaseFilename=postexa-windows-{#Arch}-setup
+OutputBaseFilename=postexia-windows-{#Arch}-setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -51,18 +51,18 @@ Source: "..\..\target\package\windows\*"; DestDir: "{app}"; Flags: ignoreversion
 ; src/mailto_links.rs requires. src/default_email_app.rs writes the same
 ; layout under other names for the portable build.
 [Registry]
-Root: HKA; Subkey: "Software\Classes\Postexa.Url.mailto"; ValueType: string; ValueName: ""; ValueData: "Postexa email link"; Flags: uninsdeletekey
-Root: HKA; Subkey: "Software\Classes\Postexa.Url.mailto"; ValueType: string; ValueName: "FriendlyTypeName"; ValueData: "Postexa email link"
-Root: HKA; Subkey: "Software\Classes\Postexa.Url.mailto\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\postexa.exe"",0"
-Root: HKA; Subkey: "Software\Classes\Postexa.Url.mailto\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\postexa.exe"" --mailto ""%1"""
-Root: HKA; Subkey: "Software\Clients\Mail\Postexa"; Flags: uninsdeletekey
-Root: HKA; Subkey: "Software\Clients\Mail\Postexa\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Postexa"
-Root: HKA; Subkey: "Software\Clients\Mail\Postexa\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Native, offline-first email client"
-Root: HKA; Subkey: "Software\Clients\Mail\Postexa\Capabilities"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: """{app}\postexa.exe"",0"
-Root: HKA; Subkey: "Software\Clients\Mail\Postexa\Capabilities\URLAssociations"; ValueType: string; ValueName: "mailto"; ValueData: "Postexa.Url.mailto"
-Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "Postexa"; ValueData: "Software\Clients\Mail\Postexa\Capabilities"; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\Postexia.Url.mailto"; ValueType: string; ValueName: ""; ValueData: "Postexia email link"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Postexia.Url.mailto"; ValueType: string; ValueName: "FriendlyTypeName"; ValueData: "Postexia email link"
+Root: HKA; Subkey: "Software\Classes\Postexia.Url.mailto\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\postexia.exe"",0"
+Root: HKA; Subkey: "Software\Classes\Postexia.Url.mailto\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\postexia.exe"" --mailto ""%1"""
+Root: HKA; Subkey: "Software\Clients\Mail\Postexia"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Clients\Mail\Postexia\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Postexia"
+Root: HKA; Subkey: "Software\Clients\Mail\Postexia\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Native, offline-first email client"
+Root: HKA; Subkey: "Software\Clients\Mail\Postexia\Capabilities"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: """{app}\postexia.exe"",0"
+Root: HKA; Subkey: "Software\Clients\Mail\Postexia\Capabilities\URLAssociations"; ValueType: string; ValueName: "mailto"; ValueData: "Postexia.Url.mailto"
+Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "Postexia"; ValueData: "Software\Clients\Mail\Postexia\Capabilities"; Flags: uninsdeletevalue
 ; Windows that open links belong to the app's taskbar button.
-Root: HKA; Subkey: "Software\Classes\Postexa.Url.mailto"; ValueType: string; ValueName: "AppUserModelID"; ValueData: "Postexa.Postexa"
+Root: HKA; Subkey: "Software\Classes\Postexia.Url.mailto"; ValueType: string; ValueName: "AppUserModelID"; ValueData: "Postexia.Postexia"
 
 ; New-mail notifications: the class Windows starts the app through when a
 ; notification or one of its buttons is clicked, also after the app has quit.
@@ -70,13 +70,13 @@ Root: HKA; Subkey: "Software\Classes\Postexa.Url.mailto"; ValueType: string; Val
 ; app checks this command to tell the installed copy from a portable one.
 ; Both are in src/notifications/windows.rs.
 Root: HKA; Subkey: "Software\Classes\CLSID\{{ED445996-CA23-4190-9817-4AABA2693036}"; Flags: uninsdeletekey
-Root: HKA; Subkey: "Software\Classes\CLSID\{{ED445996-CA23-4190-9817-4AABA2693036}\LocalServer32"; ValueType: string; ValueName: ""; ValueData: """{app}\postexa.exe"" --toast-activated"
+Root: HKA; Subkey: "Software\Classes\CLSID\{{ED445996-CA23-4190-9817-4AABA2693036}\LocalServer32"; ValueType: string; ValueName: ""; ValueData: """{app}\postexia.exe"" --toast-activated"
 
 [Icons]
-Name: "{userprograms}\Postexa"; Filename: "{app}\postexa.exe"; AppUserModelID: "Postexa.Postexa"; AppUserModelToastActivatorCLSID: "ED445996-CA23-4190-9817-4AABA2693036"
+Name: "{userprograms}\Postexia"; Filename: "{app}\postexia.exe"; AppUserModelID: "Postexia.Postexia"; AppUserModelToastActivatorCLSID: "ED445996-CA23-4190-9817-4AABA2693036"
 
 [Run]
-Filename: "{app}\postexa.exe"; Description: "Open Postexa"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\postexia.exe"; Description: "Open Postexia"; Flags: nowait postinstall skipifsilent
 
 [Code]
 // The app registers its own per-user sign-in entry; remove it with the app so
@@ -85,7 +85,7 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usPostUninstall then
   begin
-    RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Postexa');
-    RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run', 'Postexa');
+    RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Postexia');
+    RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run', 'Postexia');
   end;
 end;

@@ -14,8 +14,8 @@ use crate::{
 };
 use chrono::TimeZone;
 #[cfg(any(desktop, background_checks))]
-use postexa_core::EventReminder;
-use postexa_core::models::MailGrouping;
+use postexia_core::EventReminder;
+use postexia_core::models::MailGrouping;
 use slint::ComponentHandle;
 use std::{
     cell::RefCell,

@@ -1,6 +1,6 @@
 Noto Emoji
 
-Postexa embeds the unmodified Noto Emoji variable font from:
+Postexia embeds the unmodified Noto Emoji variable font from:
 https://github.com/google/fonts/tree/main/ofl/notoemoji
 
 SHA-256:

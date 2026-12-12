@@ -2,14 +2,14 @@
 //! keyboard's, which checks in its own process and in the language set there. Spelling.java
 //! talks to it; a session lasts while messages are being written.
 
-use postexa::{SpellingHost, SpellingSession};
+use postexia::{SpellingHost, SpellingSession};
 use jni::{
     JNIEnv, JavaVM,
     objects::{GlobalRef, JClass, JIntArray, JObject, JObjectArray, JString, JValue},
 };
 use std::{ops::Range, sync::Arc};
 
-const SPELLING: &str = "io.github.berksemerci.postexa.Spelling";
+const SPELLING: &str = "io.github.berksemerci.postexia.Spelling";
 
 /// The Java side, from any thread.
 struct Java {

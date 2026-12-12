@@ -4,12 +4,12 @@
 //! the way Zed and VS Code prefill their bug reports.
 use super::*;
 use crate::documents::{DocumentDialog, DocumentFuture, DocumentProvider};
-use postexa_core::Core;
+use postexia_core::Core;
 use std::{io::Write, path::Path};
 
 /// The form in .github/ISSUE_TEMPLATE/email-rendering.yml. GitHub fills a
 /// form field from the query parameter named after the field's `id`.
-const ISSUE_FORM: &str = "https://github.com/berksemerci/postexa/issues/new?template=email-rendering.yml";
+const ISSUE_FORM: &str = "https://github.com/berksemerci/postexia/issues/new?template=email-rendering.yml";
 
 /// GitHub rejects issues longer than 65,536 characters. HTML up to this
 /// length goes on the clipboard and leaves room for the rest of the form.
@@ -236,7 +236,7 @@ impl Environment {
             ""
         };
         format!(
-            "Postexa {}{package}\n{} {}{distribution}\n{renderer} renderer, {:.0}% zoom{fit}, {} message colors{images}",
+            "Postexia {}{package}\n{} {}{distribution}\n{renderer} renderer, {:.0}% zoom{fit}, {} message colors{images}",
             self.version,
             self.system,
             self.architecture,
@@ -347,7 +347,7 @@ mod tests {
     fn describes_the_app_system_and_reader() {
         assert_eq!(
             environment().describe(),
-            "Postexa 0.1.0-alpha.7 (AppImage)\n\
+            "Postexia 0.1.0-alpha.7 (AppImage)\n\
              Linux x86_64 (Arch Linux)\n\
              GPU renderer, 85% zoom (fit to width), dark message colors, remote images blocked"
         );
@@ -364,7 +364,7 @@ mod tests {
         };
         assert_eq!(
             plain.describe(),
-            "Postexa 0.1.0-alpha.7\n\
+            "Postexia 0.1.0-alpha.7\n\
              Windows x86_64\n\
              CPU renderer, 125% zoom, original message colors"
         );
@@ -376,7 +376,7 @@ mod tests {
         let url = issue_url(&environment);
         let parsed = url::Url::parse(&url).unwrap();
         assert_eq!(parsed.host_str(), Some("github.com"));
-        assert_eq!(parsed.path(), "/berksemerci/postexa/issues/new");
+        assert_eq!(parsed.path(), "/berksemerci/postexia/issues/new");
         let query: Vec<(String, String)> = parsed.query_pairs().into_owned().collect();
         assert_eq!(
             query,
@@ -580,7 +580,7 @@ mod tests {
             .1
             .into_owned();
         assert!(
-            environment.starts_with(&format!("Postexa {}", env!("CARGO_PKG_VERSION"))),
+            environment.starts_with(&format!("Postexia {}", env!("CARGO_PKG_VERSION"))),
             "{environment}"
         );
         assert!(

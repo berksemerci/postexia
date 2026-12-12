@@ -3,7 +3,7 @@
 
 use crate::MailboxRole;
 use crate::mail_scope::label_role;
-use postexa_core::models::{
+use postexia_core::models::{
     Account, FolderInfo, Label, MailProtocol, MailRule, Provider, RuleAction, RuleField,
     RuleHereWhy, RuleOp, ServerRules, ServerRulesState,
 };
@@ -241,7 +241,7 @@ pub(super) fn targets_exist(rule: &MailRule, folders: &[FolderInfo], labels: &[L
 
 /// Where `rule` runs, as the list and the editor tell: "server" when the
 /// servers of all its accounts run it, "some" for some of them, or "app"
-/// while Postexa is open, with why. Empty when no server of its
+/// while Postexia is open, with why. Empty when no server of its
 /// accounts runs rules, or the rule is off.
 pub(super) fn place(
     rule: &MailRule,
@@ -369,7 +369,7 @@ pub(super) fn notices(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use postexa_core::models::RuleHere;
+    use postexia_core::models::RuleHere;
 
     fn account(id: i64, mail_protocol: MailProtocol) -> Account {
         Account {
@@ -378,8 +378,8 @@ mod tests {
             display_name: None,
             name: None,
             avatar_url: None,
-            provider: postexa_core::models::Provider::Generic,
-            auth_kind: postexa_core::models::AuthKind::Password,
+            provider: postexia_core::models::Provider::Generic,
+            auth_kind: postexia_core::models::AuthKind::Password,
             mail_protocol,
             sync_state: String::new(),
             sync_error: None,
@@ -527,12 +527,12 @@ mod tests {
     #[test]
     fn gmail_and_outlook_ask_before_rules_run_there() {
         let gmail = Account {
-            provider: postexa_core::models::Provider::Gmail,
+            provider: postexia_core::models::Provider::Gmail,
             mail_protocol: MailProtocol::Gmail,
             ..account(1, MailProtocol::Gmail)
         };
         let outlook = Account {
-            provider: postexa_core::models::Provider::Microsoft,
+            provider: postexia_core::models::Provider::Microsoft,
             ..account(2, MailProtocol::Imap)
         };
         let accounts = [gmail, outlook];
@@ -599,7 +599,7 @@ mod tests {
         for field in FIELDS {
             for (op, _) in ops(field) {
                 assert!(
-                    postexa_core::rules::op_fits(field, op),
+                    postexia_core::rules::op_fits(field, op),
                     "{field:?} {op:?}"
                 );
             }
@@ -635,8 +635,8 @@ mod tests {
             display_name: None,
             name: None,
             avatar_url: None,
-            provider: postexa_core::models::Provider::Generic,
-            auth_kind: postexa_core::models::AuthKind::Password,
+            provider: postexia_core::models::Provider::Generic,
+            auth_kind: postexia_core::models::AuthKind::Password,
             mail_protocol,
             sync_state: String::new(),
             sync_error: None,
@@ -689,15 +689,15 @@ mod tests {
                 label(1, "Mine", None, false),
                 label(2, "Work", Some(1), false),
                 label(3, "Other", Some(2), false),
-                category(4, "News", "PostexaAutoNews"),
-                category(5, "Marketing", "PostexaAutoMarketing"),
+                category(4, "News", "PostexiaAutoNews"),
+                category(5, "Marketing", "PostexiaAutoMarketing"),
                 // Given a name of its own, a category keeps it.
-                category(6, "Offers", "PostexaAutoSocial"),
+                category(6, "Offers", "PostexiaAutoSocial"),
                 // A name alone makes no category.
                 label(7, "Pitch", None, true),
                 // Neither does a manual label, whatever its keyword.
                 Label {
-                    keyword: "PostexaAutoPitch".into(),
+                    keyword: "PostexiaAutoPitch".into(),
                     ..label(8, "Pitch", None, false)
                 },
             ],

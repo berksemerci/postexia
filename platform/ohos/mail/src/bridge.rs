@@ -37,7 +37,7 @@ static REQUEST_NOTIFICATION_PERMISSION: AtomicUsize = AtomicUsize::new(0);
 /// 0 = not asked/unknown, 1 = allowed, 2 = denied, as the page reports it.
 static NOTIFICATION_AVAILABILITY: AtomicI32 = AtomicI32::new(0);
 static SET_APP_LANGUAGE: AtomicUsize = AtomicUsize::new(0);
-static APP_LANGUAGE: OnceLock<postexa::AppLanguage> = OnceLock::new();
+static APP_LANGUAGE: OnceLock<postexia::AppLanguage> = OnceLock::new();
 
 /// Request ids for the callback-based picker flows.
 static NEXT_REQUEST: AtomicI64 = AtomicI64::new(1);
@@ -385,14 +385,14 @@ const SUMMARY_IDS: i64 = 1 << 30;
 /// Publish a new-mail notification through the ArkTS NotificationKit hook.
 /// Fails while the page hasn't installed the hook, so core tries again later.
 /// The page keys a notification by its conversation, else by its message id.
-pub(super) fn notify(alert: &postexa::Alert) -> Result<(), String> {
+pub(super) fn notify(alert: &postexia::Alert) -> Result<(), String> {
     let (thread_id, message_id) = match alert.id {
-        postexa::AlertId::Message { message_id, .. } => {
+        postexia::AlertId::Message { message_id, .. } => {
             (alert.open.thread_id.unwrap_or(0), message_id)
         }
-        postexa::AlertId::Summary { account_id } => (0, SUMMARY_IDS + account_id),
+        postexia::AlertId::Summary { account_id } => (0, SUMMARY_IDS + account_id),
         // The app raises reminders only on the desktop.
-        postexa::AlertId::Reminder { .. } => {
+        postexia::AlertId::Reminder { .. } => {
             return Err("reminders are not shown on this system".into());
         }
     };
@@ -456,7 +456,7 @@ pub(super) unsafe extern "C" fn set_notification_availability(
 }
 
 /// Give the host hook the shared app's language selection.
-pub(super) fn install_app_language(language: postexa::AppLanguage) {
+pub(super) fn install_app_language(language: postexia::AppLanguage) {
     let _ = APP_LANGUAGE.set(language);
 }
 
@@ -660,7 +660,7 @@ pub(super) unsafe extern "C" fn reduce_motion(
         {
             let mut reduced = false;
             if ffi::napi_get_value_bool(env, argv[0], &mut reduced) == ffi::NAPI_OK {
-                postexa::platform::set_reduce_motion(reduced);
+                postexia::platform::set_reduce_motion(reduced);
             }
         }
         undefined(env)
@@ -673,7 +673,7 @@ pub(super) unsafe extern "C" fn suspend_preview(
     env: napi_env,
     _info: ffi::napi_callback_info,
 ) -> napi_value {
-    postexa::suspend_file_preview();
+    postexia::suspend_file_preview();
     undefined(env)
 }
 
@@ -698,7 +698,7 @@ pub(super) unsafe extern "C" fn memory_level(
             && let Some(level) = read_int64(env, argv[0])
             && let Ok(level) = i32::try_from(level)
         {
-            postexa::platform::memory_level(level);
+            postexia::platform::memory_level(level);
         }
         undefined(env)
     }

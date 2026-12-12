@@ -9,7 +9,7 @@ use super::*;
 use crate::calendar::LocalCalendarState;
 use crate::date_format::DateFormats;
 use chrono::{Datelike, NaiveDateTime, Timelike, Utc};
-use postexa_core::models::{InvitationCard, InvitationKind};
+use postexia_core::models::{InvitationCard, InvitationKind};
 use std::future::Future;
 
 /// How many guests the card names before "and N more".

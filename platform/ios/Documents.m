@@ -3,8 +3,8 @@
 
 // Imported copies take generated names. Each result carries the name the user
 // picked alongside, which Rust validates before using it.
-typedef void (*PostexaDocumentCallback)(long long, const char *, const char *, const char *);
-typedef void (*PostexaDocumentsCallback)(long long, const char *const *, const char *const *, unsigned long, const char *);
+typedef void (*PostexiaDocumentCallback)(long long, const char *, const char *, const char *);
+typedef void (*PostexiaDocumentsCallback)(long long, const char *const *, const char *const *, unsigned long, const char *);
 // Accessed only on the main queue. The delegate survives picker dismissal
 // while a coordinated background import is still running.
 static NSMutableDictionary<NSNumber *, id> *requests;
@@ -16,7 +16,7 @@ static const unsigned long long singleDocumentLimit = 512ULL * 1024 * 1024;
 static const unsigned long long freeSpaceReserve = 64ULL * 1024 * 1024;
 
 static NSError *documentError(NSString *message) {
-    return [NSError errorWithDomain:@"PostexaDocuments" code:1
+    return [NSError errorWithDomain:@"PostexiaDocuments" code:1
                           userInfo:@{NSLocalizedDescriptionKey: message}];
 }
 
@@ -27,11 +27,11 @@ static unsigned long long freeSpace(void) {
     return capacity ? capacity.unsignedLongLongValue : ULLONG_MAX;
 }
 
-@interface PostexaDocumentDelegate : NSObject <UIDocumentPickerDelegate, UIAdaptivePresentationControllerDelegate>
+@interface PostexiaDocumentDelegate : NSObject <UIDocumentPickerDelegate, UIAdaptivePresentationControllerDelegate>
 @property(nonatomic) long long requestId;
-@property(nonatomic) PostexaDocumentCallback callback;
+@property(nonatomic) PostexiaDocumentCallback callback;
 // Set for a request of several documents, as many as the limit.
-@property(nonatomic) PostexaDocumentsCallback documentsCallback;
+@property(nonatomic) PostexiaDocumentsCallback documentsCallback;
 @property(nonatomic) unsigned long limit;
 @property(nonatomic) BOOL exporting;
 @property(nonatomic) BOOL finished;
@@ -42,7 +42,7 @@ static unsigned long long freeSpace(void) {
 // Copies the document at `url` into the caches under a generated name, in no
 // more than `limit` bytes. Returns the copy and the document's own name, or
 // nil and the reason.
-static NSURL *copyDocument(PostexaDocumentDelegate *delegate, NSURL *url, unsigned long long limit,
+static NSURL *copyDocument(PostexiaDocumentDelegate *delegate, NSURL *url, unsigned long long limit,
                            NSString **name, NSError **error) {
     BOOL scoped = [url startAccessingSecurityScopedResource];
     __block NSError *readError = nil;
@@ -115,7 +115,7 @@ static NSURL *copyDocument(PostexaDocumentDelegate *delegate, NSURL *url, unsign
     return destination;
 }
 
-@implementation PostexaDocumentDelegate
+@implementation PostexiaDocumentDelegate
 - (void)finishPaths:(NSArray<NSString *> *)paths names:(NSArray<NSString *> *)names error:(NSString *)error {
     if (self.finished) return;
     self.finished = YES;
@@ -202,9 +202,9 @@ static NSURL *copyDocument(PostexaDocumentDelegate *delegate, NSURL *url, unsign
 }
 @end
 
-void postexa_cancel_document(long long requestId) {
+void postexia_cancel_document(long long requestId) {
     dispatch_async(dispatch_get_main_queue(), ^{
-        PostexaDocumentDelegate *delegate = requests[@(requestId)];
+        PostexiaDocumentDelegate *delegate = requests[@(requestId)];
         if (!delegate) return;
         delegate.cancelled = YES;
         [delegate.picker dismissViewControllerAnimated:YES completion:nil];
@@ -214,7 +214,7 @@ void postexa_cancel_document(long long requestId) {
 
 // Presents the picker for `delegate`'s request, on the main queue: an export
 // of `path`, or an import.
-static void presentPicker(PostexaDocumentDelegate *delegate, NSString *path) {
+static void presentPicker(PostexiaDocumentDelegate *delegate, NSString *path) {
     if (!requests) requests = [NSMutableDictionary dictionary];
     UIWindow *window = nil;
     if (@available(iOS 13.0, *)) {
@@ -248,19 +248,19 @@ static void presentPicker(PostexaDocumentDelegate *delegate, NSString *path) {
     picker.presentationController.delegate = delegate;
 }
 
-void postexa_choose_document(long long requestId, const char *exportPath, PostexaDocumentCallback callback) {
+void postexia_choose_document(long long requestId, const char *exportPath, PostexiaDocumentCallback callback) {
     NSString *path = exportPath ? [NSString stringWithUTF8String:exportPath] : @"";
     dispatch_async(dispatch_get_main_queue(), ^{
-        PostexaDocumentDelegate *delegate = [PostexaDocumentDelegate new];
+        PostexiaDocumentDelegate *delegate = [PostexiaDocumentDelegate new];
         delegate.requestId = requestId;
         delegate.callback = callback;
         presentPicker(delegate, path ?: @"");
     });
 }
 
-void postexa_choose_documents(long long requestId, unsigned long limit, PostexaDocumentsCallback callback) {
+void postexia_choose_documents(long long requestId, unsigned long limit, PostexiaDocumentsCallback callback) {
     dispatch_async(dispatch_get_main_queue(), ^{
-        PostexaDocumentDelegate *delegate = [PostexaDocumentDelegate new];
+        PostexiaDocumentDelegate *delegate = [PostexiaDocumentDelegate new];
         delegate.requestId = requestId;
         delegate.documentsCallback = callback;
         delegate.limit = limit;

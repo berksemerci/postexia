@@ -120,11 +120,11 @@ export component OAuthSetupDialog inherits Rectangle {
                         }
                         Text {
                             text: root.google
-                                ? (root.platform == "android" ? @tr("Create an Android client in Google Cloud for the package {} with this app’s signing certificate, and enable the Gmail API.", "io.github.berksemerci.Postexa")
-                                    : root.platform == "ios" ? @tr("Create an iOS client in Google Cloud for the bundle ID {}, and enable the Gmail API.", "io.github.berksemerci.Postexa")
+                                ? (root.platform == "android" ? @tr("Create an Android client in Google Cloud for the package {} with this app’s signing certificate, and enable the Gmail API.", "io.github.berksemerci.Postexia")
+                                    : root.platform == "ios" ? @tr("Create an iOS client in Google Cloud for the bundle ID {}, and enable the Gmail API.", "io.github.berksemerci.Postexia")
                                     : @tr("Create a Desktop app client in Google Cloud and enable the Gmail API. To send large files from Google Drive, enable the Google Drive API too."))
-                                : (root.platform == "android" ? @tr("In Microsoft Entra, add an Android platform for the package {} with this app’s signature hash. No client secret is needed.", "io.github.berksemerci.Postexa")
-                                    : root.platform == "ios" ? @tr("In Microsoft Entra, add an iOS platform for the bundle ID {}. No client secret is needed.", "io.github.berksemerci.Postexa")
+                                : (root.platform == "android" ? @tr("In Microsoft Entra, add an Android platform for the package {} with this app’s signature hash. No client secret is needed.", "io.github.berksemerci.Postexia")
+                                    : root.platform == "ios" ? @tr("In Microsoft Entra, add an iOS platform for the bundle ID {}. No client secret is needed.", "io.github.berksemerci.Postexia")
                                     : @tr("Use a public desktop app registration in Microsoft Entra. No client secret is needed."));
                             color: AppTheme.secondary; font-size: TypeScale.caption; wrap: word-wrap;
                         }

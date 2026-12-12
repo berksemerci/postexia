@@ -4,7 +4,7 @@
 <dict>
   <key>BGTaskSchedulerPermittedIdentifiers</key>
   <array>
-    <string>io.github.berksemerci.postexa.check</string>
+    <string>io.github.berksemerci.postexia.check</string>
   </array>
   <key>CFBundleDevelopmentRegion</key>
   <string>$(DEVELOPMENT_LANGUAGE)</string>
@@ -25,7 +25,7 @@
   <key>LSRequiresIPhoneOS</key>
   <true/>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>Postexa connects to mail servers on your local network.</string>
+  <string>Postexia connects to mail servers on your local network.</string>
   <key>UIBackgroundModes</key>
   <array>
     <string>fetch</string>

@@ -2,11 +2,11 @@
 set -euo pipefail
 
 project_dir="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-manifest="$project_dir/packaging/flatpak/io.github.berksemerci.Postexa.yml"
+manifest="$project_dir/packaging/flatpak/io.github.berksemerci.Postexia.yml"
 build_root="$project_dir/target/flatpak"
 build_dir="$build_root/build"
 repo_dir="$build_root/repo"
-output="$build_root/postexa.flatpak"
+output="$build_root/postexia.flatpak"
 
 for command in flatpak flatpak-builder; do
   command -v "$command" >/dev/null || {
@@ -31,6 +31,6 @@ fi
 flatpak-builder "${builder_args[@]}" "$build_dir" "$manifest"
 flatpak build-bundle \
   --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
-  "$repo_dir" "$output" io.github.berksemerci.Postexa
+  "$repo_dir" "$output" io.github.berksemerci.Postexia
 test -s "$output"
 printf 'Built %s\n' "$output"

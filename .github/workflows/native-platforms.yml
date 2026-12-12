@@ -151,10 +151,10 @@ jobs:
 
       - name: Validate desktop metadata
         run: |
-          desktop-file-validate resources/io.github.berksemerci.Postexa.desktop
+          desktop-file-validate resources/io.github.berksemerci.Postexia.desktop
           # Network checks make private pre-publication repositories look like
           # broken URLs. Flathub performs its own online validation on submit.
-          appstreamcli validate --no-net resources/io.github.berksemerci.Postexa.metainfo.xml
+          appstreamcli validate --no-net resources/io.github.berksemerci.Postexia.metainfo.xml
 
       - name: Make room for the release build
         # The app crate's release build peaks near all the memory a hosted
@@ -162,7 +162,7 @@ jobs:
         run: ./scripts/ci-swap.sh on
 
       - name: Build release executable
-        run: ./scripts/ci-build-scope.sh cargo build --locked --release --no-default-features --features remote-content,gpu-renderer --bin postexa
+        run: ./scripts/ci-build-scope.sh cargo build --locked --release --no-default-features --features remote-content,gpu-renderer --bin postexia
 
       # The startup benchmark below must not measure swapped memory.
       - name: Take the build's swap away again
@@ -171,7 +171,7 @@ jobs:
       - name: Build AppImage
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
-          POSTEXA_SKIP_BUILD: "1"
+          POSTEXIA_SKIP_BUILD: "1"
         run: ./scripts/build-appimage.sh
 
       # Only a running AppImage shows that the pinned tools and runtime made
@@ -181,7 +181,7 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN: "1"
         run: |
           set +e
-          timeout 15s xvfb-run -a target/appimage/postexa.AppImage \
+          timeout 15s xvfb-run -a target/appimage/postexia.AppImage \
             > target/appimage/launch.log 2>&1
           status=$?
           set -e
@@ -193,20 +193,20 @@ jobs:
 
       - name: Build Debian package
         env:
-          POSTEXA_SKIP_BUILD: "1"
+          POSTEXIA_SKIP_BUILD: "1"
         run: ./scripts/build-deb.sh
 
       - name: Benchmark startup and idle resources
         run: |
           xvfb-run -a ./scripts/benchmark-startup.py \
-            --binary target/release/postexa \
+            --binary target/release/postexia \
             --profile-cache-dir resources/benchmarks/warm-cache \
             --rounds 3 \
             --idle-seconds 3
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: postexa-linux-${{ matrix.arch }}
+          name: postexia-linux-${{ matrix.arch }}
           path: |
             target/appimage/*.AppImage
             target/deb/*.deb
@@ -282,18 +282,18 @@ jobs:
           ./scripts/ci-protect-runner.sh
           ./scripts/ci-swap.sh on
       - name: Build Fedora release executable
-        run: cargo build --locked --release --no-default-features --features remote-content,gpu-renderer --bin postexa
+        run: cargo build --locked --release --no-default-features --features remote-content,gpu-renderer --bin postexia
       - name: Build and inspect RPM
         env:
-          POSTEXA_SKIP_BUILD: "1"
+          POSTEXIA_SKIP_BUILD: "1"
         run: |
           ./scripts/build-rpm.sh
-          rpm -qip target/rpm/postexa.rpm
-          rpm -qlp target/rpm/postexa.rpm
+          rpm -qip target/rpm/postexia.rpm
+          rpm -qlp target/rpm/postexia.rpm
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: postexa-rpm-${{ matrix.arch }}
-          path: target/rpm/postexa.rpm
+          name: postexia-rpm-${{ matrix.arch }}
+          path: target/rpm/postexia.rpm
           if-no-files-found: error
 
   rpm-test:
@@ -324,7 +324,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          pattern: postexa-rpm-*
+          pattern: postexia-rpm-*
           path: target/rpm-unsigned
       - name: Build the repository with a throwaway signing key
         shell: bash
@@ -333,7 +333,7 @@ jobs:
             --mount "type=bind,source=$GITHUB_WORKSPACE,target=/work" \
             -w /work \
             fedora:43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5 \
-            bash -c 'dnf install -y createrepo_c gnupg2 rpm-sign && ./scripts/build-rpm-repo.sh target/rpm-repo target/rpm-unsigned/postexa-rpm-x64/postexa.rpm target/rpm-unsigned/postexa-rpm-arm64/postexa.rpm'
+            bash -c 'dnf install -y createrepo_c gnupg2 rpm-sign && ./scripts/build-rpm-repo.sh target/rpm-repo target/rpm-unsigned/postexia-rpm-x64/postexia.rpm target/rpm-unsigned/postexia-rpm-arm64/postexia.rpm'
       - name: Install from the signed repository in a clean container
         shell: bash
         env:
@@ -390,19 +390,19 @@ jobs:
         env:
           EXPECTED_VERSION: ${{ needs.metadata.outputs.version }}
         run: |
-          flatpak install --user --noninteractive -y target/flatpak/postexa.flatpak
-          flatpak run --command=sh --env=EXPECTED_VERSION="$EXPECTED_VERSION" io.github.berksemerci.Postexa -c '
-            test -x /app/bin/postexa
-            test -f /app/lib/postexa/libpdfium.so
+          flatpak install --user --noninteractive -y target/flatpak/postexia.flatpak
+          flatpak run --command=sh --env=EXPECTED_VERSION="$EXPECTED_VERSION" io.github.berksemerci.Postexia -c '
+            test -x /app/bin/postexia
+            test -f /app/lib/postexia/libpdfium.so
             test -x /usr/bin/gpg
-            test -f /app/share/applications/io.github.berksemerci.Postexa.desktop
-            test -f /app/share/metainfo/io.github.berksemerci.Postexa.metainfo.xml
-            ! grep -q X-AppImage /app/share/applications/io.github.berksemerci.Postexa.desktop
-            grep -q "version=\"$EXPECTED_VERSION\"" /app/share/metainfo/io.github.berksemerci.Postexa.metainfo.xml
+            test -f /app/share/applications/io.github.berksemerci.Postexia.desktop
+            test -f /app/share/metainfo/io.github.berksemerci.Postexia.metainfo.xml
+            ! grep -q X-AppImage /app/share/applications/io.github.berksemerci.Postexia.desktop
+            grep -q "version=\"$EXPECTED_VERSION\"" /app/share/metainfo/io.github.berksemerci.Postexia.metainfo.xml
           '
-          flatpak info --user --show-permissions io.github.berksemerci.Postexa
+          flatpak info --user --show-permissions io.github.berksemerci.Postexia
           set +e
-          timeout 15s dbus-run-session -- xvfb-run -a flatpak run io.github.berksemerci.Postexa \
+          timeout 15s dbus-run-session -- xvfb-run -a flatpak run io.github.berksemerci.Postexia \
             > target/flatpak/launch.log 2>&1
           status=$?
           set -e
@@ -411,11 +411,11 @@ jobs:
             echo "Flatpak launch smoke test exited unexpectedly with status $status" >&2
             exit 1
           fi
-          flatpak uninstall --user --noninteractive -y io.github.berksemerci.Postexa
+          flatpak uninstall --user --noninteractive -y io.github.berksemerci.Postexia
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: postexa-flatpak-${{ matrix.arch }}
-          path: target/flatpak/postexa.flatpak
+          name: postexia-flatpak-${{ matrix.arch }}
+          path: target/flatpak/postexia.flatpak
           if-no-files-found: error
 
   windows:
@@ -462,7 +462,7 @@ jobs:
           RUSTFLAGS: "-C target-feature=+crt-static -C link-arg=/STACK:8000000"
         run: |
           mkdir -p target
-          if cargo build --locked --release --no-default-features --features remote-content,gpu-renderer --bin postexa 2>&1 | tee target/windows-build.log; then
+          if cargo build --locked --release --no-default-features --features remote-content,gpu-renderer --bin postexia 2>&1 | tee target/windows-build.log; then
             exit 0
           fi
           # Keep the compiler's final diagnostics available in the check result,
@@ -485,7 +485,7 @@ jobs:
           New-Item -ItemType Directory -Force "target/package/windows/LICENSES/Noto Emoji" | Out-Null
           python scripts/stage-pdfium.py "win-$env:ARCH" target/package/windows
           if ($LASTEXITCODE -ne 0) { throw "PDFium staging failed" }
-          Copy-Item target/release/postexa.exe target/package/windows/
+          Copy-Item target/release/postexia.exe target/package/windows/
           Copy-Item README.md target/package/windows/
           Copy-Item LICENSE target/package/windows/
           Copy-Item LICENSES/* target/package/windows/LICENSES/ -Recurse -Force
@@ -494,17 +494,17 @@ jobs:
           Copy-Item resources/fonts/google-sans-flex/README.md "target/package/windows/LICENSES/Google Sans Flex/"
           Copy-Item resources/fonts/noto-emoji/OFL.txt "target/package/windows/LICENSES/Noto Emoji/"
           Copy-Item resources/fonts/noto-emoji/README.md "target/package/windows/LICENSES/Noto Emoji/"
-          python scripts/test-pdf-preview.py target/package/windows/postexa.exe
+          python scripts/test-pdf-preview.py target/package/windows/postexia.exe
           if ($LASTEXITCODE -ne 0) { throw "Packaged PDF preview test failed" }
-          Compress-Archive -Path target/package/windows/* -DestinationPath "target/postexa-windows-$env:ARCH.zip" -Force
+          Compress-Archive -Path target/package/windows/* -DestinationPath "target/postexia-windows-$env:ARCH.zip" -Force
 
       - name: Close the packaged app from its window
         shell: pwsh
         run: |
-          python scripts/test-clean-exit.py target/package/windows/postexa.exe
+          python scripts/test-clean-exit.py target/package/windows/postexia.exe
           if ($LASTEXITCODE -ne 0) { throw "The packaged app did not exit cleanly" }
           # The GDI fallback, and how its memory compares.
-          python scripts/test-clean-exit.py target/package/windows/postexa.exe --gdi
+          python scripts/test-clean-exit.py target/package/windows/postexia.exe --gdi
           if ($LASTEXITCODE -ne 0) { throw "The packaged app did not exit cleanly with GDI" }
 
       - name: Install pinned Inno Setup compiler
@@ -534,15 +534,15 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}
         run: |
-          $destination = Join-Path $env:RUNNER_TEMP 'Postexa install test'
-          $installer = (Resolve-Path "target/postexa-windows-$env:ARCH-setup.exe").Path
+          $destination = Join-Path $env:RUNNER_TEMP 'Postexia install test'
+          $installer = (Resolve-Path "target/postexia-windows-$env:ARCH-setup.exe").Path
           $arguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$destination`"")
           $process = Start-Process $installer -ArgumentList $arguments -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Installation failed: $($process.ExitCode)" }
-          if (-not (Test-Path "$destination/postexa.exe")) { throw 'Installed executable is missing' }
+          if (-not (Test-Path "$destination/postexia.exe")) { throw 'Installed executable is missing' }
           $process = Start-Process "$destination/unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Uninstall failed: $($process.ExitCode)" }
-          if (Test-Path "$destination/postexa.exe") { throw 'Uninstall left the executable behind' }
+          if (Test-Path "$destination/postexia.exe") { throw 'Uninstall left the executable behind' }
 
       - name: Build Microsoft Store package
         shell: pwsh
@@ -550,7 +550,7 @@ jobs:
           ARCH: ${{ matrix.arch }}
           MSIX_VERSION: ${{ needs.metadata.outputs.msix_version }}
         run: |
-          python scripts/build-msix.py pack --arch $env:ARCH --version $env:MSIX_VERSION target/package/windows "target/msix/postexa-$env:ARCH.msix"
+          python scripts/build-msix.py pack --arch $env:ARCH --version $env:MSIX_VERSION target/package/windows "target/msix/postexia-$env:ARCH.msix"
           if ($LASTEXITCODE -ne 0) { throw "Store packaging failed" }
 
       - name: Install, start and remove the Store package
@@ -558,21 +558,21 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-msix.ps1 -Package "target/msix/postexa-$env:ARCH.msix"
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-msix.ps1 -Package "target/msix/postexia-$env:ARCH.msix"
           if ($LASTEXITCODE -ne 0) { throw "Store package test failed" }
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: msix-${{ matrix.arch }}
-          path: target/msix/postexa-${{ matrix.arch }}.msix
+          path: target/msix/postexia-${{ matrix.arch }}.msix
           if-no-files-found: error
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: postexa-windows-${{ matrix.arch }}
+          name: postexia-windows-${{ matrix.arch }}
           path: |
-            target/postexa-windows-${{ matrix.arch }}.zip
-            target/postexa-windows-${{ matrix.arch }}-setup.exe
+            target/postexia-windows-${{ matrix.arch }}.zip
+            target/postexia-windows-${{ matrix.arch }}-setup.exe
           if-no-files-found: error
 
   macos:
@@ -605,13 +605,13 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Build release application
-        run: cargo build --locked --release --no-default-features --features remote-content,gpu-renderer --bin postexa
+        run: cargo build --locked --release --no-default-features --features remote-content,gpu-renderer --bin postexia
 
       - name: Create ad-hoc signed app bundle
         run: |
           mkdir -p target/macos
           if ./scripts/package-macos.sh \
-            target/release/postexa target/macos \
+            target/release/postexia target/macos \
             "${{ matrix.architecture }}" 2>&1 | tee target/macos/package.log; then
             exit 0
           fi
@@ -625,10 +625,10 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: postexa-macos-${{ matrix.architecture }}
+          name: postexia-macos-${{ matrix.architecture }}
           path: |
-            target/macos/postexa-macos-${{ matrix.architecture }}.zip
-            target/macos/postexa-macos-${{ matrix.architecture }}.dmg
+            target/macos/postexia-macos-${{ matrix.architecture }}.zip
+            target/macos/postexia-macos-${{ matrix.architecture }}.dmg
           if-no-files-found: error
 
   release:
@@ -655,7 +655,7 @@ jobs:
       - name: Download packages
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          pattern: postexa-*
+          pattern: postexia-*
           path: release-assets
 
       - name: Prepare release downloads

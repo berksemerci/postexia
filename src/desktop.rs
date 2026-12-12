@@ -17,14 +17,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // SAFETY: as above, no other thread exists yet.
     #[cfg(desktop)]
     unsafe {
-        postexa::take_launch_activation_token()
+        postexia::take_launch_activation_token()
     };
     #[cfg(desktop)]
-    if let Some(code) = postexa::pdf_preview::run_worker_if_requested() {
+    if let Some(code) = postexia::pdf_preview::run_worker_if_requested() {
         std::process::exit(code);
     }
     #[cfg(all(desktop, feature = "agent-access"))]
-    if let Some(code) = postexa::agents::run_bridge_if_requested() {
+    if let Some(code) = postexia::agents::run_bridge_if_requested() {
         std::process::exit(code);
     }
     // Without agent access built in, `mcp` is not a command: nothing starts
@@ -35,10 +35,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::process::exit(2);
     }
     #[cfg(linux_desktop)]
-    if let Some(code) = postexa::spelling::run_index_worker_if_requested() {
+    if let Some(code) = postexia::spelling::run_index_worker_if_requested() {
         std::process::exit(code);
     }
-    postexa::run_desktop(postexa::platform::launch_context()?)
+    postexia::run_desktop(postexia::platform::launch_context()?)
 }
 
 /// The mail shell has a small number of worker threads. One glibc allocation

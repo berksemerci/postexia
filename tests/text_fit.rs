@@ -10,7 +10,7 @@
 // input that keeps its width must still show its whole value.
 //
 // Build with SLINT_EMIT_DEBUG_INFO=1 to name the offending elements. Set
-// POSTEXA_TEXT_FIT_SNAPSHOTS to a directory to save a render of each state.
+// POSTEXIA_TEXT_FIT_SNAPSHOTS to a directory to save a render of each state.
 
 use i_slint_core::accessibility::{
     AccessibilityAction, AccessibleStringProperty, SupportedAccessibilityAction,
@@ -25,7 +25,7 @@ use i_slint_core::items::{
 use i_slint_core::layout::Orientation;
 use i_slint_core::lengths::{LogicalLength, LogicalPoint, LogicalRect, LogicalSize};
 use i_slint_core::window::WindowInner;
-use postexa::{
+use postexia::{
     AccountImport, AccountMailPreferences, AccountRow, AppIcon, AppTheme, AppWindow,
     CalendarAgendaRow, CalendarBar, CalendarConnectionRow, CalendarDay, CalendarEventRow,
     CalendarSourceRow, CalendarTimedBlock, CalendarWeekDay, ComposerUi, ContactAccountRow,
@@ -705,7 +705,7 @@ fn apply_fixture(app: &AppWindow) {
     }]));
     app.set_contact_source("Personal · jamie.rivera@example.com".into());
     app.set_contact_sync(ContactSyncState::Pending);
-    app.on_usable_contact_email(|email| postexa_core::carddav::vcard::usable_email(&email));
+    app.on_usable_contact_email(|email| postexia_core::carddav::vcard::usable_email(&email));
     app.set_contact_company("Northwind".into());
     app.set_contact_job_title("Product lead".into());
     app.set_contact_notes("Prefers morning meetings.".into());
@@ -830,7 +830,7 @@ fn load_catalog(language: &str) -> BTreeMap<String, String> {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("lang")
         .join(language)
-        .join("LC_MESSAGES/postexa.po");
+        .join("LC_MESSAGES/postexia.po");
     let unquote = |line: &str| {
         line.trim()
             .trim_matches('"')
@@ -1703,7 +1703,7 @@ fn text_fits_at_desktop_font_sizes() {
     apply_fixture(&app);
     app.show().unwrap();
     // Opt-in renders of every checked state, for comparing layouts by eye.
-    let snapshots = std::env::var_os("POSTEXA_TEXT_FIT_SNAPSHOTS").map(std::path::PathBuf::from);
+    let snapshots = std::env::var_os("POSTEXIA_TEXT_FIT_SNAPSHOTS").map(std::path::PathBuf::from);
 
     let sources = Sources::load();
     let mut hints: BTreeMap<(String, u32), String> = BTreeMap::new();

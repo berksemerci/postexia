@@ -23,7 +23,7 @@ operating-system name. OpenHarmony is one of the `mobile` platforms:
 - This tree is the only place that may name OpenHarmony: the host builds a
   [`PlatformContext`](../README.md) (app-private paths, a document provider, a
   credential store and an OAuth redirect broker) and calls
-  `postexa::run`.
+  `postexia::run`.
 
 `scripts/check-platform-gates.py` (run in `quality.yml`) rejects operating
 system names outside `src/platform/` and the build scripts, so new call sites
@@ -34,7 +34,7 @@ must use the aliases.
 | Path | What it is |
 |------|------------|
 | `backend/` | `slint-ohos-backend`: Slint `Platform`/`WindowAdapter` for a single XComponent window. femtovg/wgpu renderer (EGL/GLES) with the software renderer as fallback, input translation, IME hooks, clipboard, system fonts. |
-| `mail/` | `postexa-ohos` cdylib: NAPI module that builds the `PlatformContext` (app-private paths, `DocumentProvider` over the ArkTS pickers, Asset Store credential store, loopback OAuth broker), starts the application, and exposes the ArkTS bridge (file pickers, clipboard, IME text, external links). |
+| `mail/` | `postexia-ohos` cdylib: NAPI module that builds the `PlatformContext` (app-private paths, `DocumentProvider` over the ArkTS pickers, Asset Store credential store, loopback OAuth broker), starts the application, and exposes the ArkTS bridge (file pickers, clipboard, IME text, external links). |
 | `demo/` | `slint-ohos-demo`: minimal cdylib used as a smoke target for backend changes. |
 | `shell/` | DevEco shell project (ArkTS). `page-templates/Index.mail.ets` is the real app page and `page-templates/Index.demo.ets` the demo page; `page-templates/ScanQr.harmony.ets` and `ScanQr.openharmony.ets` are the scanner implementations. `build-hap.sh` copies the selected templates to `shell/entry/src/main/ets/pages/`. |
 | `scripts/env.sh` | Environment: SDK paths, `hdc`, `hap-sign-tool`, `LD_LIBRARY_PATH` for lld. Source it before any `cargo` command in this workspace. |
@@ -116,9 +116,9 @@ startup, and the HarmonyOS mail hap must import Scan Kit (`@hms:core.scan`).
 # HarmonyOS, with the Scan Kit scanner.
 SCAN_KIT=harmony APP=mail PROFILE=release CARGO_BUILD_JOBS=4 \
     sh platform/ohos/scripts/build-hap.sh
-hdc file send platform/ohos/build/postexa_ohos-signed.hap /data/local/tmp/postexa.hap
-hdc shell "bm install -r -d -p /data/local/tmp/postexa.hap"
-hdc shell "aa start -a EntryAbility -b io.github.berksemerci.postexa"
+hdc file send platform/ohos/build/postexia_ohos-signed.hap /data/local/tmp/postexia.hap
+hdc shell "bm install -r -d -p /data/local/tmp/postexia.hap"
+hdc shell "aa start -a EntryAbility -b io.github.berksemerci.postexia"
 
 # OpenHarmony, without a scanner. Codes and displayed QR codes still pair.
 SCAN_KIT=openharmony APP=mail PROFILE=release CARGO_BUILD_JOBS=4 \
@@ -126,12 +126,12 @@ SCAN_KIT=openharmony APP=mail PROFILE=release CARGO_BUILD_JOBS=4 \
 ```
 
 The HarmonyOS mail hap keeps its established name and the OpenHarmony one is
-`postexa_ohos-openharmony-signed.hap`, so neither build overwrites the
+`postexia_ohos-openharmony-signed.hap`, so neither build overwrites the
 other's hap. The demo has no scanner, so both of its flavours build the same
 `slint_ohos_demo-signed.hap`, which `scripts/run-device.sh` installs by
 default.
 
-The bundle name defaults to `io.github.berksemerci.postexa`. The hap version follows the
+The bundle name defaults to `io.github.berksemerci.postexia`. The hap version follows the
 workspace `Cargo.toml`: `versionName` is the crate version and `versionCode`
 follows the Android sequence from `scripts/android-version-code.py` (alpha <
 beta < rc < release < the next patch), so store uploads stay monotonic
@@ -142,7 +142,7 @@ Release builds are signed with the AGC material through `hap-sign-tool`:
 
 ```sh
 RELEASE_SIGN=1 \
-RELEASE_P12=release.p12 RELEASE_CERT=io.github.berksemerci.postexa.cer \
+RELEASE_P12=release.p12 RELEASE_CERT=io.github.berksemerci.postexia.cer \
 RELEASE_PROFILE=ACLReleaseProfileRelease.p7b \
 RELEASE_KEY_ALIAS=releasekey RELEASE_KEY_PWD=... RELEASE_STORE_PWD=... \
 APP=mail PROFILE=release sh platform/ohos/scripts/build-hap.sh
@@ -158,7 +158,7 @@ material: set `DEBUG_PROFILE`, `DEBUG_CERT` and `DEBUG_P12`, plus
 
 ```sh
 DEBUG_PROFILE=/path/to/ACLDebugProfileDebug.p7b \
-DEBUG_CERT=/path/to/io.github.berksemerci.postexa.debug.cer \
+DEBUG_CERT=/path/to/io.github.berksemerci.postexia.debug.cer \
 DEBUG_P12=/path/to/release.p12 DEBUG_PWD_FILE=/path/to/release.p12.pwd \
 APP=mail sh platform/ohos/scripts/build-hap.sh
 ```
@@ -219,12 +219,12 @@ handled (and asserted) in the script, do not "simplify" them away:
 
 ## Runtime notes
 
-- **Logs**: `hdc shell "hilog -T slint-ohos,postexa"` for the backend and
+- **Logs**: `hdc shell "hilog -T slint-ohos,postexia"` for the backend and
   application, `-T JSAPP` for the ArkTS console.
 - **GPU rendering**: the femtovg/wgpu path (EGL/GLES) is attempted by default
   and falls back to the software renderer automatically — before the surface
   exists, after a failed attach, and permanently once an attach failed. Local
-  runs can opt out with `POSTEXA_OHOS_SOFTWARE=1`; the device build has no
+  runs can opt out with `POSTEXIA_OHOS_SOFTWARE=1`; the device build has no
   environment, so the fallback is the safety net. The wgpu GL-backend
   subtleties (why `Backends::GL` must be requested explicitly) are documented
   in `backend/src/gpu.rs`.
@@ -242,8 +242,8 @@ handled (and asserted) in the script, do not "simplify" them away:
   in `backend/src/xcomponent.rs`, and wheel/touchpad axis events reach the
   same module through the XComponent UI input callback (Slint's flickables
   then scroll without any application-side change).
-- **Privacy**: Postexa publishes the app-specific policy at
-  `https://github.com/berksemerci/postexa The shared app links it from the
+- **Privacy**: Postexia publishes the app-specific policy at
+  `https://github.com/berksemerci/postexia The shared app links it from the
   welcome screen and Settings > About, in the UI language. The port also shows
   a first-launch consent screen before the XComponent (and therefore any mail
   processing) starts; acceptance is stored in ArkData preferences, the policy
@@ -278,7 +278,7 @@ handled (and asserted) in the script, do not "simplify" them away:
   `DocumentProvider`, and credentials live in the system Asset Store, never
   in plain files.
 - **Sync device name**: before the app starts, the host reads the market name
-  (`OH_GetMarketName`, or `OH_GetProductModel` when there is none), so Postexa
+  (`OH_GetMarketName`, or `OH_GetProductModel` when there is none), so Postexia
   Sync lists this device by a name people know instead of "Unnamed
   device".
 

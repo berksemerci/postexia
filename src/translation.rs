@@ -1,15 +1,15 @@
 //! Translating messages (#240): the bar above a message in a language the
 //! user doesn't read, Translate in the message's menu, and Settings →
 //! Translation. The core finds the language on the device and asks the
-//! service (`postexa_core::translate`). A translated message shows its
+//! service (`postexia_core::translate`). A translated message shows its
 //! translation until the user goes back to the original, for as long as the
 //! app runs.
 
 use super::*;
-use postexa_core::Core;
-use postexa_core::error::CoreError;
-use postexa_core::models::TranslationSettings;
-use postexa_core::translate::{
+use postexia_core::Core;
+use postexia_core::error::CoreError;
+use postexia_core::models::TranslationSettings;
+use postexia_core::translate::{
     LIBRETRANSLATE, LanguageChoice, MODEL, MessageTranslation, ReaderLanguages,
     TranslationError,
 };
@@ -423,7 +423,7 @@ fn choose(reader: &ReaderRef, choice: &str) {
 pub(super) fn ready() -> bool {
     SETTINGS.with_borrow(|settings| match settings.service.as_str() {
         "" => false,
-        postexa_core::translate::MODEL => crate::ai_features::ready(),
+        postexia_core::translate::MODEL => crate::ai_features::ready(),
         _ => true,
     })
 }

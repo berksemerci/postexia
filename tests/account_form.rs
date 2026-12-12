@@ -7,7 +7,7 @@ use i_slint_core::accessibility::{
 use i_slint_core::item_tree::{ItemRc, ParentItemTraversalMode};
 use i_slint_core::items::Clip;
 use i_slint_core::window::WindowInner;
-use postexa::AppWindow;
+use postexia::AppWindow;
 use slint::ComponentHandle;
 use slint::platform::{
     Platform, WindowAdapter,

@@ -6,13 +6,13 @@
 // provider's page in a system sheet that shares Safari's sign-in state and
 // returns the redirect to the given custom scheme. Rust tags every session
 // with an id and ignores reports for sessions it has given up on.
-typedef void (*PostexaWebAuthenticationCallback)(long long id, const char *redirect,
+typedef void (*PostexiaWebAuthenticationCallback)(long long id, const char *redirect,
                                                  const char *error, bool cancelled);
 
-@interface PostexaWebAuthenticationAnchor : NSObject <ASWebAuthenticationPresentationContextProviding>
+@interface PostexiaWebAuthenticationAnchor : NSObject <ASWebAuthenticationPresentationContextProviding>
 @end
 
-@implementation PostexaWebAuthenticationAnchor
+@implementation PostexiaWebAuthenticationAnchor
 // The sheet attaches to the window the user is looking at.
 - (ASPresentationAnchor)presentationAnchorForWebAuthenticationSession:(ASWebAuthenticationSession *)session {
     UIWindowScene *fallback = nil;
@@ -33,10 +33,10 @@ typedef void (*PostexaWebAuthenticationCallback)(long long id, const char *redir
 // Accessed only on the main queue.
 static ASWebAuthenticationSession *currentSession;
 static long long currentId;
-static PostexaWebAuthenticationAnchor *anchor;
+static PostexiaWebAuthenticationAnchor *anchor;
 
-void postexa_start_web_authentication(long long requestId, const char *url, const char *scheme,
-                                      PostexaWebAuthenticationCallback callback) {
+void postexia_start_web_authentication(long long requestId, const char *url, const char *scheme,
+                                      PostexiaWebAuthenticationCallback callback) {
     NSURL *address = [NSURL URLWithString:[NSString stringWithUTF8String:url]];
     NSString *callbackScheme = [NSString stringWithUTF8String:scheme];
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -78,7 +78,7 @@ void postexa_start_web_authentication(long long requestId, const char *url, cons
                                                     callbackURLScheme:callbackScheme
                                                     completionHandler:completion];
         }
-        if (!anchor) anchor = [[PostexaWebAuthenticationAnchor alloc] init];
+        if (!anchor) anchor = [[PostexiaWebAuthenticationAnchor alloc] init];
         session.presentationContextProvider = anchor;
         currentSession = session;
         currentId = requestId;
@@ -89,7 +89,7 @@ void postexa_start_web_authentication(long long requestId, const char *url, cons
     });
 }
 
-void postexa_cancel_web_authentication(long long requestId) {
+void postexia_cancel_web_authentication(long long requestId) {
     dispatch_async(dispatch_get_main_queue(), ^{
         if (currentId == requestId) {
             [currentSession cancel];

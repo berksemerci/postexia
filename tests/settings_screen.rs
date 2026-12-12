@@ -6,7 +6,7 @@ use i_slint_core::accessibility::{AccessibilityAction, AccessibleStringProperty}
 use i_slint_core::item_tree::ItemRc;
 use i_slint_core::items::AccessibleRole;
 use i_slint_core::window::WindowInner;
-use postexa::{
+use postexia::{
     AccountRow, AppWindow, EmailRow, MailListEntry, MailListNavigation, MailNavigationTarget,
     MotionSettings, TabRow, TabsUi,
 };

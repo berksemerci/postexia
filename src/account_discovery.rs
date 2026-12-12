@@ -1,13 +1,13 @@
 //! The servers a new mail account's form fills in from its email address
 //! (#478): the person's other accounts on the same domain, Gmail's servers
 //! for a Gmail address, and otherwise what
-//! `postexa_core::accounts::autoconfig` finds for the domain. Only a
+//! `postexia_core::accounts::autoconfig` finds for the domain. Only a
 //! form whose servers are still untouched, or still show the last
 //! suggestion, is filled in.
 
 use super::*;
-use postexa_core::accounts::autoconfig::{self, Discovery, Source};
-use postexa_core::models::{
+use postexia_core::accounts::autoconfig::{self, Discovery, Source};
+use postexia_core::models::{
     AccountSettings, AuthKind, ConnectionSecurity, MailConnectionSettings,
 };
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -322,8 +322,8 @@ fn clear(app: &AppWindow) {
 #[cfg(test)]
 mod tests {
     use super::{lookup_domain, transport};
-    use postexa_core::accounts::autoconfig::{Discovery, MailServer, Source};
-    use postexa_core::models::{ConnectionSecurity, MailProtocol};
+    use postexia_core::accounts::autoconfig::{Discovery, MailServer, Source};
+    use postexia_core::models::{ConnectionSecurity, MailProtocol};
 
     fn server(host: &str, port: u16, security: ConnectionSecurity) -> MailServer {
         MailServer {

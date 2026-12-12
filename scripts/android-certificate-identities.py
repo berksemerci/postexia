@@ -14,7 +14,7 @@ from pathlib import Path
 import re
 import urllib.parse
 
-PACKAGE = "io.github.berksemerci.Postexa"
+PACKAGE = "io.github.berksemerci.Postexia"
 
 
 def certificate_der(pem: str) -> bytes:

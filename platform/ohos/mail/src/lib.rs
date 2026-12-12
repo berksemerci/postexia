@@ -1,9 +1,9 @@
-//! Postexa shell for OpenHarmony.
+//! Postexia shell for OpenHarmony.
 //!
 //! Mirrors `platform/android/src/lib.rs`: a thin cdylib that builds the
 //! `PlatformContext` (app-private paths, the Asset Store credential store, the
 //! host document provider and the OAuth broker) and hands it to
-//! `postexa::run`, while the UI runs on the `slint-ohos-backend` platform.
+//! `postexia::run`, while the UI runs on the `slint-ohos-backend` platform.
 //!
 //! The ArkTS page owns the services native code cannot reach: opening the
 //! system browser with a Want, the document pickers and the soft keyboard. See
@@ -18,8 +18,8 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use postexa::postexa_core::accounts::credentials::{CredentialStore, Slot};
-use postexa::postexa_core::error::{CoreError, Result as CoreResult};
+use postexia::postexia_core::accounts::credentials::{CredentialStore, Slot};
+use postexia::postexia_core::error::{CoreError, Result as CoreResult};
 use slint_ohos_backend::ffi::{self, napi_env, napi_value};
 
 mod bridge;
@@ -28,8 +28,8 @@ mod metered;
 mod proxy;
 
 /// NAPI module name; must match the XComponent `libraryname` in the ArkTS page
-/// (the loader resolves it to `libpostexa_ohos.so`).
-const MODULE_NAME: &[u8] = b"postexa_ohos\0";
+/// (the loader resolves it to `libpostexia_ohos.so`).
+const MODULE_NAME: &[u8] = b"postexia_ohos\0";
 
 /// App-private roots as seen from inside the app process (sandbox paths).
 const APP_DATA_ROOT: &str = "/data/storage/el2/base/files";
@@ -84,7 +84,7 @@ mod observability {
                 0,
                 4,
                 0xD00D,
-                c"postexa".as_ptr(),
+                c"postexia".as_ptr(),
                 c"%{public}s".as_ptr(),
                 buffer.as_ptr().cast::<core::ffi::c_char>(),
             );
@@ -269,7 +269,7 @@ fn configure_native_libraries() -> std::result::Result<(), String> {
         .parent()
         .ok_or("the native library path has no directory")?;
     slint_ohos_backend::ohos_info!("mail: native libraries in {}", directory.display());
-    postexa::platform::configure_pdfium(directory.to_path_buf())
+    postexia::platform::configure_pdfium(directory.to_path_buf())
 }
 
 /// Runs on the Slint thread spawned by the backend.
@@ -295,10 +295,10 @@ fn run_mail() -> std::result::Result<(), Box<dyn std::error::Error + Send + Sync
     // plaintext file store on devices where the asset service is unavailable;
     // release builds never take that path, even with the variable set.
     let allow_file_store =
-        cfg!(debug_assertions) && std::env::var_os("POSTEXA_ALLOW_FILE_CREDENTIALS").is_some();
+        cfg!(debug_assertions) && std::env::var_os("POSTEXIA_ALLOW_FILE_CREDENTIALS").is_some();
     let credentials: Arc<dyn CredentialStore> = if allow_file_store {
         slint_ohos_backend::ohos_info!(
-            "mail: POSTEXA_ALLOW_FILE_CREDENTIALS set; using the file credential store (debug only)"
+            "mail: POSTEXIA_ALLOW_FILE_CREDENTIALS set; using the file credential store (debug only)"
         );
         Arc::new(OhosFileCredentialStore::new(
             internal.join("credentials-v1.json"),
@@ -308,31 +308,31 @@ fn run_mail() -> std::result::Result<(), Box<dyn std::error::Error + Send + Sync
         Arc::new(OhosAssetCredentialStore)
     };
     let oauth = Arc::new(
-        postexa::postexa_core::oauth::redirect::LoopbackRedirectBroker::default(),
+        postexia::postexia_core::oauth::redirect::LoopbackRedirectBroker::default(),
     );
 
     // Import/export go through the system document picker; authorization and
     // external addresses go through the ArkTS bridge (OHOS reaches the system
     // browser with a Want, which the page exposes as `openUrl`).
-    let documents: Arc<dyn postexa::documents::DocumentProvider> =
+    let documents: Arc<dyn postexia::documents::DocumentProvider> =
         Arc::new(documents::OhosDocuments);
     // Soft-keyboard control for Slint's editable fields.
     slint_ohos_backend::ime::set_hooks(bridge::show_ime, bridge::hide_ime, bridge::update_cursor);
     // A denied paste asks for the pasteboard ACL permission once (see clipboard.rs).
     slint_ohos_backend::clipboard::set_permission_hook(bridge::request_pasteboard);
     let mut platform =
-        postexa::PlatformContext::app_private(internal, cache, documents, credentials, oauth);
-    platform.external_urls = postexa::ExternalUrlOpener::new(bridge::open_url);
+        postexia::PlatformContext::app_private(internal, cache, documents, credentials, oauth);
+    platform.external_urls = postexia::ExternalUrlOpener::new(bridge::open_url);
     platform.notifications = Some(Arc::new(PageNotifications));
-    platform.privacy_consent = postexa::PrivacyConsent::new(bridge::withdraw_privacy_consent);
-    let app_language = postexa::AppLanguage::new(|mode, selected| {
+    platform.privacy_consent = postexia::PrivacyConsent::new(bridge::withdraw_privacy_consent);
+    let app_language = postexia::AppLanguage::new(|mode, selected| {
         let _ = bridge::set_app_language(mode, selected);
     });
     bridge::install_app_language(app_language.clone());
     platform.app_language = app_language;
     // Mail content and the composer fall back to the same system faces as the
     // Slint UI the backend set up.
-    postexa::platform::configure_email_fonts(postexa::platform::EmailFonts {
+    postexia::platform::configure_email_fonts(postexia::platform::EmailFonts {
         dir: std::path::Path::new(slint_ohos_backend::fonts::SYSTEM_FONT_DIR),
         han_families: &slint_ohos_backend::fonts::HAN_FAMILIES,
         fallback_scripts: &slint_ohos_backend::fonts::FALLBACK_SCRIPTS,
@@ -342,8 +342,8 @@ fn run_mail() -> std::result::Result<(), Box<dyn std::error::Error + Send + Sync
     proxy::install();
     // Whether the network is metered, for Pause downloads in Settings.
     metered::install();
-    slint_ohos_backend::ohos_info!("mail: entering postexa::run");
-    postexa::run(platform).map_err(|err| err.to_string())?;
+    slint_ohos_backend::ohos_info!("mail: entering postexia::run");
+    postexia::run(platform).map_err(|err| err.to_string())?;
     Ok(())
 }
 
@@ -352,32 +352,32 @@ fn run_mail() -> std::result::Result<(), Box<dyn std::error::Error + Send + Sync
 /// yet.
 struct PageNotifications;
 
-impl postexa::NotificationHost for PageNotifications {
+impl postexia::NotificationHost for PageNotifications {
     fn show(
         &self,
-        alerts: Vec<postexa::Alert>,
-    ) -> postexa::HostFuture<Vec<Result<(), postexa::Failure>>> {
+        alerts: Vec<postexia::Alert>,
+    ) -> postexia::HostFuture<Vec<Result<(), postexia::Failure>>> {
         let shown = alerts
             .iter()
-            .map(|alert| bridge::notify(alert).map_err(postexa::Failure::Retry))
+            .map(|alert| bridge::notify(alert).map_err(postexia::Failure::Retry))
             .collect();
         Box::pin(std::future::ready(shown))
     }
 
-    fn withdraw(&self, _ids: Vec<postexa::AlertId>) -> postexa::HostFuture<()> {
+    fn withdraw(&self, _ids: Vec<postexia::AlertId>) -> postexia::HostFuture<()> {
         Box::pin(std::future::ready(()))
     }
 
-    fn availability(&self) -> postexa::HostFuture<postexa::Availability> {
+    fn availability(&self) -> postexia::HostFuture<postexia::Availability> {
         let availability = match bridge::notification_availability() {
-            1 => postexa::Availability::Allowed,
-            2 => postexa::Availability::Denied,
-            _ => postexa::Availability::NotAsked,
+            1 => postexia::Availability::Allowed,
+            2 => postexia::Availability::Denied,
+            _ => postexia::Availability::NotAsked,
         };
         Box::pin(std::future::ready(availability))
     }
 
-    fn request_permission(&self) -> postexa::HostFuture<postexa::Availability> {
+    fn request_permission(&self) -> postexia::HostFuture<postexia::Availability> {
         let _ = bridge::request_notification_permission();
         self.availability()
     }
@@ -485,7 +485,7 @@ impl CredentialStore for OhosFileCredentialStore {
 // Credential store (OHOS Asset Store)
 // ---------------------------------------------------------------------------
 
-/// Credentials in the system Asset Store, aliased as `postexa:{account}:{slot}`
+/// Credentials in the system Asset Store, aliased as `postexia:{account}:{slot}`
 /// (see `slint_ohos_backend::asset`). No per-app permission is required.
 struct OhosAssetCredentialStore;
 
@@ -504,7 +504,7 @@ const ALL_SLOTS: [Slot; 10] = [
 
 impl OhosAssetCredentialStore {
     fn alias(account_id: i64, slot: Slot) -> String {
-        format!("postexa:{account_id}:{}", slot.key())
+        format!("postexia:{account_id}:{}", slot.key())
     }
 }
 

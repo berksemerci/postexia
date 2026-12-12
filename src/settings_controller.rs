@@ -6,14 +6,14 @@
 //! from accumulating one closure per setting.
 
 use super::*;
-use postexa_core::models::CustomTheme;
+use postexia_core::models::CustomTheme;
 
 /// Account colors, short names, profiles and mail-list markers.
 pub(super) fn apply_account_presentation_settings(
     app: &AppWindow,
     state: &Rc<RefCell<InboxState>>,
     runtime: &tokio::runtime::Handle,
-    settings: &postexa_core::models::Settings,
+    settings: &postexia_core::models::Settings,
 ) {
     state.borrow_mut().account_presentation = AccountPresentationSettings::from_settings(settings);
     refresh_connected_accounts(app, state);
@@ -235,7 +235,7 @@ pub(super) fn register_settings_preference_callbacks(
         let Some(app) = app_weak.upgrade() else {
             return;
         };
-        let Some(choice) = postexa_core::models::MarkRead::parse(&choice) else {
+        let Some(choice) = postexia_core::models::MarkRead::parse(&choice) else {
             return;
         };
         state_for_mark_read.borrow_mut().mark_read = choice;
@@ -263,7 +263,7 @@ pub(super) fn register_settings_preference_callbacks(
         let Some(app) = app_weak.upgrade() else {
             return;
         };
-        let Some(view) = postexa_core::models::MessageView::parse(&choice) else {
+        let Some(view) = postexia_core::models::MessageView::parse(&choice) else {
             return;
         };
         crate::plain_text_view::apply_settings(view, app.get_plain_text_fixed_width());
@@ -289,7 +289,7 @@ pub(super) fn register_settings_preference_callbacks(
         let Some(app) = app_weak.upgrade() else {
             return;
         };
-        let view = postexa_core::models::MessageView::parse(&app.get_message_view())
+        let view = postexia_core::models::MessageView::parse(&app.get_message_view())
             .unwrap_or_default();
         crate::plain_text_view::apply_settings(view, fixed_width);
         let Some(core) = state_for_fixed_width.borrow().core.clone() else {
@@ -491,7 +491,7 @@ pub(super) fn register_settings_preference_callbacks(
         let Some(app) = app_weak.upgrade() else {
             return;
         };
-        if postexa_core::models::MessageAppearance::parse(&preference).is_none() {
+        if postexia_core::models::MessageAppearance::parse(&preference).is_none() {
             return;
         }
         let colors = app.global::<MessageColors>();
@@ -523,7 +523,7 @@ pub(super) fn register_settings_preference_callbacks(
             let Some(app) = app_weak.upgrade() else {
                 return;
             };
-            if postexa_core::models::ReduceMotion::parse(&preference).is_none() {
+            if postexia_core::models::ReduceMotion::parse(&preference).is_none() {
                 return;
             }
             let motion = app.global::<crate::MotionSettings>();
@@ -553,10 +553,10 @@ pub(super) fn register_settings_preference_callbacks(
             let Some(app) = app_weak.upgrade() else {
                 return;
             };
-            let Some(size) = postexa_core::models::InterfaceTextSize::parse(&choice) else {
+            let Some(size) = postexia_core::models::InterfaceTextSize::parse(&choice) else {
                 return;
             };
-            let previous = postexa_core::models::InterfaceTextSize::parse(
+            let previous = postexia_core::models::InterfaceTextSize::parse(
                 &app.global::<crate::InterfaceText>().get_size(),
             )
             .unwrap_or_default();
@@ -587,10 +587,10 @@ pub(super) fn register_settings_preference_callbacks(
             let Some(app) = app_weak.upgrade() else {
                 return;
             };
-            let Some(corners) = postexa_core::models::Corners::parse(&choice) else {
+            let Some(corners) = postexia_core::models::Corners::parse(&choice) else {
                 return;
             };
-            let previous = postexa_core::models::Corners::parse(
+            let previous = postexia_core::models::Corners::parse(
                 &app.global::<crate::LayoutMetrics>().get_corners(),
             )
             .unwrap_or_default();
@@ -619,7 +619,7 @@ pub(super) fn register_settings_preference_callbacks(
             let Some(app) = app_weak.upgrade() else {
                 return;
             };
-            if postexa_core::models::ReadReceiptPolicy::parse(&choice).is_none() {
+            if postexia_core::models::ReadReceiptPolicy::parse(&choice).is_none() {
                 return;
             }
             let receipts = app.global::<crate::ReadReceipts>();
@@ -648,7 +648,7 @@ pub(super) fn register_settings_preference_callbacks(
         let Some(app) = app_weak.upgrade() else {
             return;
         };
-        if postexa_core::models::AddInvitations::parse(&choice).is_none() {
+        if postexia_core::models::AddInvitations::parse(&choice).is_none() {
             return;
         }
         let invitations = app.global::<InvitationSettings>();
@@ -748,7 +748,7 @@ pub(super) fn register_settings_preference_callbacks(
         let Some(app) = app_weak.upgrade() else {
             return;
         };
-        let Some(format) = postexa_core::models::TimeFormat::parse(&value) else {
+        let Some(format) = postexia_core::models::TimeFormat::parse(&value) else {
             return;
         };
         date_format::reload(&app);
@@ -840,9 +840,9 @@ pub(super) fn register_settings_preference_callbacks(
             return;
         };
         let density = if app.get_mail_compact_rows() {
-            postexa_core::models::ListDensity::Compact
+            postexia_core::models::ListDensity::Compact
         } else {
-            postexa_core::models::ListDensity::Comfortable
+            postexia_core::models::ListDensity::Comfortable
         };
         let preview_lines = u8::try_from(app.get_mail_preview_lines().clamp(0, 3)).unwrap_or(1);
         let Some(core) = state_for_rows.borrow().core.clone() else {
@@ -1272,7 +1272,7 @@ pub(super) fn register_settings_preference_callbacks(
             return;
         };
         let width =
-            postexa_core::models::normalized_workspace_list_pane_width(width.round() as i64);
+            postexia_core::models::normalized_workspace_list_pane_width(width.round() as i64);
         app.set_workspace_list_pane_width(width as f32);
         let Some(core) = state_for_list_pane_width.borrow().core.clone() else {
             return;
@@ -1300,7 +1300,7 @@ const SNOOZE_MINUTES: [i64; 5] = [5, 10, 15, 30, 60];
 /// Show this device's reminder settings.
 pub(crate) fn apply_event_reminders(
     app: &AppWindow,
-    settings: &postexa_core::models::Settings,
+    settings: &postexia_core::models::Settings,
 ) {
     let reminders = app.global::<EventReminders>();
     reminders.set_enabled(settings.event_reminders);
@@ -1308,7 +1308,7 @@ pub(crate) fn apply_event_reminders(
         &settings.default_reminders,
     ))));
     reminders.set_most_defaults(
-        i32::try_from(postexa_core::MAX_DEFAULT_REMINDERS).unwrap_or(i32::MAX),
+        i32::try_from(postexia_core::MAX_DEFAULT_REMINDERS).unwrap_or(i32::MAX),
     );
     let snooze = SNOOZE_MINUTES
         .iter()
@@ -1333,7 +1333,7 @@ fn lead_choices(minutes: &[i64]) -> Vec<i32> {
             choices.push(choice);
         }
     }
-    choices.truncate(postexa_core::MAX_DEFAULT_REMINDERS);
+    choices.truncate(postexia_core::MAX_DEFAULT_REMINDERS);
     choices
 }
 
@@ -1403,7 +1403,7 @@ fn register_event_reminder_callbacks(
     let (app_weak, save_added) = (app.as_weak(), Rc::clone(&save));
     reminders.on_add_default(move || {
         let mut choices = kept(&app_weak);
-        if choices.len() >= postexa_core::MAX_DEFAULT_REMINDERS {
+        if choices.len() >= postexia_core::MAX_DEFAULT_REMINDERS {
             return;
         }
         if let Some(choice) = next_lead_choice(&choices) {

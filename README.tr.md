@@ -1,15 +1,15 @@
 <div align="center">
-  <h1>Postexa</h1>
+  <h1>Postexia</h1>
   <p><strong>Fast by Nature. Free by Design.</strong></p>
   <p><a href="README.md">English</a> · <strong>Türkçe</strong></p>
 </div>
 
-Postexa; Windows, macOS ve Linux için yerel öncelikli, takvim ve kişileri de
+Postexia; Windows, macOS ve Linux için yerel öncelikli, takvim ve kişileri de
 içeren yerel (native) bir e-posta istemcisidir. Rust ile yazılmıştır, anında
 açılır, az bellek kullanır ve e-postalarınızı kendi cihazınızda tutar.
 
 > [!NOTE]
-> Postexa, [Flectar Mail](https://github.com/flectar/mail) tabanlıdır.
+> Postexia, [Flectar Mail](https://github.com/flectar/mail) tabanlıdır.
 > Bağımsız bir projedir; Flectar tarafından üretilmez, desteklenmez veya
 > sponsorluk edilmez. Ayrıntılar için [Kökeni](#kökeni) bölümüne bakın.
 
@@ -20,7 +20,7 @@ açılır, az bellek kullanır ve e-postalarınızı kendi cihazınızda tutar.
 | **Özgür ve açık kaynak** | AGPL-3.0. Ücretli sürüm, abonelik veya yapay sınır yok. |
 | **Önce gizlilik** | Telemetri, analiz veya reklam yok. Uzak görseller siz izin verene kadar engellenir. |
 | **Önce yerel** | E-posta, takvim ve kişiler yerel bir veritabanında; şifreler ve oturum anahtarları işletim sisteminizin anahtar zincirinde saklanır. Eşitlenen e-postalar çevrimdışı da kullanılabilir. |
-| **Bulut bağımlılığı yok** | Postexa yalnızca sizin yapılandırdığınız sunuculara bağlanır. Postexa sunucusu, eşitleme servisi veya güncelleme sunucusu yoktur. |
+| **Bulut bağımlılığı yok** | Postexia yalnızca sizin yapılandırdığınız sunuculara bağlanır. Postexia sunucusu, eşitleme servisi veya güncelleme sunucusu yoktur. |
 | **Dışarıdan yönetilemez** | Uzaktan yapılandırma veya uzaktan kod yok. İsteğe bağlı yapay zekâ ajanı erişimi varsayılan derlemede bulunmaz. |
 | **Yerel performans** | Pencereye gömülü bir tarayıcı değil, Rust ile yazılmış bir arayüz. E-posta HTML'i WebView'da değil Rust ile yazılmış bir motorda gösterilir; içindeki betikler hiçbir zaman çalışmaz. |
 | **Çok platformlu** | Windows, macOS ve Linux (x86_64 ve arm64). |
@@ -39,10 +39,10 @@ Uygulamanın kurduğu bütün bağlantı türleri [PRIVACY.md](PRIVACY.md) dosya
 
 ## Durum
 
-Postexa geliştirmenin erken aşamasındadır. Henüz hazır sürüm paketi yoktur;
+Postexia geliştirmenin erken aşamasındadır. Henüz hazır sürüm paketi yoktur;
 kaynak koddan derleyebilirsiniz.
 
-Gmail ve Outlook ile tek tıkla giriş, Postexa'nın henüz sahip olmadığı OAuth
+Gmail ve Outlook ile tek tıkla giriş, Postexia'nın henüz sahip olmadığı OAuth
 uygulama kayıtları gerektirir. O zamana kadar giriş ayarlarından kendi Google
 veya Microsoft uygulama kaydınızı ekleyebilir ya da herhangi bir hesabı IMAP ve
 uygulama şifresiyle bağlayabilirsiniz.
@@ -54,9 +54,9 @@ Rust 1.95 veya üstü gerekir. Linux'ta ayrıca
 geliştirme paketlerini kurun.
 
 ```sh
-git clone https://github.com/berksemerci/postexa.git
-cd postexa
-cargo run --release --bin postexa
+git clone https://github.com/berksemerci/postexia.git
+cd postexia
+cargo run --release --bin postexia
 ```
 
 ## Katkı
@@ -67,9 +67,9 @@ Hata bildirimleri ve pull request'ler memnuniyetle karşılanır; bkz.
 
 ## Kökeni
 
-Postexa, Flectar ve katkıcılarının geliştirdiği AGPL-3.0 lisanslı e-posta
+Postexia, Flectar ve katkıcılarının geliştirdiği AGPL-3.0 lisanslı e-posta
 istemcisi Flectar Mail'in bir çatalı (fork) olarak başladı. Onların telif
-notları korunur ve çalışmaları özgün lisansı altında kalır. Postexa;
+notları korunur ve çalışmaları özgün lisansı altında kalır. Postexia;
 Flectar'ın servislerine (cihaz eşitleme, güncelleme kontrolü) ve diğer
 üçüncü taraflara bağlı parçaları kaldırdı ve bundan sonra bağımsız olarak
 gelişiyor.

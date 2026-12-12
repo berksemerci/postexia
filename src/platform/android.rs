@@ -1,7 +1,7 @@
 //! Android integration used by platform/android. The Kotlin/Java activity and
 //! JNI services live in that shell; this module only holds what the shared
 //! application needs at runtime.
-use postexa_core::models::AppIcon;
+use postexia_core::models::AppIcon;
 use std::{
     path::PathBuf,
     sync::{
@@ -102,10 +102,10 @@ pub(crate) fn lower_current_thread_priority() {
     }
 }
 
-/// Lifecycle callbacks arrive through PostexaActivity's JNI bridge.
+/// Lifecycle callbacks arrive through PostexiaActivity's JNI bridge.
 pub(crate) fn install_preview_lifecycle() {}
 
-/// Supply the bridge to PostexaActivity.setLauncherIcon, which receives the
+/// Supply the bridge to PostexiaActivity.setLauncherIcon, which receives the
 /// icon's name and switches the launcher entry once the app leaves the
 /// foreground.
 pub fn configure_launcher_icon(switch: impl Fn(&str) + Send + Sync + 'static) {
@@ -147,14 +147,14 @@ pub(crate) fn app_is_active() -> bool {
 }
 
 /// How the host reads Android's proxy settings; see [`configure_system_proxy`].
-pub use postexa_core::net::proxy::SystemProxies;
+pub use postexia_core::net::proxy::SystemProxies;
 
 /// Supply the reader of Android's proxy settings, before the first
 /// connection of the window or of a check in the background. The first
 /// reader counts.
 pub fn configure_system_proxy(reader: impl SystemProxies + 'static) {
     static CONFIGURED: std::sync::Once = std::sync::Once::new();
-    CONFIGURED.call_once(|| postexa_core::net::proxy::set_system_source(reader));
+    CONFIGURED.call_once(|| postexia_core::net::proxy::set_system_source(reader));
 }
 
 type MeteredRead = Box<dyn Fn() -> bool + Send + Sync>;
@@ -176,7 +176,7 @@ type ReduceMotion = Box<dyn Fn() -> bool + Send + Sync>;
 
 static REDUCE_MOTION: OnceLock<ReduceMotion> = OnceLock::new();
 
-/// Supply the bridge to PostexaActivity.animationsRemoved, once.
+/// Supply the bridge to PostexiaActivity.animationsRemoved, once.
 pub fn configure_reduce_motion(read: impl Fn() -> bool + Send + Sync + 'static) {
     let _ = REDUCE_MOTION.set(Box::new(read));
 }

@@ -22,7 +22,7 @@ status=0
 for language in "$@"; do
   merged="$work_dir/$language.po"
   msgmerge --quiet --no-fuzzy-matching --output-file "$merged" \
-    "lang/$language/LC_MESSAGES/postexa.po" lang/postexa.pot
+    "lang/$language/LC_MESSAGES/postexia.po" lang/postexia.pot
   untranslated=$(msgattrib --untranslated --no-obsolete "$merged")
   fuzzy=$(msgattrib --only-fuzzy --no-obsolete "$merged")
   if [[ -n $untranslated || -n $fuzzy ]]; then

@@ -4,15 +4,15 @@
 #[path = "../../../../src/flatpak_secrets.rs"]
 mod flatpak_secrets;
 
-use postexa_core::accounts::credentials::{CredentialStore, Slot, SystemCredentialStore};
-use postexa_core::config::Paths;
+use postexia_core::accounts::credentials::{CredentialStore, Slot, SystemCredentialStore};
+use postexia_core::config::Paths;
 
 fn main() {
     let command = std::env::args().nth(1).expect("command");
     let data =
-        std::path::PathBuf::from(std::env::var("XDG_DATA_HOME").unwrap()).join("postexa");
+        std::path::PathBuf::from(std::env::var("XDG_DATA_HOME").unwrap()).join("postexia");
     let cache =
-        std::path::PathBuf::from(std::env::var("XDG_CACHE_HOME").unwrap()).join("postexa");
+        std::path::PathBuf::from(std::env::var("XDG_CACHE_HOME").unwrap()).join("postexia");
     std::fs::create_dir_all(&data).unwrap();
     std::fs::create_dir_all(&cache).unwrap();
     let paths = Paths::new(data, cache);

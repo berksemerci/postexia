@@ -469,22 +469,22 @@ export component RuleEditor inherits Rectangle {
                 }
                 // Where the rule runs, as saved.
                 if MailRules.place != "" : Text {
-                    text: MailRules.place == "server" ? @tr("Runs on the server, so it works while Postexa is closed.")
-                        : MailRules.place == "some" ? @tr("Runs on the server for some of its accounts, and while Postexa is open for the others.")
-                        : MailRules.place-why == "pattern" ? @tr("Runs while Postexa is open, as the server can't look for patterns the way Postexa does.")
-                        : MailRules.place-why == "attachments" ? @tr("Runs while Postexa is open, as the server can't tell attachments the way Postexa does.")
-                        : MailRules.place-why == "case" ? @tr("Runs while Postexa is open, as the server can't ignore the case of this text.")
-                        : MailRules.place-why == "name" ? @tr("Runs while Postexa is open, as the server can't compare names. To compare addresses there, include the @, as in @example.com.")
-                        : MailRules.place-why == "folder" ? @tr("Runs while Postexa is open, as the server can't file mail into one of its folders.")
-                        : MailRules.place-why == "label" ? @tr("Runs while Postexa is open, as the server can't keep one of its labels.")
-                        : MailRules.place-why == "unsupported" ? @tr("Runs while Postexa is open, as the server can't do all it asks.")
-                        : MailRules.place-why == "after" ? @tr("Runs while Postexa is open, as a rule above it does, and the server runs its rules first.")
-                        : MailRules.place-why == "text" ? @tr("Runs while Postexa is open, as the server doesn't compare text the way Postexa does.")
-                        : MailRules.place-why == "address" ? @tr("Runs while Postexa is open, as the server only compares whole addresses in From, or in To or Cc.")
-                        : MailRules.place-why == "combined" ? @tr("Runs while Postexa is open, as the server can't combine its conditions the way Postexa does.")
-                        : MailRules.place-why == "size" ? @tr("Runs while Postexa is open, as the server measures message size another way.")
-                        : MailRules.place-why == "order" ? @tr("Runs while Postexa is open, as the server would run it even after a rule above it files mail away or stops the rules.")
-                        : @tr("Runs while Postexa is open.");
+                    text: MailRules.place == "server" ? @tr("Runs on the server, so it works while Postexia is closed.")
+                        : MailRules.place == "some" ? @tr("Runs on the server for some of its accounts, and while Postexia is open for the others.")
+                        : MailRules.place-why == "pattern" ? @tr("Runs while Postexia is open, as the server can't look for patterns the way Postexia does.")
+                        : MailRules.place-why == "attachments" ? @tr("Runs while Postexia is open, as the server can't tell attachments the way Postexia does.")
+                        : MailRules.place-why == "case" ? @tr("Runs while Postexia is open, as the server can't ignore the case of this text.")
+                        : MailRules.place-why == "name" ? @tr("Runs while Postexia is open, as the server can't compare names. To compare addresses there, include the @, as in @example.com.")
+                        : MailRules.place-why == "folder" ? @tr("Runs while Postexia is open, as the server can't file mail into one of its folders.")
+                        : MailRules.place-why == "label" ? @tr("Runs while Postexia is open, as the server can't keep one of its labels.")
+                        : MailRules.place-why == "unsupported" ? @tr("Runs while Postexia is open, as the server can't do all it asks.")
+                        : MailRules.place-why == "after" ? @tr("Runs while Postexia is open, as a rule above it does, and the server runs its rules first.")
+                        : MailRules.place-why == "text" ? @tr("Runs while Postexia is open, as the server doesn't compare text the way Postexia does.")
+                        : MailRules.place-why == "address" ? @tr("Runs while Postexia is open, as the server only compares whole addresses in From, or in To or Cc.")
+                        : MailRules.place-why == "combined" ? @tr("Runs while Postexia is open, as the server can't combine its conditions the way Postexia does.")
+                        : MailRules.place-why == "size" ? @tr("Runs while Postexia is open, as the server measures message size another way.")
+                        : MailRules.place-why == "order" ? @tr("Runs while Postexia is open, as the server would run it even after a rule above it files mail away or stops the rules.")
+                        : @tr("Runs while Postexia is open.");
                     color: AppTheme.secondary;
                     font-size: TypeScale.caption;
                     wrap: word-wrap;

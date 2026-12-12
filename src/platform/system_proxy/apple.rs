@@ -3,7 +3,7 @@
 //! none, or it can't be fetched or run, the fixed settings apply.
 
 use super::apple_settings::{Answer, DISCOVERY_ADDRESS, Script, Server, Settings, from_script};
-use postexa_core::net::proxy::SystemProxies;
+use postexia_core::net::proxy::SystemProxies;
 use objc2_core_foundation::{
     CFArray, CFBoolean, CFDictionary, CFError, CFNumber, CFRetained, CFRunLoop, CFRunLoopSource,
     CFStreamClientContext, CFString, CFType, CFURL,
@@ -231,7 +231,7 @@ fn run_script(script: &Script, target: &CFURL) -> Option<Vec<Answer>> {
     let source = unsafe { CFRetained::from_raw(source) };
     // A mode of its own, so nothing else scheduled on this thread's run loop
     // runs meanwhile.
-    let mode = CFString::from_str("io.github.berksemerci.Postexa.ProxyAutoConfiguration");
+    let mode = CFString::from_str("io.github.berksemerci.Postexia.ProxyAutoConfiguration");
     if let Some(run_loop) = CFRunLoop::current() {
         run_loop.add_source(Some(&*source), Some(&*mode));
         let deadline = Instant::now() + SCRIPT_TIME;

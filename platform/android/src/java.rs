@@ -5,7 +5,7 @@ use jni::{
     objects::{JClass, JObject, JValue},
 };
 
-/// The app class `name` (dotted, as `io.github.berksemerci.postexa.Notifications`), from
+/// The app class `name` (dotted, as `io.github.berksemerci.postexia.Notifications`), from
 /// `context`'s class loader. `FindClass` uses the system class loader on
 /// threads Java didn't start, which can't see the app's classes.
 pub(super) fn app_class<'local>(

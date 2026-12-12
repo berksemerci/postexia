@@ -16,14 +16,14 @@
        Product identity). These are placeholders until the name is reserved;
        docs/microsoft-store.md explains how to replace them. -->
   <Identity
-    Name="Postexa.Postexa"
+    Name="Postexia.Postexia"
     Publisher="CN=00000000-0000-0000-0000-000000000000"
     Version="@VERSION@"
     ProcessorArchitecture="@ARCHITECTURE@" />
 
   <Properties>
-    <DisplayName>Postexa</DisplayName>
-    <PublisherDisplayName>Postexa</PublisherDisplayName>
+    <DisplayName>Postexia</DisplayName>
+    <PublisherDisplayName>Postexia</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
@@ -49,9 +49,9 @@
   </Resources>
 
   <Applications>
-    <Application Id="Postexa" Executable="postexa.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="Postexia" Executable="postexia.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Postexa"
+        DisplayName="Postexia"
         Description="Native, offline-first email client"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
@@ -62,10 +62,10 @@
              this task instead; its TaskId must match. -->
         <uap5:Extension
           Category="windows.startupTask"
-          Executable="postexa.exe"
+          Executable="postexia.exe"
           EntryPoint="Windows.FullTrustApplication"
           uap10:Parameters="--background">
-          <uap5:StartupTask TaskId="PostexaStartup" Enabled="false" DisplayName="Postexa" />
+          <uap5:StartupTask TaskId="PostexiaStartup" Enabled="false" DisplayName="Postexia" />
         </uap5:Extension>
         <!-- Offered as the default email app in Settings > Apps > Default
              apps. The link is the whole command line after the option, as
@@ -84,8 +84,8 @@
              installed copy's notifications. -->
         <com:Extension Category="windows.comServer">
           <com:ComServer>
-            <com:ExeServer Executable="postexa.exe" Arguments="--toast-activated" DisplayName="Postexa">
-              <com:Class Id="6D5AB7B0-F5FC-4A63-B767-DB4CE788E699" DisplayName="Postexa notifications" />
+            <com:ExeServer Executable="postexia.exe" Arguments="--toast-activated" DisplayName="Postexia">
+              <com:Class Id="6D5AB7B0-F5FC-4A63-B767-DB4CE788E699" DisplayName="Postexia notifications" />
             </com:ExeServer>
           </com:ComServer>
         </com:Extension>

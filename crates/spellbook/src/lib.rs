@@ -738,12 +738,12 @@ mod test {
 
         // Added words work on top of an index, and stay out of it.
         let mut indexed = indexed;
-        assert!(!indexed.check("Postexa"));
-        indexed.add("Postexa").unwrap();
-        assert!(indexed.check("Postexa"));
+        assert!(!indexed.check("Postexia"));
+        indexed.add("Postexia").unwrap();
+        assert!(indexed.check("Postexia"));
         assert_eq!(indexed.word_index(), {
             let mut parsed = EN_US.clone();
-            parsed.add("Postexa").unwrap();
+            parsed.add("Postexia").unwrap();
             parsed.word_index()
         });
     }

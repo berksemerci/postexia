@@ -2,7 +2,7 @@
 // the UI font; compiling a SystemTrayIcon alongside it makes Slint create
 // a window adapter just to register that font, which leaks an empty 800x600
 // "Slint Window" into Linux task switchers.
-export component PostexaTray inherits SystemTrayIcon {
+export component PostexiaTray inherits SystemTrayIcon {
     in-out property <bool> enabled: false;
     // The unread mail the app icon counts, which Rust also draws on the icon
     // where the tray shows the app's own picture; 0 for none.
@@ -18,12 +18,12 @@ export component PostexaTray inherits SystemTrayIcon {
     // Rust sets the chosen icon's tray image from AppIcon.tray-image, which
     // explains the small size; this compilation unit cannot share globals
     // with app.slint.
-    in property <image> image: @image-url("../resources/app-icon/postexa-tray.png");
+    in property <image> image: @image-url("../resources/app-icon/postexia-tray.png");
     icon: root.image;
-    title: root.named ? @tr("Postexa") : "";
-    tooltip: root.unread == 0 ? @tr("Postexa")
-        : root.conversations ? @tr("Postexa") + "\n" + @tr("{n} unread conversation" | "{n} unread conversations" % root.unread)
-        : @tr("Postexa") + "\n" + @tr("{n} unread message" | "{n} unread messages" % root.unread);
+    title: root.named ? @tr("Postexia") : "";
+    tooltip: root.unread == 0 ? @tr("Postexia")
+        : root.conversations ? @tr("Postexia") + "\n" + @tr("{n} unread conversation" | "{n} unread conversations" % root.unread)
+        : @tr("Postexia") + "\n" + @tr("{n} unread message" | "{n} unread messages" % root.unread);
 
     callback show_window();
     callback quit_app();
@@ -41,7 +41,7 @@ export component PostexaTray inherits SystemTrayIcon {
 
     Menu {
         MenuItem {
-            title: @tr("Show Postexa");
+            title: @tr("Show Postexia");
             activated => { root.show_window(); }
         }
         MenuItem {

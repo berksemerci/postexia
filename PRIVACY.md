@@ -1,6 +1,6 @@
 # Privacy
 
-Postexa does not collect, send or share data about you or your use of the app.
+Postexia does not collect, send or share data about you or your use of the app.
 
 - No telemetry, no analytics, no crash reporting, no ads.
 - Your mail, calendars, contacts, settings and search index stay on your
