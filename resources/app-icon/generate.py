@@ -2,16 +2,20 @@
 """Generate and check the alternate app icons offered in Settings, the macOS
 icon set and the Microsoft Store package logos.
 
-Every variant is the master icon with its own colors; the default orange icon
-is the master itself and is not generated. Outputs:
+Every variant is the master icon with its own colors; the default night icon
+is the master itself and has no variant files, but its own outputs are
+generated too. Rasters of 32 px or smaller use postexia-small.svg. Outputs:
 
 - resources/app-icon/variants: masked SVGs, the window, tray and 512 px PNGs
   used on the desktop, 512 px renderings for the macOS Dock, and the icons the
   Windows executable embeds for its shortcuts and taskbar pins;
+- resources/app-icon: the night icon's nonmasked SVG, window, tray, 512 and
+  1024 px PNGs, and postexia.ico (also copied to platform/windows);
 - resources/app-icon/postexia.iconset: the master icon at every size of
   the macOS .icns;
 - platform/ios/Assets.xcassets/AppIcon<Name>.appiconset: opaque 1024 px
-  alternate icons;
+  alternate icons, and the default AppIcon.appiconset's sizes;
+- platform/ohos media icons;
 - platform/android/.../res: adaptive launcher icons for the launcher aliases;
 - platform/windows/msix/Assets: the master icon's logos for the Store package;
 - fastlane/metadata/android/en-US/images/icon.png: the Google Play listing's
@@ -25,6 +29,7 @@ project declare every icon.
 import argparse
 from pathlib import Path
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -40,18 +45,28 @@ IOS_PROJECT = PROJECT / "platform/ios/project.yml"
 ANDROID_MAIN = PROJECT / "platform/android/gradle/app/src/main"
 ANDROID_RES = ANDROID_MAIN / "res"
 WINDOWS_ASSETS = PROJECT / "platform/windows/msix/Assets"
+WINDOWS_ICON = PROJECT / "platform/windows/postexia.ico"
+OHOS_ICONS = [PROJECT / "platform/ohos/shell/AppScope/resources/base/media/app_icon.png",
+              PROJECT / "platform/ohos/shell/entry/src/main/resources/base/media/app_icon.png"]
 PLAY_ICON = PROJECT / "fastlane/metadata/android/en-US/images/icon.png"
 
-# Background gradients run from the bottom stop to the top stop, like the
-# master's. A glyph gradient replaces the white envelope.
-VARIANTS = {
-    "graphite": {"background": ("#121214", "#6C6F76")},
-    "light": {"background": ("#E4E4E9", "#FFFFFF"), "glyph": ("#FF3F0A", "#FD8D0E")},
-    "blue": {"background": ("#0A4FE0", "#38A1FF")},
-    "green": {"background": ("#08814A", "#36C978")},
-    "purple": {"background": ("#5A22D4", "#A65CF6")},
+# Every icon is the master art in three colors: the background gradient (bottom
+# stop to top stop, like the master's), the speech bubble, which also draws the
+# envelope flap's lines, and the glyph, the padlock's shackle and envelope.
+# The night icon is the master itself and is not a variant.
+COLORS = {
+    "night": {"background": ("#15123B", "#211D57"), "bubble": "#FE9CA9", "glyph": "#191643"},
+    "light": {"background": ("#FFE4E6", "#FFF1F2"), "bubble": "#191643", "glyph": "#FFE4E6"},
+    "coral": {"background": ("#F87189", "#FE9CA9"), "bubble": "#191643", "glyph": "#FE9CA9"},
+    "graphite": {"background": ("#121214", "#2E3036"), "bubble": "#FE9CA9", "glyph": "#121214"},
+    "blue": {"background": ("#0B3B8C", "#1D5FD1"), "bubble": "#FE9CA9", "glyph": "#0B3B8C"},
+    "green": {"background": ("#0B5D3B", "#14965F"), "bubble": "#FE9CA9", "glyph": "#0B5D3B"},
 }
-ICONS = ["orange", *VARIANTS]
+ICONS = list(COLORS)
+VARIANTS = {name: colors for name, colors in COLORS.items() if name != "night"}
+# Rasters of this size or smaller use postexia-small.svg, the master without
+# the envelope's flap lines, which would blur.
+SMALL_SIZE = 32
 
 # Logical name, pixel size. The window and tray sizes match the master's
 # postexia-window.png and postexia-tray.png; 512 px feeds the Dock and
@@ -130,11 +145,16 @@ def windows_logos():
     return logos
 
 
-MASTER_STOPS = ('<stop stop-color="#FF3F0A"/>', '<stop offset="1" stop-color="#FD8D0E"/>')
-GLYPH_FILL = re.compile(r'(<path d="M[^"]*") fill="white"')
-ANDROID_STOPS = ('android:startColor="#FF3F0A"', 'android:endColor="#FD8D0E"')
-ANDROID_GLYPH = re.compile(
-    r'<path\n(\s+)android:fillColor="#FFFFFFFF"\n\s+android:pathData="([^"]*)" />')
+MASTER = COLORS["night"]
+FULL_BLEED_CLIP = re.compile(r'\s*<clipPath id="appleCanvasMask".*?</clipPath>', re.S)
+# The art's coordinates before the master's own transform, the one the Android
+# icon scales into its safe zone.
+ART_TRANSFORM = (0.7, -124.65, -41.35)
+# Android keeps an adaptive icon's content within a 72 dp circle of 108 dp. The
+# bubble's tail corner is the art's point farthest from the canvas center, 464
+# units away on the 1024 canvas.
+ANDROID_RADIUS = 36 / 464
+ANDROID_FILE = {"night": ""}
 
 
 def title(name):
@@ -147,79 +167,198 @@ def replace_once(text, old, new, source):
     return text.replace(old, new)
 
 
-def variant_svg(master, colors, source):
-    bottom, top = colors["background"]
-    svg = replace_once(master, MASTER_STOPS[0], f'<stop stop-color="{bottom}"/>', source)
-    svg = replace_once(svg, MASTER_STOPS[1], f'<stop offset="1" stop-color="{top}"/>', source)
-    if "glyph" in colors:
-        bottom, top = colors["glyph"]
-        # The envelope is drawn in a 24-unit grid; run the gradient over its
-        # 4..20 vertical extent so it matches the master's background.
-        svg = replace_once(svg, "</defs>", (
-            '  <linearGradient id="glyph" x1="12" y1="20" x2="12" y2="4" gradientUnits="userSpaceOnUse">\n'
-            f'    <stop stop-color="{bottom}"/>\n'
-            f'    <stop offset="1" stop-color="{top}"/>\n'
-            '  </linearGradient>\n'
-            '</defs>'), source)
-        svg, count = GLYPH_FILL.subn(r'\1 fill="url(#glyph)"', svg)
-        if count != 2:
-            raise ValueError(f"Expected two white envelope paths in {source}, found {count}")
+def recolor(svg, name, source):
+    """The art in the colors of icon `name`. The master's colors are replaced
+    in one pass, so a variant may reuse another's color."""
+    colors = COLORS[name]
+    mapping = {
+        MASTER["background"][0]: colors["background"][0],
+        MASTER["background"][1]: colors["background"][1],
+        MASTER["bubble"]: colors["bubble"],
+        MASTER["glyph"]: colors["glyph"],
+    }
+    for old in mapping:
+        if old not in svg:
+            raise ValueError(f"{source} no longer uses the color {old}")
+    return re.sub("|".join(re.escape(old) for old in mapping), lambda match: mapping[match.group(0)], svg)
+
+
+def full_bleed(svg, source):
+    """The art as a full-bleed square, without the macOS canvas mask."""
+    svg, clips = FULL_BLEED_CLIP.subn("", svg)
+    svg = replace_once(svg, '<g clip-path="url(#appleCanvasMask)">', "<g>", source)
+    if clips != 1:
+        raise ValueError(f"{source} no longer has one appleCanvasMask clip path")
     return svg
 
 
+def art(name, small=False, masked=True):
+    """The SVG of icon `name`, from the small art for rasters of at most 32 px."""
+    source = "postexia-small.svg" if small else "postexia-masked.svg"
+    svg = recolor((ROOT / source).read_text(encoding="utf-8"), name, source)
+    return svg if masked else full_bleed(svg, source)
+
+
+def art_source(svg, art_id, source):
+    match = re.search(rf'<(?:path|rect) id="{art_id}"[^>]*/>', svg)
+    if not match:
+        raise ValueError(f"{source} no longer has #{art_id}")
+    return match.group(0)
+
+
+def attribute(element, name, source):
+    match = re.search(rf'\s{name}="([^"]*)"', element)
+    if not match:
+        raise ValueError(f"{source} has no {name} on {element[:40]}")
+    return match.group(1)
+
+
+def number(value):
+    return f"{value:.4f}".rstrip("0").rstrip(".")
+
+
+def android_art():
+    """The art's paths in Android's vector syntax, and the group that scales
+    the art's own coordinates into the 108 dp adaptive icon's safe zone."""
+    source = "postexia-masked.svg"
+    svg = (ROOT / source).read_text(encoding="utf-8")
+    bubble = attribute(art_source(svg, "bubble", source), "d", source)
+    flap = attribute(art_source(svg, "flap", source), "d", source)
+    shackle = art_source(svg, "shackle", source)
+    envelope = art_source(svg, "envelope", source)
+    x, y, width, height, radius = (float(attribute(envelope, key, source))
+                                   for key in ("x", "y", "width", "height", "rx"))
+    stroke = float(attribute(shackle, "stroke-width", source))
+    # The padlock's shackle is a stroked arc: an outline for a fill.
+    arc = re.fullmatch(r"M([\d.]+) ([\d.]+)V([\d.]+)A([\d.]+) [\d.]+ 0 0 1 ([\d.]+) [\d.]+V([\d.]+)",
+                       attribute(shackle, "d", source))
+    if not arc:
+        raise ValueError(f"The shackle in {source} is no longer an arch with straight legs")
+    left, bottom, top, arch, right, _ = (float(group) for group in arc.groups())
+    half = stroke / 2
+
+    def shackle_outline(bottom):
+        return (f"M{number(left - half)},{number(bottom)}V{number(top)}"
+                f"A{number(arch + half)},{number(arch + half)} 0 0 1 {number(right + half)},{number(top)}"
+                f"V{number(bottom)}H{number(right - half)}V{number(top)}"
+                f"A{number(arch - half)},{number(arch - half)} 0 0 0 {number(left + half)},{number(top)}"
+                f"V{number(bottom)}Z")
+
+    def rounded(rect_x, rect_y, rect_width, rect_height, corner):
+        right_x, bottom_y = rect_x + rect_width, rect_y + rect_height
+        return (f"M{number(rect_x + corner)},{number(rect_y)}H{number(right_x - corner)}"
+                f"A{number(corner)},{number(corner)} 0 0 1 {number(right_x)},{number(rect_y + corner)}"
+                f"V{number(bottom_y - corner)}"
+                f"A{number(corner)},{number(corner)} 0 0 1 {number(right_x - corner)},{number(bottom_y)}"
+                f"H{number(rect_x + corner)}"
+                f"A{number(corner)},{number(corner)} 0 0 1 {number(rect_x)},{number(bottom_y - corner)}"
+                f"V{number(rect_y + corner)}"
+                f"A{number(corner)},{number(corner)} 0 0 1 {number(rect_x + corner)},{number(rect_y)}Z")
+
+    scale, shift_x, shift_y = ART_TRANSFORM
+    group = (54 + ANDROID_RADIUS * (shift_x - 512), 54 + ANDROID_RADIUS * (shift_y - 512),
+             ANDROID_RADIUS * scale)
+    return {
+        "bubble": bubble, "flap": flap, "group": group,
+        "flap_width": float(attribute(art_source(svg, "flap", source), "stroke-width", source)),
+        "shackle": shackle_outline(bottom),
+        # The cut-out's shackle stops where the envelope starts, so that the
+        # even-odd fill does not close the overlap again.
+        "cut_shackle": shackle_outline(y),
+        "envelope": rounded(x, y, width, height, radius),
+    }
+
+
 def android_files():
-    background = (ANDROID_RES / "drawable/ic_launcher_background.xml").read_text(encoding="utf-8")
-    foreground = (ANDROID_RES / "drawable/ic_launcher_foreground.xml").read_text(encoding="utf-8")
+    shapes = android_art()
+    translate_x, translate_y, scale = shapes["group"]
     files = {}
-    for name, colors in VARIANTS.items():
+    for name, colors in COLORS.items():
+        suffix = ANDROID_FILE.get(name, f"_{name}")
         bottom, top = colors["background"]
-        source = "ic_launcher_background.xml"
-        drawable = replace_once(background, ANDROID_STOPS[0], f'android:startColor="{bottom}"', source)
-        drawable = replace_once(drawable, ANDROID_STOPS[1], f'android:endColor="{top}"', source)
-        files[f"drawable/ic_launcher_background_{name}.xml"] = drawable
-        glyph = "ic_launcher_foreground"
-        if "glyph" in colors:
-            bottom, top = colors["glyph"]
-            glyph = f"ic_launcher_foreground_{name}"
-
-            def gradient(match):
-                indent = match.group(1)
-                inner = indent + "    "
-                return (
-                    f'<path\n{indent}android:pathData="{match.group(2)}">\n'
-                    f'{indent}<aapt:attr name="android:fillColor">\n'
-                    f'{inner}<gradient\n'
-                    f'{inner}    android:startX="12"\n'
-                    f'{inner}    android:startY="20"\n'
-                    f'{inner}    android:endX="12"\n'
-                    f'{inner}    android:endY="4"\n'
-                    f'{inner}    android:startColor="{bottom}"\n'
-                    f'{inner}    android:endColor="{top}"\n'
-                    f'{inner}    android:type="linear" />\n'
-                    f'{indent}</aapt:attr>\n'
-                    f'{indent[:-4]}</path>')
-
-            drawable = replace_once(
-                foreground,
-                'xmlns:android="http://schemas.android.com/apk/res/android"\n',
-                'xmlns:android="http://schemas.android.com/apk/res/android"\n'
-                '    xmlns:aapt="http://schemas.android.com/aapt"\n',
-                "ic_launcher_foreground.xml")
-            drawable, count = ANDROID_GLYPH.subn(gradient, drawable)
-            if count != 2:
-                raise ValueError(f"Expected two white envelope paths in ic_launcher_foreground.xml, found {count}")
-            files[f"drawable/{glyph}.xml"] = drawable
+        files[f"drawable/ic_launcher_background{suffix}.xml"] = f"""<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="54"
+                android:startY="108"
+                android:endX="54"
+                android:endY="0"
+                android:startColor="{bottom}"
+                android:endColor="{top}"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+</vector>
+"""
+        files[f"drawable/ic_launcher_foreground{suffix}.xml"] = f"""<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- The art's own coordinates, scaled into the 72 dp safe zone. -->
+    <group
+        android:translateX="{number(translate_x)}"
+        android:translateY="{number(translate_y)}"
+        android:scaleX="{number(scale)}"
+        android:scaleY="{number(scale)}">
+        <path
+            android:fillColor="{colors['bubble']}"
+            android:pathData="{shapes['bubble']}" />
+        <path
+            android:fillColor="{colors['glyph']}"
+            android:pathData="{shapes['shackle']}" />
+        <path
+            android:fillColor="{colors['glyph']}"
+            android:pathData="{shapes['envelope']}" />
+        <group>
+            <clip-path android:pathData="{shapes['envelope']}" />
+            <path
+                android:pathData="{shapes['flap']}"
+                android:strokeColor="{colors['bubble']}"
+                android:strokeWidth="{number(shapes['flap_width'])}"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round" />
+        </group>
+    </group>
+</vector>
+"""
         for directory in ("mipmap-anydpi-v26", "mipmap-anydpi-v33"):
             for shape in ("ic_launcher", "ic_launcher_round"):
-                icon = (ANDROID_RES / directory / f"{shape}.xml").read_text(encoding="utf-8")
-                icon = replace_once(
-                    icon, '"@drawable/ic_launcher_background"',
-                    f'"@drawable/ic_launcher_background_{name}"', f"{directory}/{shape}.xml")
-                # The monochrome layer keeps the plain envelope's shape.
-                icon = replace_once(
-                    icon, '<foreground android:drawable="@drawable/ic_launcher_foreground" />',
-                    f'<foreground android:drawable="@drawable/{glyph}" />', f"{directory}/{shape}.xml")
-                files[f"{directory}/{shape}_{name}.xml"] = icon
+                monochrome = ('    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />\n'
+                              if directory.endswith("v33") else "")
+                files[f"{directory}/{shape}{suffix}.xml"] = (
+                    '<?xml version="1.0" encoding="utf-8"?>\n'
+                    '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+                    f'    <background android:drawable="@drawable/ic_launcher_background{suffix}" />\n'
+                    f'    <foreground android:drawable="@drawable/ic_launcher_foreground{suffix}" />\n'
+                    f'{monochrome}</adaptive-icon>\n')
+    files["drawable/ic_launcher_monochrome.xml"] = f"""<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- The bubble with the padlock cut out of it. -->
+    <group
+        android:translateX="{number(translate_x)}"
+        android:translateY="{number(translate_y)}"
+        android:scaleX="{number(scale)}"
+        android:scaleY="{number(scale)}">
+        <path
+            android:fillColor="#000000"
+            android:fillType="evenOdd"
+            android:pathData="{shapes['bubble']}{shapes['cut_shackle']}{shapes['envelope']}" />
+    </group>
+</vector>
+"""
     return files
 
 
@@ -336,10 +475,38 @@ def opaque_rgb(path):
                      + chunk(b"IEND", b""))
 
 
+def ios_icons():
+    """The default iOS icon's file names, from its Contents.json, with their
+    pixel sizes."""
+    contents = (IOS_ASSETS / "AppIcon.appiconset/Contents.json").read_text(encoding="utf-8")
+    sizes = {}
+    for file, scale, size in re.findall(
+            r'"filename" : "([^"]+)"[^}]*?"scale" : "(\d)x"[^}]*?"size" : "([\d.]+)x', contents):
+        sizes[file] = round(float(size) * int(scale))
+    if not sizes:
+        raise ValueError("AppIcon.appiconset/Contents.json lists no icons")
+    return sizes
+
+
+def ios_path(name):
+    return IOS_ASSETS / ("AppIcon.appiconset" if name == "night" else f"AppIcon{title(name)}.appiconset")
+
+
+def desktop_rasters(name):
+    """The window, tray and 512 px PNGs of an icon, by label."""
+    if name == "night":
+        return {"512": ROOT / "postexia-masked-512.png", "window": ROOT / "postexia-window.png",
+                "tray": ROOT / "postexia-tray.png"}
+    return {label: VARIANTS_DIR / f"{name}-{label}.png" for label, _ in RASTERS}
+
+
+def ico_path(name):
+    return ROOT / "postexia.ico" if name == "night" else VARIANTS_DIR / f"{name}.ico"
+
+
 def expected_text():
-    masked = (ROOT / "postexia-masked.svg").read_text(encoding="utf-8")
-    files = {VARIANTS_DIR / f"{name}.svg": variant_svg(masked, colors, "postexia-masked.svg")
-             for name, colors in VARIANTS.items()}
+    files = {VARIANTS_DIR / f"{name}.svg": art(name) for name in VARIANTS}
+    files[ROOT / "postexia-nonmasked.svg"] = art("night", masked=False)
     files.update({IOS_ASSETS / f"AppIcon{title(name)}.appiconset/Contents.json": IOS_CONTENTS
                   for name in VARIANTS})
     files.update({ANDROID_RES / relative: text for relative, text in android_files().items()})
@@ -347,20 +514,25 @@ def expected_text():
 
 
 def expected_rasters():
-    rasters = {VARIANTS_DIR / f"{name}-{label}.png": (size, 6)
-               for name in VARIANTS for label, size in RASTERS}
+    rasters = {}
+    for name in ICONS:
+        rasters.update({path: (dict(RASTERS)[label], 6) for label, path in desktop_rasters(name).items()})
+    rasters[ROOT / "postexia-masked.png"] = (1024, 6)
+    rasters[ROOT / "postexia-nonmasked.png"] = (1024, 2)
     rasters.update({VARIANTS_DIR / f"{name}-macos{suffix}.png": (MACOS_DOCK, 6)
                     for name in VARIANTS for suffix in ("", "-26")})
     rasters.update({MACOS_ICONSET / file: (size, 6) for file, size in ICONSET_FILES.items()})
     rasters.update({IOS_ASSETS / f"AppIcon{title(name)}.appiconset/AppIcon-1024.png": (1024, 2)
                     for name in VARIANTS})
+    rasters.update({IOS_ASSETS / "AppIcon.appiconset" / file: (size, 2) for file, size in ios_icons().items()})
     rasters.update({WINDOWS_ASSETS / name: (size, 6) for name, (size, _) in windows_logos().items()})
     rasters[PLAY_ICON] = (512, 6)
+    rasters.update({path: (512, 6) for path in OHOS_ICONS})
     return rasters
 
 
 def expected_icons():
-    return [VARIANTS_DIR / f"{name}.ico" for name in VARIANTS]
+    return [ico_path(name) for name in ICONS]
 
 
 def macos_mask(path, offset_x, offset_y, source):
@@ -471,6 +643,17 @@ def main():
             if unexpected:
                 raise ValueError(f"Unexpected files in {directory.relative_to(PROJECT)}: "
                                  + ", ".join(sorted(unexpected)))
+        for directory, pattern in ((ANDROID_RES / "drawable", "ic_launcher*"),
+                                   (ANDROID_RES / "mipmap-anydpi-v26", "ic_launcher*"),
+                                   (ANDROID_RES / "mipmap-anydpi-v33", "ic_launcher*"),
+                                   (IOS_ASSETS, "AppIcon*.appiconset"),
+                                   (IOS_ASSETS / "AppIcon.appiconset", "*.png")):
+            known = {path for path in [*texts, *rasters] if path.parent == directory}
+            orphans = {path.name for path in directory.glob(pattern)} - {path.name for path in known} - {
+                "AppIcon.appiconset", *(f"AppIcon{title(name)}.appiconset" for name in VARIANTS)}
+            if orphans:
+                raise ValueError(f"Unexpected files in {directory.relative_to(PROJECT)}: "
+                                 + ", ".join(sorted(orphans)))
         stale = [path for path, text in texts.items()
                  if not path.is_file() or path.read_text(encoding="utf-8") != text]
         if args.check:
@@ -491,6 +674,8 @@ def main():
                 if ico_sizes(path) != ICO_SIZES:
                     raise ValueError(f"{path.relative_to(PROJECT)} has the sizes {ico_sizes(path)}, "
                                      f"expected {ICO_SIZES}")
+            if not WINDOWS_ICON.is_file() or WINDOWS_ICON.read_bytes() != ico_path("night").read_bytes():
+                raise ValueError(f"{WINDOWS_ICON.relative_to(PROJECT)} is not a copy of postexia.ico")
             print(f"Checked {len(VARIANTS)} icon variants, the macOS icon set and the store icons: "
                   f"{len(texts)} files, {len(rasters)} rasters and {len(icons)} Windows icons")
             return 0
@@ -498,47 +683,54 @@ def main():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
 
-        def rasterize(svg, png, size):
-            subprocess.run([args.resvg, "--width", str(size), "--height", str(size), str(svg), str(png)],
-                           check=True)
+        def rasterize(svg_text, png, size):
+            with tempfile.TemporaryDirectory() as directory:
+                svg = Path(directory) / "icon.svg"
+                svg.write_text(svg_text, encoding="utf-8")
+                subprocess.run([args.resvg, "--width", str(size), "--height", str(size), str(svg), str(png)],
+                               check=True)
 
-        for name in VARIANTS:
+        def render(name, png, size, masked=True):
+            rasterize(art(name, size <= SMALL_SIZE, masked), png, size)
+
+        for name in ICONS:
             for label, size in RASTERS:
-                rasterize(VARIANTS_DIR / f"{name}.svg", VARIANTS_DIR / f"{name}-{label}.png", size)
-        PLAY_ICON.parent.mkdir(parents=True, exist_ok=True)
-        rasterize(ROOT / "postexia-nonmasked.svg", PLAY_ICON, 512)
-        full_bleed = (ROOT / "postexia-nonmasked.svg").read_text(encoding="utf-8")
-        with tempfile.TemporaryDirectory() as directory:
-            for name, colors in VARIANTS.items():
-                svg = Path(directory) / f"{name}.svg"
-                svg.write_text(variant_svg(full_bleed, colors, "postexia-nonmasked.svg"), encoding="utf-8")
-                png = IOS_ASSETS / f"AppIcon{title(name)}.appiconset/AppIcon-1024.png"
-                rasterize(svg, png, 1024)
-                opaque_rgb(png)
-            masked = (ROOT / "postexia-masked.svg").read_text(encoding="utf-8")
-            macos = {MACOS_ICONSET / file: (masked, size, "postexia-masked.svg", False)
-                     for file, size in ICONSET_FILES.items()}
-            for name in VARIANTS:
-                icon = (VARIANTS_DIR / f"{name}.svg").read_text(encoding="utf-8")
-                macos[VARIANTS_DIR / f"{name}-macos.png"] = (icon, MACOS_DOCK, f"{name}.svg", False)
-                macos[VARIANTS_DIR / f"{name}-macos-26.png"] = (icon, MACOS_DOCK, f"{name}.svg", True)
-            MACOS_ICONSET.mkdir(exist_ok=True)
-            for png, (icon, size, source, macos_26) in macos.items():
-                svg = Path(directory) / f"macos-{png.parent.name}-{png.name}.svg"
-                svg.write_text(macos_svg(icon, size, source, macos_26), encoding="utf-8")
-                rasterize(svg, png, size)
-            WINDOWS_ASSETS.mkdir(parents=True, exist_ok=True)
-            for name, (size, scale) in windows_logos().items():
-                svg = Path(directory) / f"windows-{scale}.svg"
-                svg.write_text(scaled_svg(masked, scale, "postexia-masked.svg"), encoding="utf-8")
-                rasterize(svg, WINDOWS_ASSETS / name, size)
-            for icon in icons:
+                render(name, desktop_rasters(name)[label], size)
+        render("night", ROOT / "postexia-masked.png", 1024)
+        render("night", ROOT / "postexia-nonmasked.png", 1024, masked=False)
+        opaque_rgb(ROOT / "postexia-nonmasked.png")
+        for path in (PLAY_ICON, *OHOS_ICONS):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            render("night", path, 512, masked=False)
+        for name in VARIANTS:
+            png = IOS_ASSETS / f"AppIcon{title(name)}.appiconset/AppIcon-1024.png"
+            render(name, png, 1024, masked=False)
+            opaque_rgb(png)
+        for file, size in ios_icons().items():
+            png = IOS_ASSETS / "AppIcon.appiconset" / file
+            render("night", png, size, masked=False)
+            opaque_rgb(png)
+        MACOS_ICONSET.mkdir(exist_ok=True)
+        for file, size in ICONSET_FILES.items():
+            rasterize(macos_svg(art("night", size <= SMALL_SIZE), size, "postexia-masked.svg"),
+                      MACOS_ICONSET / file, size)
+        for name in VARIANTS:
+            for suffix, macos_26 in (("", False), ("-26", True)):
+                rasterize(macos_svg(art(name), MACOS_DOCK, f"{name}.svg", macos_26),
+                          VARIANTS_DIR / f"{name}-macos{suffix}.png", MACOS_DOCK)
+        WINDOWS_ASSETS.mkdir(parents=True, exist_ok=True)
+        for name, (size, scale) in windows_logos().items():
+            rasterize(scaled_svg(art("night", size <= SMALL_SIZE), scale, "postexia-masked.svg"),
+                      WINDOWS_ASSETS / name, size)
+        for name in ICONS:
+            with tempfile.TemporaryDirectory() as directory:
                 pngs = []
                 for size in ICO_SIZES:
-                    png = Path(directory) / f"{icon.stem}-{size}.png"
-                    rasterize(VARIANTS_DIR / f"{icon.stem}.svg", png, size)
+                    png = Path(directory) / f"{size}.png"
+                    render(name, png, size)
                     pngs.append(png.read_bytes())
-                write_ico(icon, pngs)
+            write_ico(ico_path(name), pngs)
+        shutil.copyfile(ico_path("night"), WINDOWS_ICON)
         check_declarations()
         print(f"Generated {len(VARIANTS)} icon variants, the macOS icon set and the store icons: "
               f"{len(texts)} files, {len(rasters)} rasters and {len(icons)} Windows icons")

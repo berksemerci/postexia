@@ -376,35 +376,33 @@ msgstr ""
 "остальную почту. Текст ИИ может быть ошибочным, поэтому Postexia "
 "помечает его, и ничего написанного им не уходит, пока вы не отправите."
 
-#: ui/app-icon.slint:19 ui/components/composer-actions.slint:24
-msgid "Orange"
-msgstr "Оранжевая"
+#: ui/app-icon.slint:19
+msgid "Night"
+msgstr ""
 
-#: ui/app-icon.slint:20
-msgid "Graphite"
-msgstr "Графитовая"
-
-#: ui/app-icon.slint:21 ui/components/theme-editor.slint:612
-#: ui/app-icon.slint:21 ui/components/theme-editor.slint:612 ui/dialogs/settings-dialog.slint:1532
+#: ui/app-icon.slint:20 ui/components/theme-editor.slint:612
+#: ui/app-icon.slint:20 ui/components/theme-editor.slint:612 ui/dialogs/settings-dialog.slint:1532
 msgid "Light"
 msgstr "Светлая"
 
-#: ui/app-icon.slint:22 ui/components/composer-actions.slint:28
-#: ui/app-icon.slint:22 ui/components/composer-actions.slint:28
+#: ui/app-icon.slint:21
+msgid "Coral"
+msgstr ""
+
+#: ui/app-icon.slint:22
+msgid "Graphite"
+msgstr "Графитовая"
+
+#: ui/app-icon.slint:23 ui/components/composer-actions.slint:28
+#: ui/app-icon.slint:23 ui/components/composer-actions.slint:28
 msgid "Blue"
 msgstr "Синий"
 
-#: ui/app-icon.slint:23 ui/components/composer-actions.slint:26
-#: ui/app-icon.slint:23 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
-#: ui/app-icon.slint:23 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
+#: ui/app-icon.slint:24 ui/components/composer-actions.slint:26
+#: ui/app-icon.slint:24 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
+#: ui/app-icon.slint:24 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
 msgid "Green"
 msgstr "Зелёная"
-
-#: ui/app-icon.slint:24 ui/components/composer-actions.slint:29
-#: ui/app-icon.slint:24 ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
-#: ui/app-icon.slint:24 ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
-msgid "Purple"
-msgstr "Фиолетовая"
 
 #: ui/app.slint:195
 msgctxt "abbreviated month in a date"
@@ -1120,8 +1118,7 @@ msgid "Asked to send a draft"
 msgstr "Запрошена отправка черновика"
 
 #: ui/app.slint:408
-msgid ""
-"{} asked to send this message. Check it, and send it only if it's right."
+msgid "{} asked to send this message. Check it, and send it only if it's right."
 msgstr ""
 "{} запросил(а) отправку этого сообщения. Проверьте его и отправляйте, только "
 "если всё верно."
@@ -1692,8 +1689,7 @@ msgid "Closing the window will now quit Postexia."
 msgstr "Теперь при закрытии окна Postexia завершит работу."
 
 #: ui/app.slint:549
-msgid ""
-"Closing the window will now keep Postexia running in the background."
+msgid "Closing the window will now keep Postexia running in the background."
 msgstr "При закрытии окна Postexia теперь продолжит работать в фоне."
 
 #: ui/app.slint:550
@@ -3233,8 +3229,7 @@ msgid "Could not open the message in its own window."
 msgstr "Не удалось открыть сообщение в отдельном окне."
 
 #: ui/app.slint:944
-msgid ""
-"Could not open the message in its own window, so it was saved to Drafts."
+msgid "Could not open the message in its own window, so it was saved to Drafts."
 msgstr ""
 "Не удалось открыть сообщение в отдельном окне, поэтому оно сохранено в "
 "«Черновики»."
@@ -3443,8 +3438,8 @@ msgstr "{} · из {}"
 
 #: ui/app.slint:994
 msgid ""
-"POP3 accounts can't have automatic replies from Postexia. Your "
-"provider's webmail may offer them."
+"POP3 accounts can't have automatic replies from Postexia. Your provider's "
+"webmail may offer them."
 msgstr ""
 "Для аккаунтов POP3 автоматические ответы Postexia недоступны. Их может "
 "предлагать веб-почта вашего провайдера."
@@ -3650,8 +3645,7 @@ msgid "Delete permanently?"
 msgstr "Удалить безвозвратно?"
 
 #: ui/app.slint:2996
-msgid ""
-"Permanently delete all messages in Trash across every connected account?"
+msgid "Permanently delete all messages in Trash across every connected account?"
 msgstr ""
 "Безвозвратно удалить все письма из корзины во всех подключённых учётных "
 "записях?"
@@ -4097,8 +4091,8 @@ msgstr ""
 #: ui/components/account-mail-preferences.slint:448
 msgid ""
 "Add an alias or another address your mail server lets you send from. The "
-"server decides when you send; Postexia shows whether it accepted the "
-"last message."
+"server decides when you send; Postexia shows whether it accepted the last "
+"message."
 msgstr ""
 "Добавьте псевдоним или другой адрес, с которого ваш почтовый сервер "
 "разрешает отправлять. Решает сервер при отправке; Postexia показывает, "
@@ -4571,8 +4565,8 @@ msgstr "Проверить сейчас"
 #: ui/components/agent-access-page.slint:67
 msgid ""
 "Let AI apps on this computer, such as a desktop assistant or a local model, "
-"read your mail through the Model Context Protocol (MCP). Postexia runs "
-"no AI itself."
+"read your mail through the Model Context Protocol (MCP). Postexia runs no AI "
+"itself."
 msgstr ""
 "Позвольте ИИ-приложениям на этом компьютере, например настольному ассистенту "
 "или локальной модели, читать вашу почту через Model Context Protocol (MCP). "
@@ -5012,6 +5006,10 @@ msgstr "Оставить событие"
 msgid "Red"
 msgstr "Красный"
 
+#: ui/components/composer-actions.slint:24
+msgid "Orange"
+msgstr "Оранжевая"
+
 #: ui/components/composer-actions.slint:25
 msgid "Yellow"
 msgstr "Жёлтый"
@@ -5019,6 +5017,12 @@ msgstr "Жёлтый"
 #: ui/components/composer-actions.slint:27
 msgid "Cyan"
 msgstr "Голубой"
+
+#: ui/components/composer-actions.slint:29
+#: ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
+#: ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
+msgid "Purple"
+msgstr "Фиолетовая"
 
 #: ui/components/composer-actions.slint:30
 msgid "Magenta"
@@ -6357,8 +6361,8 @@ msgstr "Возникли проблемы со входом через брау�
 
 #: ui/components/oauth-browser-help.slint:73
 msgid ""
-"Postexia could not reach the system browser from this app environment. "
-"Open the link again or copy it into a browser on this device."
+"Postexia could not reach the system browser from this app environment. Open "
+"the link again or copy it into a browser on this device."
 msgstr ""
 "Postexia не смог открыть системный браузер из этой среды приложения. "
 "Откройте ссылку снова или скопируйте её в браузер на этом устройстве."
@@ -6791,16 +6795,16 @@ msgstr ""
 
 #: ui/components/rule-editor.slint:474
 msgid ""
-"Runs while Postexia is open, as the server can't look for patterns the "
-"way Postexia does."
+"Runs while Postexia is open, as the server can't look for patterns the way "
+"Postexia does."
 msgstr ""
 "Выполняется, пока Postexia открыт: сервер не умеет искать по шаблонам "
 "так, как Postexia."
 
 #: ui/components/rule-editor.slint:475
 msgid ""
-"Runs while Postexia is open, as the server can't tell attachments the "
-"way Postexia does."
+"Runs while Postexia is open, as the server can't tell attachments the way "
+"Postexia does."
 msgstr ""
 "Выполняется, пока Postexia открыт: сервер не умеет распознавать вложения "
 "так, как Postexia."
@@ -6815,23 +6819,22 @@ msgstr ""
 
 #: ui/components/rule-editor.slint:477
 msgid ""
-"Runs while Postexia is open, as the server can't compare names. To "
-"compare addresses there, include the @, as in @example.com."
+"Runs while Postexia is open, as the server can't compare names. To compare "
+"addresses there, include the @, as in @example.com."
 msgstr ""
 "Выполняется, пока Postexia открыт: сервер не умеет сравнивать имена. Для "
 "сравнения адресов на нём включите @, как в @example.com."
 
 #: ui/components/rule-editor.slint:478
 msgid ""
-"Runs while Postexia is open, as the server can't file mail into one of "
-"its folders."
+"Runs while Postexia is open, as the server can't file mail into one of its "
+"folders."
 msgstr ""
 "Выполняется, пока Postexia открыт: сервер не умеет раскладывать письма "
 "по своим папкам."
 
 #: ui/components/rule-editor.slint:479
-msgid ""
-"Runs while Postexia is open, as the server can't keep one of its labels."
+msgid "Runs while Postexia is open, as the server can't keep one of its labels."
 msgstr ""
 "Выполняется, пока Postexia открыт: сервер не умеет сохранять свои метки."
 
@@ -6843,8 +6846,8 @@ msgstr ""
 
 #: ui/components/rule-editor.slint:481
 msgid ""
-"Runs while Postexia is open, as a rule above it does, and the server "
-"runs its rules first."
+"Runs while Postexia is open, as a rule above it does, and the server runs "
+"its rules first."
 msgstr ""
 "Выполняется, пока Postexia открыт, как и правило выше, а сервер сначала "
 "выполняет свои правила."
@@ -6859,32 +6862,31 @@ msgstr ""
 
 #: ui/components/rule-editor.slint:483
 msgid ""
-"Runs while Postexia is open, as the server only compares whole addresses "
-"in From, or in To or Cc."
+"Runs while Postexia is open, as the server only compares whole addresses in "
+"From, or in To or Cc."
 msgstr ""
 "Применяется, пока Postexia открыт, так как сервер сравнивает только "
 "полные адреса в поле «От кого» или в полях «Кому» и «Копия»."
 
 #: ui/components/rule-editor.slint:484
 msgid ""
-"Runs while Postexia is open, as the server can't combine its conditions "
-"the way Postexia does."
+"Runs while Postexia is open, as the server can't combine its conditions the "
+"way Postexia does."
 msgstr ""
 "Применяется, пока Postexia открыт, так как сервер не может сочетать "
 "условия этого правила так, как Postexia."
 
 #: ui/components/rule-editor.slint:485
 msgid ""
-"Runs while Postexia is open, as the server measures message size another "
-"way."
+"Runs while Postexia is open, as the server measures message size another way."
 msgstr ""
 "Применяется, пока Postexia открыт, так как сервер иначе измеряет размер "
 "письма."
 
 #: ui/components/rule-editor.slint:486
 msgid ""
-"Runs while Postexia is open, as the server would run it even after a "
-"rule above it files mail away or stops the rules."
+"Runs while Postexia is open, as the server would run it even after a rule "
+"above it files mail away or stops the rules."
 msgstr ""
 "Применяется, пока Postexia открыт, так как сервер применил бы его даже "
 "после того, как правило выше переместило письмо в папку или остановило "
@@ -7717,7 +7719,8 @@ msgstr "Удалить папку?"
 
 #: ui/dialogs/folder-dialog.slint:111
 msgid ""
-"Delete “{}” and all nested labels from “{}”? Messages will not be deleted."
+"Delete “{}” and all nested labels from “{}”? Messages will not be "
+"deleted."
 msgstr ""
 "Удалить «{}» и все вложенные метки из «{}»? Сообщения не будут удалены."
 
@@ -7813,9 +7816,8 @@ msgstr ""
 
 #: ui/dialogs/import-dialog.slint:138
 msgid ""
-"{} keeps your password off its unencrypted connection, but Postexia "
-"would send it in the clear. Turn on SSL/TLS or STARTTLS for this server "
-"first."
+"{} keeps your password off its unencrypted connection, but Postexia would "
+"send it in the clear. Turn on SSL/TLS or STARTTLS for this server first."
 msgstr ""
 "{} не передаёт ваш пароль по незашифрованному соединению, а Postexia "
 "отправил бы его открытым текстом. Сначала включите SSL/TLS или STARTTLS для "
@@ -7838,8 +7840,7 @@ msgstr ""
 "поддерживает."
 
 #: ui/dialogs/import-dialog.slint:142
-msgid ""
-"The incoming server signs in with {}, which Postexia does not support."
+msgid "The incoming server signs in with {}, which Postexia does not support."
 msgstr ""
 "Сервер входящей почты использует вход через {}, который Postexia не "
 "поддерживает."
@@ -7853,8 +7854,7 @@ msgstr ""
 "не поддерживает."
 
 #: ui/dialogs/import-dialog.slint:144
-msgid ""
-"The outgoing server signs in with {}, which Postexia does not support."
+msgid "The outgoing server signs in with {}, which Postexia does not support."
 msgstr ""
 "Сервер исходящей почты использует вход через {}, который Postexia не "
 "поддерживает."
@@ -8164,8 +8164,8 @@ msgstr "Импорт завершён"
 #: ui/dialogs/import-dialog.slint:492
 msgid ""
 "Bring your accounts from Thunderbird, Thunderbird for Android, K-9 Mail, or "
-"a Postexia backup, and mail from Thunderbird or saved mail files. "
-"Passwords are never imported: you sign in to each account afterward."
+"a Postexia backup, and mail from Thunderbird or saved mail files. Passwords "
+"are never imported: you sign in to each account afterward."
 msgstr ""
 "Перенесите учётные записи из Thunderbird, Thunderbird для Android, K-9 Mail "
 "или резервной копии Postexia, а почту — из Thunderbird или сохранённых "
@@ -8306,8 +8306,7 @@ msgstr "Учётные записи не импортированы."
 
 #: ui/dialogs/import-dialog.slint:762
 msgid "One account was already in Postexia and was left unchanged."
-msgid_plural ""
-"{n} accounts were already in Postexia and were left unchanged."
+msgid_plural "{n} accounts were already in Postexia and were left unchanged."
 msgstr[0] ""
 "{n} учётная запись уже была в Postexia и осталась без изменений."
 msgstr[1] ""
@@ -8316,8 +8315,7 @@ msgstr[2] ""
 "{n} учётных записей уже были в Postexia и остались без изменений."
 
 #: ui/dialogs/import-dialog.slint:768
-msgid ""
-"The theme, language, and other preferences from the backup were applied."
+msgid "The theme, language, and other preferences from the backup were applied."
 msgstr "Тема, язык и другие настройки из резервной копии применены."
 
 #: ui/dialogs/import-dialog.slint:775
@@ -8581,8 +8579,8 @@ msgstr "Об отрисовке писем"
 
 #: ui/dialogs/rendering-info-dialog.slint:137
 msgid ""
-"Postexia uses a completely new email renderer built in Rust. It is still "
-"in its early stages, so some emails may not render correctly."
+"Postexia uses a completely new email renderer built in Rust. It is still in "
+"its early stages, so some emails may not render correctly."
 msgstr ""
 "Postexia использует совершенно новый движок отрисовки писем, написанный "
 "на Rust. Он ещё на ранней стадии, поэтому некоторые письма могут "
@@ -8971,8 +8969,8 @@ msgstr "Уведомления Postexia отключены в настройка
 
 #: ui/dialogs/settings-dialog.slint:918
 msgid ""
-"macOS doesn't allow notifications from Postexia where it is now. Move it "
-"to the Applications folder, then open it again."
+"macOS doesn't allow notifications from Postexia where it is now. Move it to "
+"the Applications folder, then open it again."
 msgstr ""
 "macOS не разрешает уведомления от Postexia в его текущем расположении. "
 "Переместите его в папку «Программы» и откройте снова."
@@ -9011,16 +9009,16 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:935
 msgid ""
-"Postexia checks for new mail about every 15 minutes in the background, "
-"and less often while your phone is idle."
+"Postexia checks for new mail about every 15 minutes in the background, and "
+"less often while your phone is idle."
 msgstr ""
 "В фоне Postexia проверяет новую почту примерно каждые 15 минут, а реже — "
 "когда телефон неактивен."
 
 #: ui/dialogs/settings-dialog.slint:937
 msgid ""
-"Background App Refresh is off for Postexia, so new mail shows up only "
-"while the app is open."
+"Background App Refresh is off for Postexia, so new mail shows up only while "
+"the app is open."
 msgstr ""
 "Фоновое обновление отключено для Postexia, поэтому новая почта "
 "появляется, только пока приложение открыто."
@@ -9719,16 +9717,16 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2153
 msgid ""
-"To open email links from browsers and other apps here, choose Postexia "
-"for email in your system's default apps."
+"To open email links from browsers and other apps here, choose Postexia for "
+"email in your system's default apps."
 msgstr ""
 "Чтобы открывать почтовые ссылки из браузеров и других приложений здесь, "
 "выберите Postexia для почты в приложениях по умолчанию системы."
 
 #: ui/dialogs/settings-dialog.slint:2154
 msgid ""
-"Add Postexia to your applications menu to open email links from browsers "
-"and other apps here."
+"Add Postexia to your applications menu to open email links from browsers and "
+"other apps here."
 msgstr ""
 "Добавьте Postexia в меню приложений, чтобы открывать почтовые ссылки из "
 "браузеров и других приложений здесь."
@@ -9749,8 +9747,7 @@ msgid "macOS asks you to confirm the change."
 msgstr "macOS попросит подтвердить изменение."
 
 #: ui/dialogs/settings-dialog.slint:2164
-msgid ""
-"Run the AppImage with --integrate, or add it with your AppImage manager."
+msgid "Run the AppImage with --integrate, or add it with your AppImage manager."
 msgstr ""
 "Запустите AppImage с параметром --integrate или добавьте его через ваш "
 "менеджер AppImage."
@@ -9928,8 +9925,8 @@ msgstr "Заблокированные отправители"
 
 #: ui/dialogs/settings-dialog.slint:2534
 msgid ""
-"Their mail goes to Spam when Postexia receives it. Block a sender from "
-"the menu of one of their messages."
+"Their mail goes to Spam when Postexia receives it. Block a sender from the "
+"menu of one of their messages."
 msgstr ""
 "Письма от них попадают в «Спам» при получении Postexia. Заблокировать "
 "отправителя можно в меню одного из его сообщений."
@@ -9949,8 +9946,8 @@ msgstr "Разблокировать {}"
 #: ui/dialogs/settings-dialog.slint:2652
 msgid ""
 "Rules sort new mail as it arrives in an Inbox, trying them from the top. "
-"Where the server can run a rule, it does, so the rule works while Postexia is "
-"closed. Other rules run while Postexia is open."
+"Where the server can run a rule, it does, so the rule works while Postexia "
+"is closed. Other rules run while Postexia is open."
 msgstr ""
 "Правила сортируют новую почту по мере поступления во «Входящие», применяясь "
 "сверху вниз. Где сервер может выполнить правило, он это делает, поэтому "
@@ -9960,8 +9957,7 @@ msgstr ""
 #: ui/dialogs/settings-dialog.slint:2670
 msgid ""
 "The server for {} runs your filter script “{}”. Postexia can run its "
-"rules there too, before that script, so they work while Postexia is "
-"closed."
+"rules there too, before that script, so they work while Postexia is closed."
 msgstr ""
 "Сервер аккаунта {} выполняет ваш скрипт фильтра «{}». Postexia может "
 "выполнять там и свои правила перед этим скриптом, чтобы они работали, пока "
@@ -9982,16 +9978,16 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2673
 msgid ""
-"The script Postexia keeps on the server for {} was changed elsewhere, so "
-"the rules here run while Postexia is open."
+"The script Postexia keeps on the server for {} was changed elsewhere, so the "
+"rules here run while Postexia is open."
 msgstr ""
 "Скрипт, который Postexia хранит на сервере аккаунта {}, был изменён в "
 "другом месте, поэтому правила здесь выполняются, пока Postexia открыт."
 
 #: ui/dialogs/settings-dialog.slint:2674
 msgid ""
-"Gmail still runs filters Postexia put there for {}. Google asks you to "
-"let Postexia change Gmail settings again, so it can remove them."
+"Gmail still runs filters Postexia put there for {}. Google asks you to let "
+"Postexia change Gmail settings again, so it can remove them."
 msgstr ""
 "Gmail всё ещё применяет фильтры, которые Postexia создал там для {}. "
 "Google просит снова разрешить Postexia изменять настройки Gmail, чтобы "
@@ -9999,8 +9995,8 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2675
 msgid ""
-"Outlook still runs inbox rules Postexia put there for {}. Microsoft asks "
-"you to let Postexia change Outlook settings again, so it can remove them."
+"Outlook still runs inbox rules Postexia put there for {}. Microsoft asks you "
+"to let Postexia change Outlook settings again, so it can remove them."
 msgstr ""
 "Outlook всё ещё применяет правила для папки «Входящие», которые Postexia "
 "создал там для {}. Microsoft просит снова разрешить Postexia изменять "
@@ -10017,9 +10013,9 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2677
 msgid ""
-"Outlook can run some of these rules for {}, so they work while Postexia "
-"is closed. Microsoft asks you to let Postexia change Outlook settings "
-"and see your folders first."
+"Outlook can run some of these rules for {}, so they work while Postexia is "
+"closed. Microsoft asks you to let Postexia change Outlook settings and see "
+"your folders first."
 msgstr ""
 "Outlook может применять некоторые из этих правил для {}, чтобы они работали, "
 "когда Postexia закрыт. Сначала Microsoft просит разрешить Postexia "
@@ -10027,8 +10023,8 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2678
 msgid ""
-"The rules Postexia put on the server for {} were changed elsewhere, so "
-"the rules here run while Postexia is open."
+"The rules Postexia put on the server for {} were changed elsewhere, so the "
+"rules here run while Postexia is open."
 msgstr ""
 "Правила, которые Postexia создал на сервере для {}, были изменены в "
 "другом месте, поэтому здешние правила применяются, пока Postexia открыт."
@@ -10041,9 +10037,9 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2680
 msgid ""
-"Your own Gmail filters for {} move some mail out of the Inbox. Postexia "
-"can run its rules on Gmail too, so they work while it's closed, but Gmail "
-"would then run them on that mail as well."
+"Your own Gmail filters for {} move some mail out of the Inbox. Postexia can "
+"run its rules on Gmail too, so they work while it's closed, but Gmail would "
+"then run them on that mail as well."
 msgstr ""
 "Ваши собственные фильтры Gmail для {} перемещают часть писем из «Входящих». "
 "Postexia может применять свои правила и в Gmail, чтобы они работали, "
@@ -10052,8 +10048,8 @@ msgstr ""
 #: ui/dialogs/settings-dialog.slint:2681
 msgid ""
 "Your own Outlook rules for {} move some mail without stopping the rules "
-"after them. Postexia can run its rules on Outlook too, so they work "
-"while it's closed, but Outlook would then run them on that mail as well."
+"after them. Postexia can run its rules on Outlook too, so they work while "
+"it's closed, but Outlook would then run them on that mail as well."
 msgstr ""
 "Ваши собственные правила Outlook для {} перемещают часть писем, не "
 "останавливая следующие за ними правила. Postexia может применять свои "
@@ -10382,8 +10378,7 @@ msgstr "Копии отправленных писем"
 
 #: ui/dialogs/settings-dialog.slint:3495
 msgid ""
-"Choose who saves sent mail. Use Postexia if your server does not save a "
-"copy."
+"Choose who saves sent mail. Use Postexia if your server does not save a copy."
 msgstr ""
 "Выберите, кто сохраняет отправленные письма. Используйте Postexia, если "
 "ваш сервер не сохраняет копию."
@@ -10576,15 +10571,13 @@ msgid "Save Outlook"
 msgstr "Сохранить Outlook"
 
 #: ui/dialogs/settings-dialog.slint:3828
-msgid ""
-"Outlook public desktop clients use PKCE and do not need a client secret."
+msgid "Outlook public desktop clients use PKCE and do not need a client secret."
 msgstr ""
 "Общедоступные настольные клиенты Outlook используют PKCE и не требуют "
 "секрета клиента."
 
 #: ui/dialogs/settings-dialog.slint:3879
-msgid ""
-"See what Postexia stores locally and manage the data on this device."
+msgid "See what Postexia stores locally and manage the data on this device."
 msgstr ""
 "Посмотрите, какие данные Postexia хранит локально, и управляйте данными "
 "на этом устройстве."
@@ -10852,8 +10845,8 @@ msgstr "Выйти из Postexia"
 
 #: ui/dialogs/settings-dialog.slint:4213
 msgid ""
-"Optional paid services from Postexia. Postexia stays free and works "
-"without them."
+"Optional paid services from Postexia. Postexia stays free and works without "
+"them."
 msgstr ""
 "Дополнительные платные сервисы Postexia. Postexia остаётся бесплатным и "
 "работает без них."
@@ -10935,7 +10928,9 @@ msgid "Credits"
 msgstr "Благодарности"
 
 #: ui/dialogs/settings-dialog.slint:4349
-msgid "Based on Flectar Mail. Postexia is not produced, sponsored or supported by Flectar."
+msgid ""
+"Based on Flectar Mail. Postexia is not produced, sponsored or supported by "
+"Flectar."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:4359
@@ -10980,8 +10975,7 @@ msgstr "AGPL-3.0-only."
 
 #: ui/dialogs/settings-dialog.slint:4414
 msgid ""
-"Postexia is released under the GNU Affero General Public License v3.0 "
-"only."
+"Postexia is released under the GNU Affero General Public License v3.0 only."
 msgstr ""
 "Postexia распространяется на условиях GNU Affero General Public License "
 "версии 3.0 (только эта версия)."
@@ -11087,8 +11081,7 @@ msgstr ""
 "обнаружением сервера."
 
 #: ui/dialogs/settings-dialog.slint:4886
-msgid ""
-"Downloads mail from a POP3 server to this device and sends through SMTP."
+msgid "Downloads mail from a POP3 server to this device and sends through SMTP."
 msgstr ""
 "Загружает почту с сервера POP3 на это устройство и отправляет через SMTP."
 
@@ -11257,8 +11250,7 @@ msgstr ""
 "события в Gmail, Outlook и на серверах IMAP не будут удалены."
 
 #: ui/dialogs/settings-dialog.slint:5293
-msgid ""
-"Mail and events on Gmail, Outlook, and IMAP servers will not be deleted."
+msgid "Mail and events on Gmail, Outlook, and IMAP servers will not be deleted."
 msgstr "Почта и события в Gmail, Outlook и на серверах IMAP не будут удалены."
 
 #: ui/dialogs/settings-dialog.slint:5294
@@ -11408,8 +11400,7 @@ msgid "Unsubscribe from {}?"
 msgstr "Отписаться от {}?"
 
 #: ui/dialogs/unsubscribe-dialog.slint:23
-msgid ""
-"{} did not take the request. You can unsubscribe on its website instead."
+msgid "{} did not take the request. You can unsubscribe on its website instead."
 msgstr "{} не принял запрос. Вы можете отписаться на его сайте."
 
 #: ui/dialogs/unsubscribe-dialog.slint:25
@@ -11882,8 +11873,7 @@ msgstr ""
 "Прокси запрашивает вход через {}, который Postexia не поддерживает."
 
 #: ui/network.slint:220
-msgid ""
-"The proxy asks for a way of signing in that Postexia doesn't support."
+msgid "The proxy asks for a way of signing in that Postexia doesn't support."
 msgstr "Прокси запрашивает способ входа, который Postexia не поддерживает."
 
 #: ui/network.slint:221
@@ -11951,8 +11941,8 @@ msgstr "Каждое соединение идёт напрямую к свое�
 #: ui/network.slint:283
 msgid ""
 "Every connection Postexia makes goes through this proxy. If it can't be "
-"reached, Postexia doesn't connect without it. Your system may still "
-"check certificates with their issuers directly."
+"reached, Postexia doesn't connect without it. Your system may still check "
+"certificates with their issuers directly."
 msgstr ""
 "Все подключения Postexia идут через этот прокси. Если он недоступен, "
 "Postexia не подключается без него. Ваша система всё равно может "

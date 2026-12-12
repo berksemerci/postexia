@@ -56,11 +56,11 @@ fn main() {
         // The other icons Settings offers, which this copy's shortcuts and
         // taskbar pins name by these ids (src/app_icon/taskbar.rs).
         for (id, name) in [
-            (2, "graphite"),
-            (3, "light"),
-            (4, "blue"),
-            (5, "green"),
-            (6, "purple"),
+            (2, "light"),
+            (3, "coral"),
+            (4, "graphite"),
+            (5, "blue"),
+            (6, "green"),
         ] {
             let icon = format!("resources/app-icon/variants/{name}.ico");
             resources.set_icon_with_id(&icon, &id.to_string());

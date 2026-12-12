@@ -2,7 +2,7 @@
 // bind to it here; Rust applies it to the tray, the Dock and the Linux
 // launcher. resources/app-icon/generate.py produces the variant assets.
 
-export enum AppIconVariant { orange, graphite, light, blue, green, purple }
+export enum AppIconVariant { night, light, coral, graphite, blue, green }
 
 export struct AppIconOption {
     variant: AppIconVariant,
@@ -14,14 +14,14 @@ export global AppIcon {
     in property <bool> available: false;
     // "windows" | "macos" | "linux" | "android" | "ios".
     in property <string> platform;
-    in property <AppIconVariant> variant: AppIconVariant.orange;
+    in property <AppIconVariant> variant: AppIconVariant.night;
     out property <[AppIconOption]> options: [
-        { variant: AppIconVariant.orange, name: @tr("Orange") },
-        { variant: AppIconVariant.graphite, name: @tr("Graphite") },
+        { variant: AppIconVariant.night, name: @tr("Night") },
         { variant: AppIconVariant.light, name: @tr("Light") },
+        { variant: AppIconVariant.coral, name: @tr("Coral") },
+        { variant: AppIconVariant.graphite, name: @tr("Graphite") },
         { variant: AppIconVariant.blue, name: @tr("Blue") },
         { variant: AppIconVariant.green, name: @tr("Green") },
-        { variant: AppIconVariant.purple, name: @tr("Purple") },
     ];
     callback choose(AppIconVariant);
 
@@ -30,7 +30,7 @@ export global AppIcon {
             : variant == AppIconVariant.light ? @image-url("../resources/app-icon/variants/light.svg")
             : variant == AppIconVariant.blue ? @image-url("../resources/app-icon/variants/blue.svg")
             : variant == AppIconVariant.green ? @image-url("../resources/app-icon/variants/green.svg")
-            : variant == AppIconVariant.purple ? @image-url("../resources/app-icon/variants/purple.svg")
+            : variant == AppIconVariant.coral ? @image-url("../resources/app-icon/variants/coral.svg")
             : @image-url("../resources/app-icon/postexia-masked.svg");
     }
 
@@ -41,7 +41,7 @@ export global AppIcon {
             : variant == AppIconVariant.light ? @image-url("../resources/app-icon/variants/light-window.png")
             : variant == AppIconVariant.blue ? @image-url("../resources/app-icon/variants/blue-window.png")
             : variant == AppIconVariant.green ? @image-url("../resources/app-icon/variants/green-window.png")
-            : variant == AppIconVariant.purple ? @image-url("../resources/app-icon/variants/purple-window.png")
+            : variant == AppIconVariant.coral ? @image-url("../resources/app-icon/variants/coral-window.png")
             : @image-url("../resources/app-icon/postexia-window.png");
     }
 
@@ -53,7 +53,7 @@ export global AppIcon {
             : variant == AppIconVariant.light ? @image-url("../resources/app-icon/variants/light-tray.png")
             : variant == AppIconVariant.blue ? @image-url("../resources/app-icon/variants/blue-tray.png")
             : variant == AppIconVariant.green ? @image-url("../resources/app-icon/variants/green-tray.png")
-            : variant == AppIconVariant.purple ? @image-url("../resources/app-icon/variants/purple-tray.png")
+            : variant == AppIconVariant.coral ? @image-url("../resources/app-icon/variants/coral-tray.png")
             : @image-url("../resources/app-icon/postexia-tray.png");
     }
 }

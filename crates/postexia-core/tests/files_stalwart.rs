@@ -166,7 +166,10 @@ async fn stalwart_file_round_trip() {
         .iter()
         .find(|n| n.name == "via-dav.txt")
         .unwrap();
-    assert_eq!(bob_dav.download(file).await.unwrap(), b"Hello from Postexia");
+    assert_eq!(
+        bob_dav.download(file).await.unwrap(),
+        b"Hello from Postexia"
+    );
     let shared_state = bob.list(Some(&folder_id), "", 0).await.unwrap().state;
     bob.select_account(&bob_own_account).unwrap();
     bob.list(None, "", 0).await.unwrap();

@@ -373,35 +373,33 @@ msgstr ""
 "機能を使用した対象のみ：要約するスレッドや、処理を依頼したテキストです。メールに表示されるテキストを受け取り、差出人が隠したテキストは受け取らず、他のメールには決してアクセスしません。AI "
 "の出力は誤ることがあるため、Postexia は AI による文章であることを明示します。また、AI が作成した文章は、送信するまで外部へ送信されません。"
 
-#: ui/app-icon.slint:19 ui/components/composer-actions.slint:24
-msgid "Orange"
-msgstr "オレンジ"
+#: ui/app-icon.slint:19
+msgid "Night"
+msgstr ""
 
-#: ui/app-icon.slint:20
-msgid "Graphite"
-msgstr "グラファイト"
-
-#: ui/app-icon.slint:21 ui/components/theme-editor.slint:612
-#: ui/app-icon.slint:21 ui/components/theme-editor.slint:612 ui/dialogs/settings-dialog.slint:1532
+#: ui/app-icon.slint:20 ui/components/theme-editor.slint:612
+#: ui/app-icon.slint:20 ui/components/theme-editor.slint:612 ui/dialogs/settings-dialog.slint:1532
 msgid "Light"
 msgstr "ライト"
 
-#: ui/app-icon.slint:22 ui/components/composer-actions.slint:28
-#: ui/app-icon.slint:22 ui/components/composer-actions.slint:28
+#: ui/app-icon.slint:21
+msgid "Coral"
+msgstr ""
+
+#: ui/app-icon.slint:22
+msgid "Graphite"
+msgstr "グラファイト"
+
+#: ui/app-icon.slint:23 ui/components/composer-actions.slint:28
+#: ui/app-icon.slint:23 ui/components/composer-actions.slint:28
 msgid "Blue"
 msgstr "青"
 
-#: ui/app-icon.slint:23 ui/components/composer-actions.slint:26
-#: ui/app-icon.slint:23 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
-#: ui/app-icon.slint:23 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
+#: ui/app-icon.slint:24 ui/components/composer-actions.slint:26
+#: ui/app-icon.slint:24 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
+#: ui/app-icon.slint:24 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
 msgid "Green"
 msgstr "緑"
-
-#: ui/app-icon.slint:24 ui/components/composer-actions.slint:29
-#: ui/app-icon.slint:24 ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
-#: ui/app-icon.slint:24 ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
-msgid "Purple"
-msgstr "紫"
 
 #: ui/app.slint:195
 msgctxt "abbreviated month in a date"
@@ -1112,8 +1110,7 @@ msgid "Asked to send a draft"
 msgstr "下書きの送信確認をリクエスト"
 
 #: ui/app.slint:408
-msgid ""
-"{} asked to send this message. Check it, and send it only if it's right."
+msgid "{} asked to send this message. Check it, and send it only if it's right."
 msgstr ""
 "{} がこのメールの送信を求めています。内容を確認し、問題ない場合のみ送信してく"
 "ださい。"
@@ -1681,8 +1678,7 @@ msgid "Closing the window will now quit Postexia."
 msgstr "ウィンドウを閉じると、Postexia が終了するようになりました。"
 
 #: ui/app.slint:549
-msgid ""
-"Closing the window will now keep Postexia running in the background."
+msgid "Closing the window will now keep Postexia running in the background."
 msgstr ""
 "ウィンドウを閉じても、Postexia はバックグラウンドで実行され続けるようにな"
 "りました。"
@@ -3171,8 +3167,7 @@ msgid "Could not open the message in its own window."
 msgstr "メールを独立したウィンドウで開けませんでした。"
 
 #: ui/app.slint:944
-msgid ""
-"Could not open the message in its own window, so it was saved to Drafts."
+msgid "Could not open the message in its own window, so it was saved to Drafts."
 msgstr "メールを独立したウィンドウで開けなかったため、下書きに保存しました。"
 
 #: ui/app.slint:945
@@ -3371,8 +3366,8 @@ msgstr "{}・{}から"
 
 #: ui/app.slint:994
 msgid ""
-"POP3 accounts can't have automatic replies from Postexia. Your "
-"provider's webmail may offer them."
+"POP3 accounts can't have automatic replies from Postexia. Your provider's "
+"webmail may offer them."
 msgstr ""
 "POP3 アカウントでは、Postexia による自動返信は利用できません。プロバイ"
 "ダーのウェブメールで提供されている場合があります。"
@@ -3571,8 +3566,7 @@ msgid "Delete permanently?"
 msgstr "完全に削除しますか？"
 
 #: ui/app.slint:2996
-msgid ""
-"Permanently delete all messages in Trash across every connected account?"
+msgid "Permanently delete all messages in Trash across every connected account?"
 msgstr "接続中のすべてのアカウントのゴミ箱内のメールを完全に削除しますか？"
 
 #: ui/app.slint:2997
@@ -4479,8 +4473,8 @@ msgstr "今すぐ再試行"
 #: ui/components/agent-access-page.slint:67
 msgid ""
 "Let AI apps on this computer, such as a desktop assistant or a local model, "
-"read your mail through the Model Context Protocol (MCP). Postexia runs "
-"no AI itself."
+"read your mail through the Model Context Protocol (MCP). Postexia runs no AI "
+"itself."
 msgstr ""
 "このコンピューター上の AI アプリ（デスクトップアシスタントやローカルモデルな"
 "ど）が、Model Context Protocol（MCP）を通じてメールを読めるようにします。"
@@ -4915,6 +4909,10 @@ msgstr "予定を残す"
 msgid "Red"
 msgstr "赤"
 
+#: ui/components/composer-actions.slint:24
+msgid "Orange"
+msgstr "オレンジ"
+
 #: ui/components/composer-actions.slint:25
 msgid "Yellow"
 msgstr "黄色"
@@ -4922,6 +4920,12 @@ msgstr "黄色"
 #: ui/components/composer-actions.slint:27
 msgid "Cyan"
 msgstr "シアン"
+
+#: ui/components/composer-actions.slint:29
+#: ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
+#: ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
+msgid "Purple"
+msgstr "紫"
 
 #: ui/components/composer-actions.slint:30
 msgid "Magenta"
@@ -6249,8 +6253,8 @@ msgstr "ブラウザーでのサインインにお困りですか？"
 
 #: ui/components/oauth-browser-help.slint:73
 msgid ""
-"Postexia could not reach the system browser from this app environment. "
-"Open the link again or copy it into a browser on this device."
+"Postexia could not reach the system browser from this app environment. Open "
+"the link again or copy it into a browser on this device."
 msgstr ""
 "このアプリ環境からシステムのブラウザーにアクセスできませんでした。リンクをも"
 "う一度開くか、このデバイスのブラウザーにコピーしてください。"
@@ -6675,16 +6679,16 @@ msgstr "サーバー上で実行されるため、Postexia を閉じている間
 
 #: ui/components/rule-editor.slint:473
 msgid ""
-"Runs on the server for some of its accounts, and while Postexia is open "
-"for the others."
+"Runs on the server for some of its accounts, and while Postexia is open for "
+"the others."
 msgstr ""
 "一部のアカウントではサーバー上で実行され、その他は Postexia が開いている"
 "間に実行されます。"
 
 #: ui/components/rule-editor.slint:474
 msgid ""
-"Runs while Postexia is open, as the server can't look for patterns the "
-"way Postexia does."
+"Runs while Postexia is open, as the server can't look for patterns the way "
+"Postexia does."
 msgstr ""
 "サーバーは Postexia と同じ方法でパターンを検索できないため、Postexia "
 "が開いている間に実行されます。"
@@ -6697,13 +6701,14 @@ msgstr "サーバーは Postexia と同じ方法で添付ファイルを判別�
 
 #: ui/components/rule-editor.slint:476
 msgid ""
-"Runs while Postexia is open, as the server can't ignore the case of this text."
+"Runs while Postexia is open, as the server can't ignore the case of this "
+"text."
 msgstr "サーバーはこのテキストの大文字小文字を区別せずに比較できないため、Postexia が開いている間に実行されます。"
 
 #: ui/components/rule-editor.slint:477
 msgid ""
-"Runs while Postexia is open, as the server can't compare names. To "
-"compare addresses there, include the @, as in @example.com."
+"Runs while Postexia is open, as the server can't compare names. To compare "
+"addresses there, include the @, as in @example.com."
 msgstr ""
 "サーバーは名前を比較できないため、Postexia が開いている間に実行されます。"
 "サーバー側でアドレスを比較するには、@example.com のように @ を含めてくださ"
@@ -6711,15 +6716,14 @@ msgstr ""
 
 #: ui/components/rule-editor.slint:478
 msgid ""
-"Runs while Postexia is open, as the server can't file mail into one of "
-"its folders."
+"Runs while Postexia is open, as the server can't file mail into one of its "
+"folders."
 msgstr ""
 "サーバーはメールをそのフォルダーに振り分けられないため、Postexia が開いて"
 "いる間に実行されます。"
 
 #: ui/components/rule-editor.slint:479
-msgid ""
-"Runs while Postexia is open, as the server can't keep one of its labels."
+msgid "Runs while Postexia is open, as the server can't keep one of its labels."
 msgstr ""
 "サーバーはそのラベルを保持できないため、Postexia が開いている間に実行され"
 "ます。"
@@ -6732,8 +6736,8 @@ msgstr ""
 
 #: ui/components/rule-editor.slint:481
 msgid ""
-"Runs while Postexia is open, as a rule above it does, and the server "
-"runs its rules first."
+"Runs while Postexia is open, as a rule above it does, and the server runs "
+"its rules first."
 msgstr ""
 "上のルールと同様に Postexia が開いている間に実行されます。サーバーはまず"
 "自身のルールを実行します。"
@@ -6754,8 +6758,8 @@ msgstr "サーバーは Postexia と同じ方法で添付ファイルを判別�
 #| "Runs while Postexia is open, as the server can't file mail into one "
 #| "of its folders."
 msgid ""
-"Runs while Postexia is open, as the server only compares whole addresses "
-"in From, or in To or Cc."
+"Runs while Postexia is open, as the server only compares whole addresses in "
+"From, or in To or Cc."
 msgstr ""
 "サーバーはメールをそのフォルダーに振り分けられないため、Postexia が開いて"
 "いる間に実行されます。"
@@ -6774,8 +6778,7 @@ msgstr "サーバーは Postexia と同じ方法で添付ファイルを判別�
 #, fuzzy
 #| msgid "Runs while Postexia is open, as the server can't do all it asks."
 msgid ""
-"Runs while Postexia is open, as the server measures message size another "
-"way."
+"Runs while Postexia is open, as the server measures message size another way."
 msgstr ""
 "サーバーは要求されたすべてを実行できないため、Postexia が開いている間に実"
 "行されます。"
@@ -6786,8 +6789,8 @@ msgstr ""
 #| "Runs while Postexia is open, as the server can't file mail into one "
 #| "of its folders."
 msgid ""
-"Runs while Postexia is open, as the server would run it even after a "
-"rule above it files mail away or stops the rules."
+"Runs while Postexia is open, as the server would run it even after a rule "
+"above it files mail away or stops the rules."
 msgstr ""
 "サーバーはメールをそのフォルダーに振り分けられないため、Postexia が開いて"
 "いる間に実行されます。"
@@ -7607,7 +7610,8 @@ msgstr "フォルダーを削除しますか？"
 
 #: ui/dialogs/folder-dialog.slint:111
 msgid ""
-"Delete “{}” and all nested labels from “{}”? Messages will not be deleted."
+"Delete “{}” and all nested labels from “{}”? Messages will not be "
+"deleted."
 msgstr ""
 "「{}」とその配下のすべてのラベルを「{}」から削除しますか？メールは削除されま"
 "せん。"
@@ -7702,9 +7706,8 @@ msgstr ""
 
 #: ui/dialogs/import-dialog.slint:138
 msgid ""
-"{} keeps your password off its unencrypted connection, but Postexia "
-"would send it in the clear. Turn on SSL/TLS or STARTTLS for this server "
-"first."
+"{} keeps your password off its unencrypted connection, but Postexia would "
+"send it in the clear. Turn on SSL/TLS or STARTTLS for this server first."
 msgstr ""
 "{} は暗号化されていない接続でパスワードを送りませんが、Postexia は平文で"
 "送信することになります。まずこのサーバーで SSL/TLS または STARTTLS を有効にし"
@@ -7719,29 +7722,27 @@ msgstr ""
 
 #: ui/dialogs/import-dialog.slint:141
 msgid ""
-"The incoming server signs in with a client certificate, which Postexia "
-"does not support."
+"The incoming server signs in with a client certificate, which Postexia does "
+"not support."
 msgstr ""
 "受信サーバーはクライアント証明書でサインインします。Postexia は対応してい"
 "ません。"
 
 #: ui/dialogs/import-dialog.slint:142
-msgid ""
-"The incoming server signs in with {}, which Postexia does not support."
+msgid "The incoming server signs in with {}, which Postexia does not support."
 msgstr ""
 "受信サーバーは {} でサインインします。Postexia は対応していません。"
 
 #: ui/dialogs/import-dialog.slint:143
 msgid ""
-"The outgoing server signs in with a client certificate, which Postexia "
-"does not support."
+"The outgoing server signs in with a client certificate, which Postexia does "
+"not support."
 msgstr ""
 "送信サーバーはクライアント証明書でサインインします。Postexia は対応してい"
 "ません。"
 
 #: ui/dialogs/import-dialog.slint:144
-msgid ""
-"The outgoing server signs in with {}, which Postexia does not support."
+msgid "The outgoing server signs in with {}, which Postexia does not support."
 msgstr ""
 "送信サーバーは {} でサインインします。Postexia は対応していません。"
 
@@ -8042,8 +8043,8 @@ msgstr "インポートが完了しました"
 #: ui/dialogs/import-dialog.slint:492
 msgid ""
 "Bring your accounts from Thunderbird, Thunderbird for Android, K-9 Mail, or "
-"a Postexia backup, and mail from Thunderbird or saved mail files. "
-"Passwords are never imported: you sign in to each account afterward."
+"a Postexia backup, and mail from Thunderbird or saved mail files. Passwords "
+"are never imported: you sign in to each account afterward."
 msgstr ""
 "Thunderbird（デスクトップ版と Android 版）、K-9 Mail、または Postexia の"
 "バックアップからアカウントを、Thunderbird または保存されたメールファイルから"
@@ -8176,14 +8177,12 @@ msgstr "インポートされたアカウントはありません。"
 
 #: ui/dialogs/import-dialog.slint:762
 msgid "One account was already in Postexia and was left unchanged."
-msgid_plural ""
-"{n} accounts were already in Postexia and were left unchanged."
+msgid_plural "{n} accounts were already in Postexia and were left unchanged."
 msgstr[0] ""
 "{n}件のアカウントは既に Postexia にあるため、変更されませんでした。"
 
 #: ui/dialogs/import-dialog.slint:768
-msgid ""
-"The theme, language, and other preferences from the backup were applied."
+msgid "The theme, language, and other preferences from the backup were applied."
 msgstr "バックアップのテーマ、言語、その他の設定が適用されました。"
 
 #: ui/dialogs/import-dialog.slint:775
@@ -8441,8 +8440,8 @@ msgstr "メールのレンダリングについて"
 
 #: ui/dialogs/rendering-info-dialog.slint:137
 msgid ""
-"Postexia uses a completely new email renderer built in Rust. It is still "
-"in its early stages, so some emails may not render correctly."
+"Postexia uses a completely new email renderer built in Rust. It is still in "
+"its early stages, so some emails may not render correctly."
 msgstr ""
 "Postexia は、Rust で作成されたまったく新しいメールレンダラーを使用してい"
 "ます。まだ開発の初期段階のため、一部のメールは正しく表示されない場合がありま"
@@ -8829,8 +8828,8 @@ msgstr "システム設定で Postexia の通知がオフになっています�
 
 #: ui/dialogs/settings-dialog.slint:918
 msgid ""
-"macOS doesn't allow notifications from Postexia where it is now. Move it "
-"to the Applications folder, then open it again."
+"macOS doesn't allow notifications from Postexia where it is now. Move it to "
+"the Applications folder, then open it again."
 msgstr ""
 "macOS は現在の場所にある Postexia からの通知を許可しません。アプリケー"
 "ションフォルダーに移動してから、再度開いてください。"
@@ -8868,16 +8867,16 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:935
 msgid ""
-"Postexia checks for new mail about every 15 minutes in the background, "
-"and less often while your phone is idle."
+"Postexia checks for new mail about every 15 minutes in the background, and "
+"less often while your phone is idle."
 msgstr ""
 "Postexia はバックグラウンドで約 15分ごとに新着メールを確認します。端末が"
 "アイドル状態のときは頻度が下がります。"
 
 #: ui/dialogs/settings-dialog.slint:937
 msgid ""
-"Background App Refresh is off for Postexia, so new mail shows up only "
-"while the app is open."
+"Background App Refresh is off for Postexia, so new mail shows up only while "
+"the app is open."
 msgstr ""
 "Postexia の App のバックグラウンド更新がオフのため、新着メールはアプリを"
 "開いている間しか表示されません。"
@@ -9596,16 +9595,16 @@ msgstr "ブラウザーや他のアプリのメールリンクは Postexia で�
 
 #: ui/dialogs/settings-dialog.slint:2153
 msgid ""
-"To open email links from browsers and other apps here, choose Postexia "
-"for email in your system's default apps."
+"To open email links from browsers and other apps here, choose Postexia for "
+"email in your system's default apps."
 msgstr ""
 "ブラウザーや他のアプリのメールリンクをここで開くには、システムのデフォルトの"
 "アプリでメールに Postexia を選択してください。"
 
 #: ui/dialogs/settings-dialog.slint:2154
 msgid ""
-"Add Postexia to your applications menu to open email links from browsers "
-"and other apps here."
+"Add Postexia to your applications menu to open email links from browsers and "
+"other apps here."
 msgstr ""
 "ブラウザーや他のアプリのメールリンクをここで開くには、アプリケーションメ"
 "ニューに Postexia を追加してください。"
@@ -9625,8 +9624,7 @@ msgid "macOS asks you to confirm the change."
 msgstr "macOS が変更の確認を求めます。"
 
 #: ui/dialogs/settings-dialog.slint:2164
-msgid ""
-"Run the AppImage with --integrate, or add it with your AppImage manager."
+msgid "Run the AppImage with --integrate, or add it with your AppImage manager."
 msgstr ""
 "--integrate を付けて AppImage を実行するか、AppImage マネージャーで追加してく"
 "ださい。"
@@ -9803,8 +9801,8 @@ msgstr "ブロックした差出人"
 
 #: ui/dialogs/settings-dialog.slint:2534
 msgid ""
-"Their mail goes to Spam when Postexia receives it. Block a sender from "
-"the menu of one of their messages."
+"Their mail goes to Spam when Postexia receives it. Block a sender from the "
+"menu of one of their messages."
 msgstr ""
 "ブロックした差出人のメールは、受信時に迷惑メールに振り分けられます。ブロック"
 "するには、その差出人のメールのメニューから操作してください。"
@@ -9824,8 +9822,8 @@ msgstr "{} のブロックを解除"
 #: ui/dialogs/settings-dialog.slint:2652
 msgid ""
 "Rules sort new mail as it arrives in an Inbox, trying them from the top. "
-"Where the server can run a rule, it does, so the rule works while Postexia is "
-"closed. Other rules run while Postexia is open."
+"Where the server can run a rule, it does, so the rule works while Postexia "
+"is closed. Other rules run while Postexia is open."
 msgstr ""
 "ルールは受信トレイに届いた新しいメールを、上から順に試して振り分けます。サーバーで実行できるルールはサーバーが実行するため、Postexia "
 "を閉じている間も機能します。その他のルールは Postexia が開いている間に実行されます。"
@@ -9833,8 +9831,7 @@ msgstr ""
 #: ui/dialogs/settings-dialog.slint:2670
 msgid ""
 "The server for {} runs your filter script “{}”. Postexia can run its "
-"rules there too, before that script, so they work while Postexia is "
-"closed."
+"rules there too, before that script, so they work while Postexia is closed."
 msgstr ""
 "{} のサーバーはフィルタースクリプト「{}」を実行しています。Postexia もそ"
 "の前にルールを実行できるため、Postexia を閉じている間も機能します。"
@@ -9853,22 +9850,22 @@ msgstr "{} のサーバーは、別のデバイスで保存されたルールを
 
 #: ui/dialogs/settings-dialog.slint:2673
 msgid ""
-"The script Postexia keeps on the server for {} was changed elsewhere, so "
-"the rules here run while Postexia is open."
+"The script Postexia keeps on the server for {} was changed elsewhere, so the "
+"rules here run while Postexia is open."
 msgstr ""
 "{} に対してサーバー上に Postexia が保持しているスクリプトが他の場所で変更"
 "されたため、ここのルールは Postexia が開いている間に実行されます。"
 
 #: ui/dialogs/settings-dialog.slint:2674
 msgid ""
-"Gmail still runs filters Postexia put there for {}. Google asks you to "
-"let Postexia change Gmail settings again, so it can remove them."
+"Gmail still runs filters Postexia put there for {}. Google asks you to let "
+"Postexia change Gmail settings again, so it can remove them."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2675
 msgid ""
-"Outlook still runs inbox rules Postexia put there for {}. Microsoft asks "
-"you to let Postexia change Outlook settings again, so it can remove them."
+"Outlook still runs inbox rules Postexia put there for {}. Microsoft asks you "
+"to let Postexia change Outlook settings again, so it can remove them."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2676
@@ -9879,9 +9876,9 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2677
 msgid ""
-"Outlook can run some of these rules for {}, so they work while Postexia "
-"is closed. Microsoft asks you to let Postexia change Outlook settings "
-"and see your folders first."
+"Outlook can run some of these rules for {}, so they work while Postexia is "
+"closed. Microsoft asks you to let Postexia change Outlook settings and see "
+"your folders first."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2678
@@ -9890,8 +9887,8 @@ msgstr ""
 #| "The script Postexia keeps on the server for {} was changed elsewhere, "
 #| "so the rules here run while Postexia is open."
 msgid ""
-"The rules Postexia put on the server for {} were changed elsewhere, so "
-"the rules here run while Postexia is open."
+"The rules Postexia put on the server for {} were changed elsewhere, so the "
+"rules here run while Postexia is open."
 msgstr ""
 "{} に対してサーバー上に Postexia が保持しているスクリプトが他の場所で変更"
 "されたため、ここのルールは Postexia が開いている間に実行されます。"
@@ -9908,16 +9905,16 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2680
 msgid ""
-"Your own Gmail filters for {} move some mail out of the Inbox. Postexia "
-"can run its rules on Gmail too, so they work while it's closed, but Gmail "
-"would then run them on that mail as well."
+"Your own Gmail filters for {} move some mail out of the Inbox. Postexia can "
+"run its rules on Gmail too, so they work while it's closed, but Gmail would "
+"then run them on that mail as well."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2681
 msgid ""
 "Your own Outlook rules for {} move some mail without stopping the rules "
-"after them. Postexia can run its rules on Outlook too, so they work "
-"while it's closed, but Outlook would then run them on that mail as well."
+"after them. Postexia can run its rules on Outlook too, so they work while "
+"it's closed, but Outlook would then run them on that mail as well."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2682
@@ -10246,8 +10243,7 @@ msgstr "送信済みメールのコピー"
 
 #: ui/dialogs/settings-dialog.slint:3495
 msgid ""
-"Choose who saves sent mail. Use Postexia if your server does not save a "
-"copy."
+"Choose who saves sent mail. Use Postexia if your server does not save a copy."
 msgstr ""
 "送信済みメールをどこが保存するかを選択します。サーバーがコピーを保存しない場"
 "合は、Postexia を選択してください。"
@@ -10437,15 +10433,13 @@ msgid "Save Outlook"
 msgstr "Outlook を保存"
 
 #: ui/dialogs/settings-dialog.slint:3828
-msgid ""
-"Outlook public desktop clients use PKCE and do not need a client secret."
+msgid "Outlook public desktop clients use PKCE and do not need a client secret."
 msgstr ""
 "Outlook の公開デスクトップクライアントは PKCE を使用するため、クライアント"
 "シークレットは不要です。"
 
 #: ui/dialogs/settings-dialog.slint:3879
-msgid ""
-"See what Postexia stores locally and manage the data on this device."
+msgid "See what Postexia stores locally and manage the data on this device."
 msgstr ""
 "Postexia がローカルに保存する内容を確認し、このデバイス上のデータを管理し"
 "ます。"
@@ -10699,8 +10693,8 @@ msgstr "Postexia を終了"
 
 #: ui/dialogs/settings-dialog.slint:4213
 msgid ""
-"Optional paid services from Postexia. Postexia stays free and works "
-"without them."
+"Optional paid services from Postexia. Postexia stays free and works without "
+"them."
 msgstr ""
 "Postexia のオプションの有料サービスです。Postexia は無料のままで、これらが"
 "なくても機能します。"
@@ -10781,7 +10775,9 @@ msgid "Credits"
 msgstr "クレジット"
 
 #: ui/dialogs/settings-dialog.slint:4349
-msgid "Based on Flectar Mail. Postexia is not produced, sponsored or supported by Flectar."
+msgid ""
+"Based on Flectar Mail. Postexia is not produced, sponsored or supported by "
+"Flectar."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:4359
@@ -10826,8 +10822,7 @@ msgstr "AGPL-3.0-only。"
 
 #: ui/dialogs/settings-dialog.slint:4414
 msgid ""
-"Postexia is released under the GNU Affero General Public License v3.0 "
-"only."
+"Postexia is released under the GNU Affero General Public License v3.0 only."
 msgstr ""
 "Postexia は GNU Affero General Public License v3.0 only の下で公開されて"
 "います。"
@@ -10931,8 +10926,7 @@ msgid "Uses JMAP for mail sync and sending, with automatic discovery."
 msgstr "メールの同期と送信に JMAP を使用し、自動検出に対応しています。"
 
 #: ui/dialogs/settings-dialog.slint:4886
-msgid ""
-"Downloads mail from a POP3 server to this device and sends through SMTP."
+msgid "Downloads mail from a POP3 server to this device and sends through SMTP."
 msgstr ""
 "POP3 サーバーからこのデバイスにメールをダウンロードし、SMTP で送信します。"
 
@@ -11100,8 +11094,7 @@ msgstr ""
 "Outlook、IMAP サーバー上のメールと予定は削除されません。"
 
 #: ui/dialogs/settings-dialog.slint:5293
-msgid ""
-"Mail and events on Gmail, Outlook, and IMAP servers will not be deleted."
+msgid "Mail and events on Gmail, Outlook, and IMAP servers will not be deleted."
 msgstr "Gmail、Outlook、IMAP サーバー上のメールと予定は削除されません。"
 
 #: ui/dialogs/settings-dialog.slint:5294
@@ -11251,8 +11244,7 @@ msgid "Unsubscribe from {}?"
 msgstr "{} を配信停止しますか？"
 
 #: ui/dialogs/unsubscribe-dialog.slint:23
-msgid ""
-"{} did not take the request. You can unsubscribe on its website instead."
+msgid "{} did not take the request. You can unsubscribe on its website instead."
 msgstr ""
 "{} はリクエストを受け付けませんでした。ウェブサイトで配信停止できます。"
 
@@ -11720,8 +11712,7 @@ msgstr ""
 "プロキシが {} のサインインを求めています。Postexia は対応していません。"
 
 #: ui/network.slint:220
-msgid ""
-"The proxy asks for a way of signing in that Postexia doesn't support."
+msgid "The proxy asks for a way of signing in that Postexia doesn't support."
 msgstr ""
 "プロキシが要求しているサインイン方式に、Postexia は対応していません。"
 
@@ -11791,8 +11782,8 @@ msgstr "すべての接続はサーバーに直接接続されます。"
 #: ui/network.slint:283
 msgid ""
 "Every connection Postexia makes goes through this proxy. If it can't be "
-"reached, Postexia doesn't connect without it. Your system may still "
-"check certificates with their issuers directly."
+"reached, Postexia doesn't connect without it. Your system may still check "
+"certificates with their issuers directly."
 msgstr ""
 "Postexia のすべての接続はこのプロキシを経由します。プロキシに接続できない"
 "場合、Postexia はプロキシなしで接続しません。ただし、OS が証明書の発行元"

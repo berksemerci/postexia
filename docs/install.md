@@ -124,7 +124,7 @@ portal allows it. Open Postexia again to bring the window back, and press
 Ctrl+Q in it to quit. GNOME also lists it under Background Apps in the system
 menu, where you can quit it too.
 Starting automatically at sign-in goes through the same portal, and starts
-without a window while background mode is on. The app icon stays orange there,
+without a window while background mode is on. The app icon stays the default night one there,
 because the sandbox cannot change the launcher icon on the host.
 
 ### Keyring

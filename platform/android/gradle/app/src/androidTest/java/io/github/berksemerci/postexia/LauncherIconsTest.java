@@ -47,7 +47,7 @@ public final class LauncherIconsTest {
 
     @After
     public void restoreDefault() {
-        LauncherIcons.choose(context, "orange");
+        LauncherIcons.choose(context, "night");
     }
 
     /**
@@ -72,7 +72,7 @@ public final class LauncherIconsTest {
 
     @Test
     public void everyIconHasALauncherEntry() {
-        assertOnly("orange");
+        assertOnly("night");
         for (String icon : LauncherIcons.NAMES) {
             LauncherIcons.choose(context, icon);
             assertOnly(icon);
@@ -97,6 +97,6 @@ public final class LauncherIconsTest {
         LauncherIcons.choose(context, "graphite");
         LauncherIcons.choose(context, "future");
         assertOnly("graphite");
-        assertTrue(LauncherIcons.exists("purple"));
+        assertTrue(LauncherIcons.exists("coral"));
     }
 }

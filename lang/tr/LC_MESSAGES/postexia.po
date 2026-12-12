@@ -372,35 +372,33 @@ msgstr ""
 "yanlış olabilir, bu yüzden Postexia onu işaretler ve yazdığı hiçbir şey "
 "sen gönderene kadar çıkmaz."
 
-#: ui/app-icon.slint:19 ui/components/composer-actions.slint:24
-msgid "Orange"
-msgstr "Turuncu"
+#: ui/app-icon.slint:19
+msgid "Night"
+msgstr "Gece"
 
-#: ui/app-icon.slint:20
-msgid "Graphite"
-msgstr "Grafit"
-
-#: ui/app-icon.slint:21 ui/components/theme-editor.slint:612
-#: ui/app-icon.slint:21 ui/components/theme-editor.slint:612 ui/dialogs/settings-dialog.slint:1532
+#: ui/app-icon.slint:20 ui/components/theme-editor.slint:612
+#: ui/app-icon.slint:20 ui/components/theme-editor.slint:612 ui/dialogs/settings-dialog.slint:1532
 msgid "Light"
 msgstr "Açık"
 
-#: ui/app-icon.slint:22 ui/components/composer-actions.slint:28
-#: ui/app-icon.slint:22 ui/components/composer-actions.slint:28
+#: ui/app-icon.slint:21
+msgid "Coral"
+msgstr "Mercan"
+
+#: ui/app-icon.slint:22
+msgid "Graphite"
+msgstr "Grafit"
+
+#: ui/app-icon.slint:23 ui/components/composer-actions.slint:28
+#: ui/app-icon.slint:23 ui/components/composer-actions.slint:28
 msgid "Blue"
 msgstr "Mavi"
 
-#: ui/app-icon.slint:23 ui/components/composer-actions.slint:26
-#: ui/app-icon.slint:23 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
-#: ui/app-icon.slint:23 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
+#: ui/app-icon.slint:24 ui/components/composer-actions.slint:26
+#: ui/app-icon.slint:24 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
+#: ui/app-icon.slint:24 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
 msgid "Green"
 msgstr "Yeşil"
-
-#: ui/app-icon.slint:24 ui/components/composer-actions.slint:29
-#: ui/app-icon.slint:24 ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
-#: ui/app-icon.slint:24 ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
-msgid "Purple"
-msgstr "Mor"
 
 #: ui/app.slint:195
 msgctxt "abbreviated month in a date"
@@ -1114,8 +1112,7 @@ msgid "Asked to send a draft"
 msgstr "Bir taslak gönderilmesini istedi"
 
 #: ui/app.slint:408
-msgid ""
-"{} asked to send this message. Check it, and send it only if it's right."
+msgid "{} asked to send this message. Check it, and send it only if it's right."
 msgstr ""
 "{} bu iletiyi gönderilmesini istedi. Denetle ve yalnızca doğruysa gönder."
 
@@ -1686,8 +1683,7 @@ msgid "Closing the window will now quit Postexia."
 msgstr "Pencere kapatıldığında Postexia artık kapanacak."
 
 #: ui/app.slint:549
-msgid ""
-"Closing the window will now keep Postexia running in the background."
+msgid "Closing the window will now keep Postexia running in the background."
 msgstr ""
 "Pencereyi kapatmak artık Postexia'yı arka planda çalışmaya devam "
 "ettirecek."
@@ -3194,8 +3190,7 @@ msgid "Could not open the message in its own window."
 msgstr "İleti kendi penceresinde açılamadı."
 
 #: ui/app.slint:944
-msgid ""
-"Could not open the message in its own window, so it was saved to Drafts."
+msgid "Could not open the message in its own window, so it was saved to Drafts."
 msgstr "İleti kendi penceresinde açılamadı; bu yüzden Taslaklar'a kaydedildi."
 
 #: ui/app.slint:945
@@ -3396,8 +3391,8 @@ msgstr "{} · {} adresinden"
 
 #: ui/app.slint:994
 msgid ""
-"POP3 accounts can't have automatic replies from Postexia. Your "
-"provider's webmail may offer them."
+"POP3 accounts can't have automatic replies from Postexia. Your provider's "
+"webmail may offer them."
 msgstr ""
 "POP3 hesapları Postexia'dan otomatik yanıt alamaz. Sağlayıcının webmail "
 "hizmeti bunları sunabilir."
@@ -3598,8 +3593,7 @@ msgid "Delete permanently?"
 msgstr "Kalıcı olarak silinsin mi?"
 
 #: ui/app.slint:2996
-msgid ""
-"Permanently delete all messages in Trash across every connected account?"
+msgid "Permanently delete all messages in Trash across every connected account?"
 msgstr ""
 "Bağlı tüm hesapların Çöp Kutusu'ndaki iletiler kalıcı olarak silinsin mi?"
 
@@ -4038,8 +4032,8 @@ msgstr ""
 #: ui/components/account-mail-preferences.slint:448
 msgid ""
 "Add an alias or another address your mail server lets you send from. The "
-"server decides when you send; Postexia shows whether it accepted the "
-"last message."
+"server decides when you send; Postexia shows whether it accepted the last "
+"message."
 msgstr ""
 "E-posta sunucunun göndermene izin verdiği bir takma ad ya da başka bir adres "
 "ekle. Sunucu, gönderdiğinde karar verir; Postexia son iletiyi kabul edip "
@@ -4512,8 +4506,8 @@ msgstr "Şimdi dene"
 #: ui/components/agent-access-page.slint:67
 msgid ""
 "Let AI apps on this computer, such as a desktop assistant or a local model, "
-"read your mail through the Model Context Protocol (MCP). Postexia runs "
-"no AI itself."
+"read your mail through the Model Context Protocol (MCP). Postexia runs no AI "
+"itself."
 msgstr ""
 "Bu bilgisayardaki AI uygulamalarının, örneğin bir masaüstü asistanının ya da "
 "yerel bir modelin, e-postalarını Model Context Protocol (MCP) üzerinden "
@@ -4951,6 +4945,10 @@ msgstr "Etkinliği koru"
 msgid "Red"
 msgstr "Kırmızı"
 
+#: ui/components/composer-actions.slint:24
+msgid "Orange"
+msgstr "Turuncu"
+
 #: ui/components/composer-actions.slint:25
 msgid "Yellow"
 msgstr "Sarı"
@@ -4958,6 +4956,12 @@ msgstr "Sarı"
 #: ui/components/composer-actions.slint:27
 msgid "Cyan"
 msgstr "Camgöbeği"
+
+#: ui/components/composer-actions.slint:29
+#: ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
+#: ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
+msgid "Purple"
+msgstr "Mor"
 
 #: ui/components/composer-actions.slint:30
 msgid "Magenta"
@@ -6289,8 +6293,8 @@ msgstr "Tarayıcıda oturum açmada sorun mu var?"
 
 #: ui/components/oauth-browser-help.slint:73
 msgid ""
-"Postexia could not reach the system browser from this app environment. "
-"Open the link again or copy it into a browser on this device."
+"Postexia could not reach the system browser from this app environment. Open "
+"the link again or copy it into a browser on this device."
 msgstr ""
 "Postexia, bu uygulama ortamından sistem tarayıcısına ulaşamadı. "
 "Bağlantıyı yeniden aç ya da bu cihazdaki bir tarayıcıya kopyala."
@@ -6715,24 +6719,24 @@ msgstr "Sunucuda çalışır; böylece Postexia kapalıyken de işler."
 
 #: ui/components/rule-editor.slint:473
 msgid ""
-"Runs on the server for some of its accounts, and while Postexia is open "
-"for the others."
+"Runs on the server for some of its accounts, and while Postexia is open for "
+"the others."
 msgstr ""
 "Hesaplarından bazıları için sunucuda, diğerleri için Postexia açıkken "
 "çalışır."
 
 #: ui/components/rule-editor.slint:474
 msgid ""
-"Runs while Postexia is open, as the server can't look for patterns the "
-"way Postexia does."
+"Runs while Postexia is open, as the server can't look for patterns the way "
+"Postexia does."
 msgstr ""
 "Sunucu, Postexia'nın yaptığı gibi desenleri arayamadığından Postexia "
 "açıkken çalışır."
 
 #: ui/components/rule-editor.slint:475
 msgid ""
-"Runs while Postexia is open, as the server can't tell attachments the "
-"way Postexia does."
+"Runs while Postexia is open, as the server can't tell attachments the way "
+"Postexia does."
 msgstr ""
 "Sunucu, Postexia'nın yaptığı gibi ekleri ayırt edemediğinden Postexia "
 "açıkken çalışır."
@@ -6747,8 +6751,8 @@ msgstr ""
 
 #: ui/components/rule-editor.slint:477
 msgid ""
-"Runs while Postexia is open, as the server can't compare names. To "
-"compare addresses there, include the @, as in @example.com."
+"Runs while Postexia is open, as the server can't compare names. To compare "
+"addresses there, include the @, as in @example.com."
 msgstr ""
 "Sunucu adları karşılaştıramadığından Postexia açıkken çalışır. Adresleri "
 "orada karşılaştırmak için @example.com'daki gibi @ işaretini dahil et."
@@ -6762,8 +6766,7 @@ msgstr ""
 "açıkken çalışır."
 
 #: ui/components/rule-editor.slint:479
-msgid ""
-"Runs while Postexia is open, as the server can't keep one of its labels."
+msgid "Runs while Postexia is open, as the server can't keep one of its labels."
 msgstr ""
 "Sunucu kendi etiketlerinden birini tutamadığından Postexia açıkken "
 "çalışır."
@@ -6774,8 +6777,8 @@ msgstr "Sunucu, istediği her şeyi yapamadığından Postexia açıkken çalı�
 
 #: ui/components/rule-editor.slint:481
 msgid ""
-"Runs while Postexia is open, as a rule above it does, and the server "
-"runs its rules first."
+"Runs while Postexia is open, as a rule above it does, and the server runs "
+"its rules first."
 msgstr ""
 "Üstündeki bir kural gibi Postexia açıkken çalışır ve sunucu kendi "
 "kurallarını önce çalıştırır."
@@ -6810,8 +6813,8 @@ msgstr ""
 #| "Runs while Postexia is open, as the server can't tell attachments the "
 #| "way Postexia does."
 msgid ""
-"Runs while Postexia is open, as the server can't combine its conditions "
-"the way Postexia does."
+"Runs while Postexia is open, as the server can't combine its conditions the "
+"way Postexia does."
 msgstr ""
 "Sunucu, Postexia'nın yaptığı gibi ekleri ayırt edemediğinden Postexia "
 "açıkken çalışır."
@@ -6820,8 +6823,7 @@ msgstr ""
 #, fuzzy
 #| msgid "Runs while Postexia is open, as the server can't do all it asks."
 msgid ""
-"Runs while Postexia is open, as the server measures message size another "
-"way."
+"Runs while Postexia is open, as the server measures message size another way."
 msgstr "Sunucu, istediği her şeyi yapamadığından Postexia açıkken çalışır."
 
 #: ui/components/rule-editor.slint:486
@@ -7657,7 +7659,8 @@ msgstr "Klasör silinsin mi?"
 
 #: ui/dialogs/folder-dialog.slint:111
 msgid ""
-"Delete “{}” and all nested labels from “{}”? Messages will not be deleted."
+"Delete “{}” and all nested labels from “{}”? Messages will not be "
+"deleted."
 msgstr ""
 "“{}” ve “{}” altındaki tüm iç içe etiketler silinsin mi? İletiler "
 "silinmeyecek."
@@ -7772,29 +7775,27 @@ msgstr ""
 
 #: ui/dialogs/import-dialog.slint:141
 msgid ""
-"The incoming server signs in with a client certificate, which Postexia "
-"does not support."
+"The incoming server signs in with a client certificate, which Postexia does "
+"not support."
 msgstr ""
 "Gelen posta sunucusu bir istemci sertifikasıyla oturum açıyor; Postexia "
 "bunu desteklemiyor."
 
 #: ui/dialogs/import-dialog.slint:142
-msgid ""
-"The incoming server signs in with {}, which Postexia does not support."
+msgid "The incoming server signs in with {}, which Postexia does not support."
 msgstr ""
 "Gelen posta sunucusu, Postexia'nın desteklemediği {} ile oturum açıyor."
 
 #: ui/dialogs/import-dialog.slint:143
 msgid ""
-"The outgoing server signs in with a client certificate, which Postexia "
-"does not support."
+"The outgoing server signs in with a client certificate, which Postexia does "
+"not support."
 msgstr ""
 "Giden posta sunucusu bir istemci sertifikasıyla oturum açıyor; Postexia "
 "bunu desteklemiyor."
 
 #: ui/dialogs/import-dialog.slint:144
-msgid ""
-"The outgoing server signs in with {}, which Postexia does not support."
+msgid "The outgoing server signs in with {}, which Postexia does not support."
 msgstr ""
 "Giden posta sunucusu, Postexia'nın desteklemediği {} ile oturum açıyor."
 
@@ -8236,14 +8237,12 @@ msgstr "Hiçbir hesap içe aktarılmadı."
 
 #: ui/dialogs/import-dialog.slint:762
 msgid "One account was already in Postexia and was left unchanged."
-msgid_plural ""
-"{n} accounts were already in Postexia and were left unchanged."
+msgid_plural "{n} accounts were already in Postexia and were left unchanged."
 msgstr[0] "Bir hesap zaten Postexia'daydı ve değiştirilmedi."
 msgstr[1] "{n} hesap zaten Postexia'daydı ve değiştirilmedi."
 
 #: ui/dialogs/import-dialog.slint:768
-msgid ""
-"The theme, language, and other preferences from the backup were applied."
+msgid "The theme, language, and other preferences from the backup were applied."
 msgstr "Yedekteki tema, dil ve diğer tercihler uygulandı."
 
 #: ui/dialogs/import-dialog.slint:775
@@ -8503,8 +8502,8 @@ msgstr "E-posta görüntüleme hakkında"
 
 #: ui/dialogs/rendering-info-dialog.slint:137
 msgid ""
-"Postexia uses a completely new email renderer built in Rust. It is still "
-"in its early stages, so some emails may not render correctly."
+"Postexia uses a completely new email renderer built in Rust. It is still in "
+"its early stages, so some emails may not render correctly."
 msgstr ""
 "Postexia, Rust ile geliştirilmiş tamamen yeni bir e-posta görüntüleyici "
 "kullanır. Henüz erken aşamada olduğu için bazı e-postalar doğru "
@@ -8891,8 +8890,8 @@ msgstr "Postexia bildirimleri, sistem ayarlarında kapalı."
 
 #: ui/dialogs/settings-dialog.slint:918
 msgid ""
-"macOS doesn't allow notifications from Postexia where it is now. Move it "
-"to the Applications folder, then open it again."
+"macOS doesn't allow notifications from Postexia where it is now. Move it to "
+"the Applications folder, then open it again."
 msgstr ""
 "macOS, Postexia'nın şu an bulunduğu yerden bildirim gönderilmesine izin "
 "vermiyor. Onu Uygulamalar klasörüne taşı, sonra yeniden aç."
@@ -8931,16 +8930,16 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:935
 msgid ""
-"Postexia checks for new mail about every 15 minutes in the background, "
-"and less often while your phone is idle."
+"Postexia checks for new mail about every 15 minutes in the background, and "
+"less often while your phone is idle."
 msgstr ""
 "Postexia, arka planda yaklaşık 15 dakikada bir yeni e-postayı denetler; "
 "telefonun beklemedeyken daha seyrek denetler."
 
 #: ui/dialogs/settings-dialog.slint:937
 msgid ""
-"Background App Refresh is off for Postexia, so new mail shows up only "
-"while the app is open."
+"Background App Refresh is off for Postexia, so new mail shows up only while "
+"the app is open."
 msgstr ""
 "Postexia için Arka Planda Uygulama Yenileme kapalı; bu yüzden yeni e-"
 "posta yalnızca uygulama açıkken görünür."
@@ -9646,16 +9645,16 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2153
 msgid ""
-"To open email links from browsers and other apps here, choose Postexia "
-"for email in your system's default apps."
+"To open email links from browsers and other apps here, choose Postexia for "
+"email in your system's default apps."
 msgstr ""
 "Tarayıcılardan ve diğer uygulamalardan e-posta bağlantılarını burada açmak "
 "için, sisteminin varsayılan uygulamalarında e-posta için Postexia'yı seç."
 
 #: ui/dialogs/settings-dialog.slint:2154
 msgid ""
-"Add Postexia to your applications menu to open email links from browsers "
-"and other apps here."
+"Add Postexia to your applications menu to open email links from browsers and "
+"other apps here."
 msgstr ""
 "Tarayıcılardan ve diğer uygulamalardan e-posta bağlantılarını burada açmak "
 "için Postexia'yı uygulamalar menüne ekle."
@@ -9677,8 +9676,7 @@ msgid "macOS asks you to confirm the change."
 msgstr "macOS, değişikliği onaylamanı ister."
 
 #: ui/dialogs/settings-dialog.slint:2164
-msgid ""
-"Run the AppImage with --integrate, or add it with your AppImage manager."
+msgid "Run the AppImage with --integrate, or add it with your AppImage manager."
 msgstr "AppImage'i --integrate ile çalıştır ya da AppImage yöneticinle ekle."
 
 #: ui/dialogs/settings-dialog.slint:2165
@@ -9851,8 +9849,8 @@ msgstr "Engellenen gönderenler"
 
 #: ui/dialogs/settings-dialog.slint:2534
 msgid ""
-"Their mail goes to Spam when Postexia receives it. Block a sender from "
-"the menu of one of their messages."
+"Their mail goes to Spam when Postexia receives it. Block a sender from the "
+"menu of one of their messages."
 msgstr ""
 "E-postaları, Postexia onları aldığında Spam'e gider. Bir göndereni, "
 "iletilerinden birinin menüsünden engelle."
@@ -9872,8 +9870,8 @@ msgstr "{} engelini kaldır"
 #: ui/dialogs/settings-dialog.slint:2652
 msgid ""
 "Rules sort new mail as it arrives in an Inbox, trying them from the top. "
-"Where the server can run a rule, it does, so the rule works while Postexia is "
-"closed. Other rules run while Postexia is open."
+"Where the server can run a rule, it does, so the rule works while Postexia "
+"is closed. Other rules run while Postexia is open."
 msgstr ""
 "Kurallar, yeni e-postayı bir Gelen Kutusu'na geldiğinde sıralar; en üstten "
 "başlayarak denerler. Sunucunun çalıştırabildiği kurallar sunucuda çalışır; "
@@ -9882,8 +9880,8 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2670
 msgid ""
-"The server for {} runs your filter script “{}”. Postexia can run its rules "
-"there too, before that script, so they work while Postexia is closed."
+"The server for {} runs your filter script “{}”. Postexia can run its "
+"rules there too, before that script, so they work while Postexia is closed."
 msgstr ""
 "{} sunucusu, senin “{}” filtre betiğini çalıştırıyor. Postexia de kurallarını "
 "orada, o betikten önce çalıştırabilir; böylece kurallar Postexia kapalıyken "
@@ -9903,22 +9901,22 @@ msgstr "{} sunucusu, başka bir cihazda kaydedilmiş kuralları çalıştırıyo
 
 #: ui/dialogs/settings-dialog.slint:2673
 msgid ""
-"The script Postexia keeps on the server for {} was changed elsewhere, so "
-"the rules here run while Postexia is open."
+"The script Postexia keeps on the server for {} was changed elsewhere, so the "
+"rules here run while Postexia is open."
 msgstr ""
 "Postexia'nın {} için sunucuda tuttuğu betik başka bir yerde değiştirildi; "
 "bu yüzden buradaki kurallar Postexia açıkken çalışır."
 
 #: ui/dialogs/settings-dialog.slint:2674
 msgid ""
-"Gmail still runs filters Postexia put there for {}. Google asks you to "
-"let Postexia change Gmail settings again, so it can remove them."
+"Gmail still runs filters Postexia put there for {}. Google asks you to let "
+"Postexia change Gmail settings again, so it can remove them."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2675
 msgid ""
-"Outlook still runs inbox rules Postexia put there for {}. Microsoft asks "
-"you to let Postexia change Outlook settings again, so it can remove them."
+"Outlook still runs inbox rules Postexia put there for {}. Microsoft asks you "
+"to let Postexia change Outlook settings again, so it can remove them."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2676
@@ -9929,9 +9927,9 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2677
 msgid ""
-"Outlook can run some of these rules for {}, so they work while Postexia "
-"is closed. Microsoft asks you to let Postexia change Outlook settings "
-"and see your folders first."
+"Outlook can run some of these rules for {}, so they work while Postexia is "
+"closed. Microsoft asks you to let Postexia change Outlook settings and see "
+"your folders first."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2678
@@ -9940,8 +9938,8 @@ msgstr ""
 #| "The script Postexia keeps on the server for {} was changed elsewhere, "
 #| "so the rules here run while Postexia is open."
 msgid ""
-"The rules Postexia put on the server for {} were changed elsewhere, so "
-"the rules here run while Postexia is open."
+"The rules Postexia put on the server for {} were changed elsewhere, so the "
+"rules here run while Postexia is open."
 msgstr ""
 "Postexia'nın {} için sunucuda tuttuğu betik başka bir yerde değiştirildi; "
 "bu yüzden buradaki kurallar Postexia açıkken çalışır."
@@ -9958,16 +9956,16 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2680
 msgid ""
-"Your own Gmail filters for {} move some mail out of the Inbox. Postexia "
-"can run its rules on Gmail too, so they work while it's closed, but Gmail "
-"would then run them on that mail as well."
+"Your own Gmail filters for {} move some mail out of the Inbox. Postexia can "
+"run its rules on Gmail too, so they work while it's closed, but Gmail would "
+"then run them on that mail as well."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2681
 msgid ""
 "Your own Outlook rules for {} move some mail without stopping the rules "
-"after them. Postexia can run its rules on Outlook too, so they work "
-"while it's closed, but Outlook would then run them on that mail as well."
+"after them. Postexia can run its rules on Outlook too, so they work while "
+"it's closed, but Outlook would then run them on that mail as well."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2682
@@ -10294,8 +10292,7 @@ msgstr "Gönderilen kopyalar"
 
 #: ui/dialogs/settings-dialog.slint:3495
 msgid ""
-"Choose who saves sent mail. Use Postexia if your server does not save a "
-"copy."
+"Choose who saves sent mail. Use Postexia if your server does not save a copy."
 msgstr ""
 "Gönderilen e-postayı kimin kaydedeceğini seç. Sunucun bir kopya "
 "kaydetmiyorsa Postexia'yı kullan."
@@ -10484,15 +10481,13 @@ msgid "Save Outlook"
 msgstr "Outlook'u kaydet"
 
 #: ui/dialogs/settings-dialog.slint:3828
-msgid ""
-"Outlook public desktop clients use PKCE and do not need a client secret."
+msgid "Outlook public desktop clients use PKCE and do not need a client secret."
 msgstr ""
 "Outlook genel masaüstü istemcileri PKCE kullanır ve istemci gizli anahtarı "
 "gerektirmez."
 
 #: ui/dialogs/settings-dialog.slint:3879
-msgid ""
-"See what Postexia stores locally and manage the data on this device."
+msgid "See what Postexia stores locally and manage the data on this device."
 msgstr ""
 "Postexia'nın yerel olarak neleri depoladığını görün ve bu cihazdaki "
 "verileri yönetin."
@@ -10753,8 +10748,8 @@ msgstr "Postexia'dan çık"
 
 #: ui/dialogs/settings-dialog.slint:4213
 msgid ""
-"Optional paid services from Postexia. Postexia stays free and works "
-"without them."
+"Optional paid services from Postexia. Postexia stays free and works without "
+"them."
 msgstr ""
 "Postexia'dan isteğe bağlı ücretli hizmetler. Postexia ücretsiz kalır ve "
 "bunlar olmadan da çalışır."
@@ -10838,7 +10833,9 @@ msgid "Credits"
 msgstr "Emeği geçenler"
 
 #: ui/dialogs/settings-dialog.slint:4349
-msgid "Based on Flectar Mail. Postexia is not produced, sponsored or supported by Flectar."
+msgid ""
+"Based on Flectar Mail. Postexia is not produced, sponsored or supported by "
+"Flectar."
 msgstr "Flectar Mail tabanlıdır. Postexia, Flectar tarafından üretilmez, desteklenmez veya sponsorluk edilmez."
 
 #: ui/dialogs/settings-dialog.slint:4359
@@ -10883,8 +10880,7 @@ msgstr "Yalnızca AGPL-3.0."
 
 #: ui/dialogs/settings-dialog.slint:4414
 msgid ""
-"Postexia is released under the GNU Affero General Public License v3.0 "
-"only."
+"Postexia is released under the GNU Affero General Public License v3.0 only."
 msgstr ""
 "Postexia yalnızca GNU Affero Genel Kamu Lisansı v3.0 kapsamında "
 "yayımlanır."
@@ -10988,8 +10984,7 @@ msgid "Uses JMAP for mail sync and sending, with automatic discovery."
 msgstr "Otomatik keşifle eşitleme ve gönderme için JMAP kullanır."
 
 #: ui/dialogs/settings-dialog.slint:4886
-msgid ""
-"Downloads mail from a POP3 server to this device and sends through SMTP."
+msgid "Downloads mail from a POP3 server to this device and sends through SMTP."
 msgstr ""
 "E-postayı bir POP3 sunucusundan bu cihaza indirir ve SMTP üzerinden gönderir."
 
@@ -11156,8 +11151,7 @@ msgstr ""
 "IMAP sunucularındaki e-posta ve etkinlikler silinmeyecek."
 
 #: ui/dialogs/settings-dialog.slint:5293
-msgid ""
-"Mail and events on Gmail, Outlook, and IMAP servers will not be deleted."
+msgid "Mail and events on Gmail, Outlook, and IMAP servers will not be deleted."
 msgstr ""
 "Gmail, Outlook ve IMAP sunucularındaki e-postalar ve etkinlikler silinmez."
 
@@ -11308,8 +11302,7 @@ msgid "Unsubscribe from {}?"
 msgstr "{} aboneliğinden çıkılsın mı?"
 
 #: ui/dialogs/unsubscribe-dialog.slint:23
-msgid ""
-"{} did not take the request. You can unsubscribe on its website instead."
+msgid "{} did not take the request. You can unsubscribe on its website instead."
 msgstr ""
 "{} isteği kabul etmedi. Abonelikten bunun yerine web sitesinden çıkabilirsin."
 
@@ -11776,8 +11769,7 @@ msgid "The proxy asks for {} sign-in, which Postexia doesn't support."
 msgstr "Proxy, Postexia'nın desteklemediği {} oturum açma yöntemi istiyor."
 
 #: ui/network.slint:220
-msgid ""
-"The proxy asks for a way of signing in that Postexia doesn't support."
+msgid "The proxy asks for a way of signing in that Postexia doesn't support."
 msgstr "Proxy, Postexia'nın desteklemediği bir oturum açma yöntemi istiyor."
 
 #: ui/network.slint:221
@@ -11844,8 +11836,8 @@ msgstr "Her bağlantı doğrudan sunucusuna gider."
 #: ui/network.slint:283
 msgid ""
 "Every connection Postexia makes goes through this proxy. If it can't be "
-"reached, Postexia doesn't connect without it. Your system may still "
-"check certificates with their issuers directly."
+"reached, Postexia doesn't connect without it. Your system may still check "
+"certificates with their issuers directly."
 msgstr ""
 "Postexia'nın tüm bağlantıları bu proxy üzerinden geçer. Proxy'ye "
 "ulaşılamazsa, Postexia onsuz bağlanmaz. Sisteminiz sertifikaları yine de "

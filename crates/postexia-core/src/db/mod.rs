@@ -1047,7 +1047,7 @@ mod startup_preference_tests {
                 .unwrap();
             assert_eq!(
                 startup_presentation(&path).app_icon,
-                AppIcon::Orange,
+                AppIcon::Night,
                 "{value}"
             );
         }

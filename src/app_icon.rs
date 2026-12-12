@@ -41,23 +41,23 @@ const PLATFORM: &str = crate::platform::NAME;
 
 pub(crate) fn variant(icon: models::AppIcon) -> AppIconVariant {
     match icon {
-        models::AppIcon::Orange => AppIconVariant::Orange,
+        models::AppIcon::Night => AppIconVariant::Night,
         models::AppIcon::Graphite => AppIconVariant::Graphite,
         models::AppIcon::Light => AppIconVariant::Light,
         models::AppIcon::Blue => AppIconVariant::Blue,
         models::AppIcon::Green => AppIconVariant::Green,
-        models::AppIcon::Purple => AppIconVariant::Purple,
+        models::AppIcon::Coral => AppIconVariant::Coral,
     }
 }
 
 pub(crate) fn choice(variant: AppIconVariant) -> models::AppIcon {
     match variant {
-        AppIconVariant::Orange => models::AppIcon::Orange,
+        AppIconVariant::Night => models::AppIcon::Night,
         AppIconVariant::Graphite => models::AppIcon::Graphite,
         AppIconVariant::Light => models::AppIcon::Light,
         AppIconVariant::Blue => models::AppIcon::Blue,
         AppIconVariant::Green => models::AppIcon::Green,
-        AppIconVariant::Purple => models::AppIcon::Purple,
+        AppIconVariant::Coral => models::AppIcon::Coral,
     }
 }
 
@@ -65,7 +65,7 @@ pub(crate) fn choice(variant: AppIconVariant) -> models::AppIcon {
 thread_local! {
     /// The icon in use, which a main window created later takes.
     static CHOSEN: std::cell::Cell<models::AppIcon> =
-        const { std::cell::Cell::new(models::AppIcon::Orange) };
+        const { std::cell::Cell::new(models::AppIcon::Night) };
 }
 
 /// Whether Settings offers the choice in this copy.
@@ -124,7 +124,7 @@ pub(crate) fn window_destroyed(window: windows_sys::Win32::Foundation::HWND) {
 #[cfg(all(linux_desktop, not(feature = "flatpak")))]
 fn png_512(icon: models::AppIcon) -> Option<&'static [u8]> {
     match icon {
-        models::AppIcon::Orange => None,
+        models::AppIcon::Night => None,
         models::AppIcon::Graphite => Some(include_bytes!(
             "../resources/app-icon/variants/graphite-512.png"
         )),
@@ -137,8 +137,8 @@ fn png_512(icon: models::AppIcon) -> Option<&'static [u8]> {
         models::AppIcon::Green => Some(include_bytes!(
             "../resources/app-icon/variants/green-512.png"
         )),
-        models::AppIcon::Purple => Some(include_bytes!(
-            "../resources/app-icon/variants/purple-512.png"
+        models::AppIcon::Coral => Some(include_bytes!(
+            "../resources/app-icon/variants/coral-512.png"
         )),
     }
 }
@@ -153,7 +153,7 @@ mod dock {
 
     thread_local! {
         /// The bundle's icon shows until the application sets another.
-        static SHOWN: Cell<AppIcon> = const { Cell::new(AppIcon::Orange) };
+        static SHOWN: Cell<AppIcon> = const { Cell::new(AppIcon::Night) };
     }
 
     /// The rendering of a non-default icon for the Dock, on the same grid as
@@ -162,7 +162,7 @@ mod dock {
     /// rendering of its own. The default icon is the bundle's.
     fn rendering(icon: AppIcon) -> Option<&'static [u8]> {
         let [before_26, since_26]: [&'static [u8]; 2] = match icon {
-            AppIcon::Orange => return None,
+            AppIcon::Night => return None,
             AppIcon::Graphite => [
                 include_bytes!("../resources/app-icon/variants/graphite-macos.png"),
                 include_bytes!("../resources/app-icon/variants/graphite-macos-26.png"),
@@ -179,9 +179,9 @@ mod dock {
                 include_bytes!("../resources/app-icon/variants/green-macos.png"),
                 include_bytes!("../resources/app-icon/variants/green-macos-26.png"),
             ],
-            AppIcon::Purple => [
-                include_bytes!("../resources/app-icon/variants/purple-macos.png"),
-                include_bytes!("../resources/app-icon/variants/purple-macos-26.png"),
+            AppIcon::Coral => [
+                include_bytes!("../resources/app-icon/variants/coral-macos.png"),
+                include_bytes!("../resources/app-icon/variants/coral-macos-26.png"),
             ],
         };
         Some(if objc2::available!(macos = 26.0) {
@@ -289,12 +289,12 @@ mod launcher {
 
     fn files(icon: AppIcon) -> Option<[&'static [u8]; 2]> {
         let svg: &[u8] = match icon {
-            AppIcon::Orange => return None,
+            AppIcon::Night => return None,
             AppIcon::Graphite => include_bytes!("../resources/app-icon/variants/graphite.svg"),
             AppIcon::Light => include_bytes!("../resources/app-icon/variants/light.svg"),
             AppIcon::Blue => include_bytes!("../resources/app-icon/variants/blue.svg"),
             AppIcon::Green => include_bytes!("../resources/app-icon/variants/green.svg"),
-            AppIcon::Purple => include_bytes!("../resources/app-icon/variants/purple.svg"),
+            AppIcon::Coral => include_bytes!("../resources/app-icon/variants/coral.svg"),
         };
         Some([svg, super::png_512(icon)?])
     }
@@ -370,7 +370,7 @@ mod launcher {
             let directory = tempfile::tempdir().unwrap();
             let theme = directory.path().join("icons/hicolor");
 
-            assert!(!sync(&theme, AppIcon::Orange).unwrap());
+            assert!(!sync(&theme, AppIcon::Night).unwrap());
             assert!(!theme.exists());
 
             assert!(sync(&theme, AppIcon::Graphite).unwrap());
@@ -380,13 +380,13 @@ mod launcher {
             }
             assert!(!sync(&theme, AppIcon::Graphite).unwrap());
 
-            assert!(sync(&theme, AppIcon::Purple).unwrap());
-            let purple = files(AppIcon::Purple).unwrap();
-            for (slot, file) in purple.into_iter().enumerate() {
+            assert!(sync(&theme, AppIcon::Coral).unwrap());
+            let coral = files(AppIcon::Coral).unwrap();
+            for (slot, file) in coral.into_iter().enumerate() {
                 assert_eq!(contents(&theme, slot).as_deref(), Some(file));
             }
 
-            assert!(sync(&theme, AppIcon::Orange).unwrap());
+            assert!(sync(&theme, AppIcon::Night).unwrap());
             for slot in 0..SLOTS.len() {
                 assert_eq!(contents(&theme, slot), None);
             }
@@ -410,7 +410,7 @@ mod launcher {
                 Some(files(AppIcon::Blue).unwrap()[1])
             );
 
-            assert!(sync(&theme, AppIcon::Orange).unwrap());
+            assert!(sync(&theme, AppIcon::Night).unwrap());
             assert_eq!(
                 contents(&theme, 0).as_deref(),
                 Some(&b"<svg>mine</svg>"[..])
@@ -430,7 +430,7 @@ mod launcher {
             let old = SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000);
             let modified = || std::fs::metadata(&theme).unwrap().modified().unwrap();
 
-            for icon in [AppIcon::Green, AppIcon::Orange] {
+            for icon in [AppIcon::Green, AppIcon::Night] {
                 std::fs::File::open(&theme)
                     .unwrap()
                     .set_modified(old)
@@ -443,7 +443,7 @@ mod launcher {
                 .unwrap()
                 .set_modified(old)
                 .unwrap();
-            assert!(!sync(&theme, AppIcon::Orange).unwrap());
+            assert!(!sync(&theme, AppIcon::Night).unwrap());
             assert_eq!(modified(), old);
         }
 
@@ -499,7 +499,7 @@ mod tests {
         // Theme cards come first and share some color names.
         let first = radios
             .iter()
-            .position(|(label, ..)| label == "Orange")
+            .position(|(label, ..)| label == "Night")
             .expect("the app icon picker");
         radios.drain(..first);
         radios.truncate(models::AppIcon::ALL.len());
@@ -549,7 +549,7 @@ mod tests {
         let labels: Vec<_> = choices.iter().map(|(label, ..)| label.as_str()).collect();
         assert_eq!(
             labels,
-            ["Orange", "Graphite", "Light", "Blue", "Green", "Purple"]
+            ["Night", "Light", "Coral", "Graphite", "Blue", "Green"]
         );
         let checked: Vec<_> = choices
             .iter()
@@ -558,7 +558,7 @@ mod tests {
             .collect();
         assert_eq!(checked, ["Graphite"]);
 
-        choices[3]
+        choices[4]
             .2
             .accessible_action(&AccessibilityAction::Default);
         assert_eq!(chosen.get(), Some(AppIconVariant::Blue));

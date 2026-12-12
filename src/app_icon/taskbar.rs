@@ -21,12 +21,12 @@ use postexia_core::models::AppIcon;
 /// [`AppIcon`].
 fn resource_id(icon: AppIcon) -> u16 {
     match icon {
-        AppIcon::Orange => 1,
-        AppIcon::Graphite => 2,
-        AppIcon::Light => 3,
-        AppIcon::Blue => 4,
-        AppIcon::Green => 5,
-        AppIcon::Purple => 6,
+        AppIcon::Night => 1,
+        AppIcon::Light => 2,
+        AppIcon::Coral => 3,
+        AppIcon::Graphite => 4,
+        AppIcon::Blue => 5,
+        AppIcon::Green => 6,
     }
 }
 
@@ -48,7 +48,7 @@ fn shows_icon(path: &str, index: i32, executable: &str, wanted: i32) -> bool {
         return wanted == 0;
     }
     path.eq_ignore_ascii_case(executable)
-        && (index == wanted || (wanted == 0 && index == -i32::from(resource_id(AppIcon::Orange))))
+        && (index == wanted || (wanted == 0 && index == -i32::from(resource_id(AppIcon::Night))))
 }
 
 /// The icon a pin of a portable copy's window takes, by resource id.
@@ -396,12 +396,12 @@ mod tests {
     use super::*;
 
     const ICONS: [AppIcon; 6] = [
-        AppIcon::Orange,
-        AppIcon::Graphite,
+        AppIcon::Night,
         AppIcon::Light,
+        AppIcon::Coral,
+        AppIcon::Graphite,
         AppIcon::Blue,
         AppIcon::Green,
-        AppIcon::Purple,
     ];
 
     #[test]
@@ -425,10 +425,10 @@ mod tests {
         let executable = r"C:\Users\Ada\AppData\Local\Programs\Postexia\postexia.exe";
         assert_eq!(
             relaunch_icon(executable, AppIcon::Green),
-            format!("{executable},-5")
+            format!("{executable},-6")
         );
         assert_eq!(
-            relaunch_icon(executable, AppIcon::Orange),
+            relaunch_icon(executable, AppIcon::Night),
             format!("{executable},-1")
         );
     }

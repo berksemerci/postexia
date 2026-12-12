@@ -3391,37 +3391,43 @@ impl TimeFormat {
 #[serde(rename_all = "lowercase")]
 pub enum AppIcon {
     #[default]
-    Orange,
-    Graphite,
+    Night,
     Light,
+    Coral,
+    Graphite,
     Blue,
     Green,
-    Purple,
 }
 
 impl AppIcon {
     pub const ALL: [Self; 6] = [
-        Self::Orange,
-        Self::Graphite,
+        Self::Night,
         Self::Light,
+        Self::Coral,
+        Self::Graphite,
         Self::Blue,
         Self::Green,
-        Self::Purple,
     ];
 
     pub fn as_str(self) -> &'static str {
         match self {
-            Self::Orange => "orange",
-            Self::Graphite => "graphite",
+            Self::Night => "night",
             Self::Light => "light",
+            Self::Coral => "coral",
+            Self::Graphite => "graphite",
             Self::Blue => "blue",
             Self::Green => "green",
-            Self::Purple => "purple",
         }
     }
 
+    /// Settings saved before the icons were redrawn name the orange icon and
+    /// the purple one, which the night and coral icons replace.
     pub fn parse(value: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|icon| icon.as_str() == value)
+        match value {
+            "orange" => Some(Self::Night),
+            "purple" => Some(Self::Coral),
+            _ => Self::ALL.into_iter().find(|icon| icon.as_str() == value),
+        }
     }
 }
 
@@ -4692,7 +4698,7 @@ mod tests {
         ] {
             assert_eq!(AddInvitations::parse(adding.as_str()), Some(adding));
         }
-        assert_eq!(s.app_icon, AppIcon::Orange);
+        assert_eq!(s.app_icon, AppIcon::Night);
         assert!(s.group_mail_by_date);
         // Rows stay as they were before the list could be made denser.
         assert_eq!(s.list_density, ListDensity::Comfortable);
@@ -4758,11 +4764,17 @@ mod tests {
             assert_eq!(serde_json::from_str::<AppIcon>(&json).unwrap(), icon);
         }
         assert_eq!(AppIcon::parse("Graphite"), None);
+        assert_eq!(AppIcon::parse("orange"), Some(AppIcon::Night));
+        assert_eq!(AppIcon::parse("purple"), Some(AppIcon::Coral));
+        let saved: Settings =
+            serde_json::from_str(r#"{"theme":"system","undoSendSeconds":10,"appIcon":"purple"}"#)
+                .unwrap();
+        assert_eq!(saved.app_icon, AppIcon::Coral);
         let settings: Settings = serde_json::from_str(
             r#"{"theme":"system","undoSendSeconds":10,"appIcon":"from-a-newer-version"}"#,
         )
         .unwrap();
-        assert_eq!(settings.app_icon, AppIcon::Orange);
+        assert_eq!(settings.app_icon, AppIcon::Night);
     }
 
     #[test]

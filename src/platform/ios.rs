@@ -260,12 +260,12 @@ pub(crate) const SWITCHES_APP_ICON: bool = true;
 /// Show the alternate icon set declared in project.yml, or the primary icon.
 pub(crate) fn show_app_icon(icon: AppIcon) {
     let name: Option<&CStr> = match icon {
-        AppIcon::Orange => None,
-        AppIcon::Graphite => Some(c"AppIconGraphite"),
+        AppIcon::Night => None,
         AppIcon::Light => Some(c"AppIconLight"),
+        AppIcon::Coral => Some(c"AppIconCoral"),
+        AppIcon::Graphite => Some(c"AppIconGraphite"),
         AppIcon::Blue => Some(c"AppIconBlue"),
         AppIcon::Green => Some(c"AppIconGreen"),
-        AppIcon::Purple => Some(c"AppIconPurple"),
     };
     // SAFETY: AppIcon.m copies the NUL-terminated name, or takes NULL for the
     // primary icon, before returning.

@@ -338,34 +338,32 @@ msgid ""
 "Postexia marks it, and nothing it writes goes out until you send it."
 msgstr ""
 
-#: ui/app-icon.slint:19 ui/components/composer-actions.slint:24
-msgid "Orange"
+#: ui/app-icon.slint:19
+msgid "Night"
 msgstr ""
 
-#: ui/app-icon.slint:20
-msgid "Graphite"
-msgstr ""
-
-#: ui/app-icon.slint:21 ui/components/theme-editor.slint:612
-#: ui/app-icon.slint:21 ui/components/theme-editor.slint:612 ui/dialogs/settings-dialog.slint:1532
+#: ui/app-icon.slint:20 ui/components/theme-editor.slint:612
+#: ui/app-icon.slint:20 ui/components/theme-editor.slint:612 ui/dialogs/settings-dialog.slint:1532
 msgid "Light"
 msgstr ""
 
-#: ui/app-icon.slint:22 ui/components/composer-actions.slint:28
-#: ui/app-icon.slint:22 ui/components/composer-actions.slint:28
+#: ui/app-icon.slint:21
+msgid "Coral"
+msgstr ""
+
+#: ui/app-icon.slint:22
+msgid "Graphite"
+msgstr ""
+
+#: ui/app-icon.slint:23 ui/components/composer-actions.slint:28
+#: ui/app-icon.slint:23 ui/components/composer-actions.slint:28
 msgid "Blue"
 msgstr ""
 
-#: ui/app-icon.slint:23 ui/components/composer-actions.slint:26
-#: ui/app-icon.slint:23 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
-#: ui/app-icon.slint:23 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
+#: ui/app-icon.slint:24 ui/components/composer-actions.slint:26
+#: ui/app-icon.slint:24 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
+#: ui/app-icon.slint:24 ui/components/composer-actions.slint:26 ui/components/theme-editor.slint:639
 msgid "Green"
-msgstr ""
-
-#: ui/app-icon.slint:24 ui/components/composer-actions.slint:29
-#: ui/app-icon.slint:24 ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
-#: ui/app-icon.slint:24 ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
-msgid "Purple"
 msgstr ""
 
 #: ui/app.slint:195
@@ -3343,8 +3341,8 @@ msgstr ""
 
 #: ui/app.slint:1000
 msgid ""
-"Postexia found no way to set automatic replies on this account's server. Your "
-"provider's webmail may offer them."
+"Postexia found no way to set automatic replies on this account's server. "
+"Your provider's webmail may offer them."
 msgstr ""
 
 #: ui/app.slint:1001
@@ -4777,12 +4775,22 @@ msgstr ""
 msgid "Red"
 msgstr ""
 
+#: ui/components/composer-actions.slint:24
+msgid "Orange"
+msgstr ""
+
 #: ui/components/composer-actions.slint:25
 msgid "Yellow"
 msgstr ""
 
 #: ui/components/composer-actions.slint:27
 msgid "Cyan"
+msgstr ""
+
+#: ui/components/composer-actions.slint:29
+#: ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
+#: ui/components/composer-actions.slint:29 ui/components/theme-editor.slint:640
+msgid "Purple"
 msgstr ""
 
 #: ui/components/composer-actions.slint:30
@@ -6535,7 +6543,8 @@ msgstr ""
 
 #: ui/components/rule-editor.slint:476
 msgid ""
-"Runs while Postexia is open, as the server can't ignore the case of this text."
+"Runs while Postexia is open, as the server can't ignore the case of this "
+"text."
 msgstr ""
 
 #: ui/components/rule-editor.slint:477
@@ -6560,8 +6569,8 @@ msgstr ""
 
 #: ui/components/rule-editor.slint:481
 msgid ""
-"Runs while Postexia is open, as a rule above it does, and the server runs its "
-"rules first."
+"Runs while Postexia is open, as a rule above it does, and the server runs "
+"its rules first."
 msgstr ""
 
 #: ui/components/rule-editor.slint:482
@@ -7566,7 +7575,8 @@ msgid ""
 msgstr ""
 
 #: ui/dialogs/import-dialog.slint:153
-msgid "Postexia cannot use browser sign-in for {}. Sign in with an app password."
+msgid ""
+"Postexia cannot use browser sign-in for {}. Sign in with an app password."
 msgstr ""
 
 #: ui/dialogs/import-dialog.slint:154
@@ -7824,8 +7834,8 @@ msgstr ""
 #: ui/dialogs/import-dialog.slint:576
 msgid ""
 "Supported: Thunderbird for Android and K-9 Mail settings (.k9s), Thunderbird "
-"profile exports (.zip) and prefs.js, Postexia backups (.json), and mail saved "
-"as .mbox or .eml files or in ZIP archives of them."
+"profile exports (.zip) and prefs.js, Postexia backups (.json), and mail "
+"saved as .mbox or .eml files or in ZIP archives of them."
 msgstr ""
 
 #: ui/dialogs/import-dialog.slint:589
@@ -8563,8 +8573,8 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:932
 msgid ""
-"Android restricts Postexia in the background, so new mail shows up only while "
-"the app is open."
+"Android restricts Postexia in the background, so new mail shows up only "
+"while the app is open."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:934
@@ -9397,8 +9407,8 @@ msgstr ""
 #: ui/dialogs/settings-dialog.slint:2652
 msgid ""
 "Rules sort new mail as it arrives in an Inbox, trying them from the top. "
-"Where the server can run a rule, it does, so the rule works while Postexia is "
-"closed. Other rules run while Postexia is open."
+"Where the server can run a rule, it does, so the rule works while Postexia "
+"is closed. Other rules run while Postexia is open."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2670
@@ -9558,8 +9568,8 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2874
 msgid ""
-"Postexia empties them while it's open, counting from when mail went into each "
-"folder. Gmail and Outlook.com empty both after 30 days themselves."
+"Postexia empties them while it's open, counting from when mail went into "
+"each folder. Gmail and Outlook.com empty both after 30 days themselves."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:2895
@@ -10595,8 +10605,8 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:5314
 msgid ""
-"Postexia will stop and show the privacy consent screen the next time you open "
-"it."
+"Postexia will stop and show the privacy consent screen the next time you "
+"open it."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:5315
@@ -10896,8 +10906,8 @@ msgstr[1] ""
 
 #: ui/folder-roles.slint:158
 msgid ""
-"Postexia files mail in the folders your server marks for each purpose. Choose "
-"others if those aren't right."
+"Postexia files mail in the folders your server marks for each purpose. "
+"Choose others if those aren't right."
 msgstr ""
 
 #: ui/folder-roles.slint:165 ui/folder-visibility.slint:152

@@ -57,7 +57,7 @@ These tests verify linkage, not OAuth authorization semantics.
 
 `LauncherIconsTest` switches the launcher entry through every app icon offered
 in Settings and checks that exactly one entry stays visible, then restores the
-default orange icon. The app switches entries only after it leaves the
+default night icon. The app switches entries only after it leaves the
 foreground; check that by choosing an icon in Settings and returning to the
 home screen.
 

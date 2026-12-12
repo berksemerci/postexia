@@ -12,7 +12,7 @@ import java.util.List;
 /** The launcher entries declared in AndroidManifest.xml, one per app icon in Settings. */
 final class LauncherIcons {
     /** Settings order; only the first is enabled in the manifest. */
-    static final String[] NAMES = {"orange", "graphite", "light", "blue", "green", "purple"};
+    static final String[] NAMES = {"night", "light", "coral", "graphite", "blue", "green"};
 
     private LauncherIcons() {}
 

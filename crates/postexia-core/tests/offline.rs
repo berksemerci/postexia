@@ -142,8 +142,10 @@ async fn actions(db: &Db) -> Vec<(String, String, i64)> {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn offline_actions_queue_locally_and_survive_restart() {
-    let creds_file =
-        std::env::temp_dir().join(format!("postexia-offline-creds-{}.json", std::process::id()));
+    let creds_file = std::env::temp_dir().join(format!(
+        "postexia-offline-creds-{}.json",
+        std::process::id()
+    ));
     // SAFETY: single-threaded test setup, before any threads read the env.
     unsafe { std::env::set_var("POSTEXIA_CREDENTIALS_INSECURE_FILE", &creds_file) };
 

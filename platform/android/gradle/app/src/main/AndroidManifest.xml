@@ -82,26 +82,11 @@
         <!-- NativeActivity reads the library name from the component that
              started it, which is the alias when the launcher opens the app. -->
         <activity-alias
-            android:name=".IconOrange"
+            android:name=".IconNight"
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher_round"
-            android:targetActivity=".PostexiaActivity">
-            <meta-data
-                android:name="android.app.lib_name"
-                android:value="postexia_android" />
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
-            android:name=".IconGraphite"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_graphite"
-            android:roundIcon="@mipmap/ic_launcher_round_graphite"
             android:targetActivity=".PostexiaActivity">
             <meta-data
                 android:name="android.app.lib_name"
@@ -117,6 +102,36 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_light"
             android:roundIcon="@mipmap/ic_launcher_round_light"
+            android:targetActivity=".PostexiaActivity">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="postexia_android" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconCoral"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_coral"
+            android:roundIcon="@mipmap/ic_launcher_round_coral"
+            android:targetActivity=".PostexiaActivity">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="postexia_android" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconGraphite"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_graphite"
+            android:roundIcon="@mipmap/ic_launcher_round_graphite"
             android:targetActivity=".PostexiaActivity">
             <meta-data
                 android:name="android.app.lib_name"
@@ -147,21 +162,6 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_green"
             android:roundIcon="@mipmap/ic_launcher_round_green"
-            android:targetActivity=".PostexiaActivity">
-            <meta-data
-                android:name="android.app.lib_name"
-                android:value="postexia_android" />
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
-            android:name=".IconPurple"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_purple"
-            android:roundIcon="@mipmap/ic_launcher_round_purple"
             android:targetActivity=".PostexiaActivity">
             <meta-data
                 android:name="android.app.lib_name"
