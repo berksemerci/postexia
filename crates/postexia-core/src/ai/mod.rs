@@ -679,7 +679,7 @@ pub fn clean_untrusted(text: &str) -> String {
 
 /// A thread as a model reads it (#241): one JSON record per message, so
 /// the mail stays data the model can't take for the prompt's own words, as
-/// Anthropic and OpenAI advise for untrusted content.
+/// AI providers advise for untrusted content.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ThreadContext {
     pub json: String,

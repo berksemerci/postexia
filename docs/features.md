@@ -1250,9 +1250,8 @@ With Ask to send on, an agent can ask to send a draft. It opens in a window of
 its own, with a note naming the agent, and it's sent only if you send it. One
 draft opens at a time, and a message you're writing stays as it is.
 
-The page shows how to add Postexia to Claude Desktop, Claude Code, VS Code,
-Cursor, Zed, LM Studio and Codex, with links that add it to VS Code and LM
-Studio, and the command any other app needs. Its activity log lists what each
+The page shows how to add Postexia to any MCP-compatible app, with the
+settings and command it needs. Its activity log lists what each
 agent did, without message content, and undoes what an agent changed for a
 week after.
 

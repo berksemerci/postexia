@@ -156,6 +156,6 @@ Most take element/window handles returned by `list_windows`/the tree calls.
   `find_elements_by_id` (`ComponentName::id`).
 - Drive a flow (`click_element`, `dispatch_key_event`), then `take_screenshot`
   to verify the result.
-- Claude Code reads a project-level `.mcp.json`; declaring the server there
-  lets it attach automatically while the app runs:
+- MCP clients that read a project-level `.mcp.json` attach automatically
+  while the app runs when the server is declared there:
   `{"mcpServers": {"my-app": {"type": "http", "url": "http://localhost:9315/mcp"}}}`.
