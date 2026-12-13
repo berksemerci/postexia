@@ -20,13 +20,41 @@ const MAX_INSECURE_CREDENTIAL_FILE_BYTES: u64 = 1024 * 1024;
 #[derive(Debug)]
 pub struct SystemCredentialStore {
     service: profile::ProfileService,
+    /// Set for a [`Paths::for_tests`](crate::config::Paths::for_tests)
+    /// profile, whose secrets then live in [`TEST_SECRETS`] and never reach
+    /// the operating system's keychain.
+    test_profile: Option<std::path::PathBuf>,
+}
+
+/// The secrets of test profiles, by profile directory and `account:slot`.
+static TEST_SECRETS: std::sync::Mutex<
+    std::collections::BTreeMap<std::path::PathBuf, std::collections::BTreeMap<String, String>>,
+> = std::sync::Mutex::new(std::collections::BTreeMap::new());
+
+impl SystemCredentialStore {
+    /// Run `f` on the in-memory secrets of this store's test profile, if it is
+    /// one.
+    fn in_memory<T>(
+        &self,
+        f: impl FnOnce(&mut std::collections::BTreeMap<String, String>) -> T,
+    ) -> Option<T> {
+        let profile = self.test_profile.as_ref()?;
+        let mut all = TEST_SECRETS
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        Some(f(all.entry(profile.clone()).or_default()))
+    }
 }
 
 impl SystemCredentialStore {
     /// The keychain entries of the profile at `paths`.
     pub fn for_profile(paths: &crate::config::Paths) -> Self {
+        let test_profile = paths.is_test_profile().then(|| paths.data_dir.clone());
         Self {
+            // A test profile never settles a keyring service, so nothing
+            // below this point touches the keychain for it.
             service: profile::ProfileService::of(paths),
+            test_profile,
         }
     }
 }
@@ -69,7 +97,30 @@ impl From<keyring::Error> for CoreError {
     }
 }
 
+/// Tests must never reach the operating system's keychain: they would leave
+/// entries of throwaway profiles in the developer's own credential store.
+/// Test profiles keep their secrets in memory; a test that still gets here
+/// fails instead. `POSTEXIA_ALLOW_SYSTEM_KEYRING_IN_TESTS` opts in on purpose.
+#[cfg(any(test, debug_assertions))]
+fn refuse_keychain_in_tests() {
+    // Cargo puts the binaries of tests in a `deps` directory.
+    let test_binary = cfg!(test)
+        || std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent()?.file_name().map(|name| name == "deps"))
+            .unwrap_or(false);
+    if test_binary && std::env::var_os("POSTEXIA_ALLOW_SYSTEM_KEYRING_IN_TESTS").is_none() {
+        panic!(
+            "a test reached the system keychain; use Paths::for_tests or a test credential store"
+        );
+    }
+}
+
+#[cfg(not(any(test, debug_assertions)))]
+fn refuse_keychain_in_tests() {}
+
 fn entry(service: &str, account_id: i64, slot: &Slot) -> Result<keyring::Entry> {
+    refuse_keychain_in_tests();
     let user = format!("{account_id}:{}", slot.key());
     keyring::Entry::new(service, &user).map_err(Into::into)
 }
@@ -127,6 +178,7 @@ fn chunk_entry(
     slot: &Slot,
     index: usize,
 ) -> Result<keyring::Entry> {
+    refuse_keychain_in_tests();
     let user = format!("{account_id}:{}:c{index}", slot.key());
     keyring::Entry::new(service, &user).map_err(Into::into)
 }
@@ -139,6 +191,7 @@ fn generation_chunk_entry(
     generation: u8,
     index: usize,
 ) -> Result<keyring::Entry> {
+    refuse_keychain_in_tests();
     let user = format!("{account_id}:{}:g{generation}:c{index}", slot.key());
     keyring::Entry::new(service, &user).map_err(Into::into)
 }
@@ -513,6 +566,11 @@ fn development_file() -> Option<DevelopmentFileCredentialStore> {
 
 impl CredentialStore for SystemCredentialStore {
     fn store(&self, account_id: i64, slot: Slot, secret: &str) -> Result<()> {
+        if let Some(done) = self.in_memory(|map| {
+            map.insert(format!("{account_id}:{}", slot.key()), secret.to_owned());
+        }) {
+            return Ok(done);
+        }
         #[cfg(any(test, debug_assertions))]
         if let Some(file) = development_file() {
             return file.store(account_id, slot, secret);
@@ -521,6 +579,11 @@ impl CredentialStore for SystemCredentialStore {
     }
 
     fn load(&self, account_id: i64, slot: Slot) -> Result<String> {
+        if let Some(found) =
+            self.in_memory(|map| map.get(&format!("{account_id}:{}", slot.key())).cloned())
+        {
+            return found.ok_or_else(|| CoreError::Auth("no stored credential".into()));
+        }
         #[cfg(any(test, debug_assertions))]
         if let Some(file) = development_file() {
             return file.load(account_id, slot);
@@ -529,6 +592,11 @@ impl CredentialStore for SystemCredentialStore {
     }
 
     fn delete(&self, account_id: i64, slot: Slot) -> Result<()> {
+        if let Some(done) = self.in_memory(|map| {
+            map.remove(&format!("{account_id}:{}", slot.key()));
+        }) {
+            return Ok(done);
+        }
         #[cfg(any(test, debug_assertions))]
         if let Some(file) = development_file() {
             return file.delete(account_id, slot);
@@ -537,6 +605,12 @@ impl CredentialStore for SystemCredentialStore {
     }
 
     fn delete_all(&self, account_id: i64) -> Result<()> {
+        if let Some(done) = self.in_memory(|map| {
+            let prefix = format!("{account_id}:");
+            map.retain(|key, _| !key.starts_with(&prefix));
+        }) {
+            return Ok(done);
+        }
         #[cfg(any(test, debug_assertions))]
         if let Some(file) = development_file() {
             return file.delete_all(account_id);
@@ -548,6 +622,38 @@ impl CredentialStore for SystemCredentialStore {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_test_profile_keeps_its_secrets_in_memory_and_apart() {
+        let first = tempfile::tempdir().unwrap();
+        let second = tempfile::tempdir().unwrap();
+        let store =
+            SystemCredentialStore::for_profile(&crate::config::Paths::for_tests(first.path()));
+        let other =
+            SystemCredentialStore::for_profile(&crate::config::Paths::for_tests(second.path()));
+        store.store(7, Slot::Password, "secret").unwrap();
+        assert_eq!(store.load(7, Slot::Password).unwrap(), "secret");
+        // A second store of the same profile sees it, another profile does not.
+        let again =
+            SystemCredentialStore::for_profile(&crate::config::Paths::for_tests(first.path()));
+        assert_eq!(again.load(7, Slot::Password).unwrap(), "secret");
+        assert!(matches!(
+            other.load(7, Slot::Password),
+            Err(CoreError::Auth(message)) if message == "no stored credential"
+        ));
+        store.delete_all(7).unwrap();
+        assert!(again.load(7, Slot::Password).is_err());
+    }
+
+    #[test]
+    #[should_panic(expected = "reached the system keychain")]
+    fn a_test_cannot_reach_the_system_keychain() {
+        // Not a test profile, so this would go to the real keyring.
+        let directory = tempfile::tempdir().unwrap();
+        let paths =
+            crate::config::Paths::new(directory.path().into(), directory.path().join("cache"));
+        let _ = SystemCredentialStore::for_profile(&paths).load(1, Slot::Password);
+    }
 
     #[test]
     fn unusable_platform_storage_keeps_the_platform_error() {

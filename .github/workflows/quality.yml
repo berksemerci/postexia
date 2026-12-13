@@ -373,7 +373,6 @@ jobs:
               --ignore RUSTSEC-2026-0372 \
               --ignore RUSTSEC-2026-0441 \
               --ignore RUSTSEC-2026-0543 \
-              --ignore RUSTSEC-2026-0502 \
               --ignore RUSTSEC-2026-0542
           done
 

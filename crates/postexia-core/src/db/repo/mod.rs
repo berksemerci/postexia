@@ -37,7 +37,7 @@ pub mod transfers;
 
 use crate::models::{Address, AuthKind, CalendarConnectionKind, MailProtocol, Provider};
 use rusqlite::ToSql;
-use rusqlite::types::{FromSql, FromSqlError, FromSqlResult, ToSqlOutput, Type, ValueRef};
+use rusqlite::types::{Assign, FromSql, FromSqlError, FromSqlResult, Type, ValueRef};
 use serde::de::DeserializeOwned;
 
 /// Account and calendar enums are stored as their stable names. An unknown
@@ -55,8 +55,8 @@ macro_rules! stored_name_column {
         }
 
         impl ToSql for $type {
-            fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-                Ok(ToSqlOutput::from(self.as_str()))
+            fn to_sql(&self, assign: Assign) -> rusqlite::Result<()> {
+                self.as_str().to_sql(assign)
             }
         }
     };

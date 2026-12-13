@@ -4,7 +4,7 @@
 use crate::error::Result;
 use crate::models::{KeepOnServer, roles};
 use crate::pop3::Expire;
-use rusqlite::types::{FromSql, FromSqlError, FromSqlResult, ToSqlOutput, ValueRef};
+use rusqlite::types::{Assign, FromSql, FromSqlError, FromSqlResult, ValueRef};
 use rusqlite::{Connection, OptionalExtension, ToSql, params};
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
@@ -190,8 +190,8 @@ impl FromSql for UidlState {
 }
 
 impl ToSql for UidlState {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        Ok(ToSqlOutput::from(self.as_str()))
+    fn to_sql(&self, assign: Assign) -> rusqlite::Result<()> {
+        self.as_str().to_sql(assign)
     }
 }
 

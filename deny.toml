@@ -11,16 +11,7 @@ yanked = "deny"
 unmaintained = "workspace"
 # Maintenance notice only, not a vulnerability: chrono is used for dates
 # throughout; mirrors the ignore of the RustSec job in quality.yml.
-ignore = [
-    "RUSTSEC-2026-0543",
-    # SQLite before 3.54 can return stale memory when it opens a database
-    # together with a crafted -wal file of a different page size. rusqlite's
-    # libsqlite3-sys pins sqlcipher-src =419.0.6 (SQLite 3.53.4), so this
-    # cannot be updated here yet. The databases live in the owner-only data
-    # directory and are encrypted; revisit once rusqlite moves to
-    # sqlcipher-src 420.
-    "RUSTSEC-2026-0502",
-]
+ignore = ["RUSTSEC-2026-0543"]
 
 [sources]
 unknown-registry = "deny"

@@ -1,5 +1,9 @@
 use std::path::PathBuf;
 
+/// Data directories handed out by [`Paths::for_tests`].
+static TEST_PROFILES: std::sync::Mutex<std::collections::BTreeSet<PathBuf>> =
+    std::sync::Mutex::new(std::collections::BTreeSet::new());
+
 #[derive(Debug, Clone)]
 pub struct Paths {
     /// Durable application state. Databases, raw mail, drafts, queues, and
@@ -39,8 +43,24 @@ impl Paths {
         }
     }
 
+    /// Paths of a throwaway profile. Registering it keeps the secrets of a
+    /// [`SystemCredentialStore`](crate::accounts::credentials::SystemCredentialStore)
+    /// for this profile in memory: a test must never reach the operating
+    /// system's keychain.
     pub fn for_tests(root: &std::path::Path) -> Self {
+        TEST_PROFILES
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(root.to_path_buf());
         Self::new(root.to_path_buf(), root.join("cache"))
+    }
+
+    /// Whether these are the paths of a [`Paths::for_tests`] profile.
+    pub(crate) fn is_test_profile(&self) -> bool {
+        TEST_PROFILES
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .contains(&self.data_dir)
     }
 
     pub fn db_file(&self) -> PathBuf {
