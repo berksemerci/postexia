@@ -204,7 +204,7 @@ jobs:
             --rounds 3 \
             --idle-seconds 3
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: postexia-linux-${{ matrix.arch }}
           path: |
@@ -290,7 +290,7 @@ jobs:
           ./scripts/build-rpm.sh
           rpm -qip target/rpm/postexia.rpm
           rpm -qlp target/rpm/postexia.rpm
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: postexia-rpm-${{ matrix.arch }}
           path: target/rpm/postexia.rpm
@@ -348,7 +348,7 @@ jobs:
             2>&1 | tee target/rpm-test/transaction.log
       - name: Preserve RPM runtime diagnostics
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rpm-test-${{ matrix.distro.id }}-${{ matrix.arch }}
           path: target/rpm-test
@@ -412,7 +412,7 @@ jobs:
             exit 1
           fi
           flatpak uninstall --user --noninteractive -y io.github.berksemerci.Postexia
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: postexia-flatpak-${{ matrix.arch }}
           path: target/flatpak/postexia.flatpak
@@ -561,13 +561,13 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-msix.ps1 -Package "target/msix/postexia-$env:ARCH.msix"
           if ($LASTEXITCODE -ne 0) { throw "Store package test failed" }
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: msix-${{ matrix.arch }}
           path: target/msix/postexia-${{ matrix.arch }}.msix
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: postexia-windows-${{ matrix.arch }}
           path: |
@@ -623,7 +623,7 @@ jobs:
           PY
           exit 1
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: postexia-macos-${{ matrix.architecture }}
           path: |
