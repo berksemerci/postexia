@@ -1415,13 +1415,8 @@ async fn perform(
     Ok(Output::Status(status))
 }
 async fn read_bounded(path: &Path, limit: usize) -> Result<Vec<u8>> {
-    use tokio::io::AsyncReadExt;
-    let file = tokio::fs::File::open(path)
-        .await
-        .map_err(|e| e.to_string())?;
-    let mut data = Vec::new();
-    file.take(limit as u64 + 1)
-        .read_to_end(&mut data)
+    // Decrypts when the file is one the app keeps encrypted.
+    let data = crate::file_crypt::read_prefix(path, limit + 1)
         .await
         .map_err(|e| e.to_string())?;
     if data.len() > limit {

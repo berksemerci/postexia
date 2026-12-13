@@ -3461,7 +3461,7 @@ async fn build_draft_message(
                 "attachment {filename}: refusing file outside the staging area"
             )));
         }
-        let attachment_size = tokio::fs::metadata(&canonical).await?.len();
+        let attachment_size = crate::file_crypt::plain_len_async(&canonical).await?;
         estimated_size = estimated_size
             .saturating_add((attachment_size.saturating_add(2) / 3).saturating_mul(4))
             .saturating_add(2048);

@@ -1757,6 +1757,14 @@ fn spawn_startup_load(
                 }
             }
         }
+        // The warm-start cache is encrypted: have its key before reading it.
+        {
+            let (paths, credentials) = (paths.clone(), credentials.clone());
+            let _ = tokio::task::spawn_blocking(move || {
+                postexia_core::file_crypt::register_from_credentials(&paths, &credentials);
+            })
+            .await;
+        }
         // Rows saved in the other grouping would be replaced at once.
         let grouping = postexia_core::startup_presentation(&paths, &credentials).grouping;
         let warm = load_warm_start_snapshot(&paths.warm_start_file())

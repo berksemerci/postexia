@@ -26,13 +26,11 @@ pub(crate) fn can_shrink(mime_type: &str, width: u32, height: u32) -> bool {
 
 /// Whether the file at `path` is a JPEG photo that would shrink. Reads only its header.
 pub(crate) fn can_shrink_file(path: &Path) -> bool {
-    let Ok(file) = std::fs::File::open(path) else {
+    // Staged files are kept encrypted: read them decrypted.
+    let Ok(file) = postexia_core::file_crypt::open_reader(path) else {
         return false;
     };
-    if file
-        .metadata()
-        .is_ok_and(|metadata| metadata.len() > MAX_FILE_BYTES)
-    {
+    if postexia_core::file_crypt::plain_len(path).is_ok_and(|length| length > MAX_FILE_BYTES) {
         return false;
     }
     let mut decoder = jpeg_decoder::Decoder::new(std::io::BufReader::new(file));
@@ -124,10 +122,10 @@ fn read_scaled(
 /// returned path is dropped, with that file's size.
 pub(crate) fn shrink_file(path: &Path, directory: &Path) -> Option<(tempfile::TempPath, u64)> {
     use std::io::Write;
-    if std::fs::metadata(path).ok()?.len() > MAX_FILE_BYTES {
+    if postexia_core::file_crypt::plain_len(path).ok()? > MAX_FILE_BYTES {
         return None;
     }
-    let shrunk = shrink(&std::fs::read(path).ok()?)?;
+    let shrunk = shrink(&postexia_core::file_crypt::read_plain(path).ok()?)?;
     let mut file = tempfile::Builder::new()
         .prefix("shrunk-photo-")
         .suffix(".jpg")

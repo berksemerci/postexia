@@ -9,6 +9,25 @@ pub(crate) async fn read(
     max_bytes: usize,
     context: &'static str,
 ) -> Result<Vec<u8>> {
+    if crate::file_crypt::is_protected(path.as_ref()) {
+        let path = path.as_ref().to_path_buf();
+        return blocking(context, move || {
+            use std::io::Read;
+            let mut bytes = Vec::new();
+            crate::file_crypt::open_reader(&path)?
+                .take(max_bytes as u64 + 1)
+                .read_to_end(&mut bytes)?;
+            Ok(bytes)
+        })
+        .await
+        .and_then(|bytes| {
+            if bytes.len() > max_bytes {
+                Err(too_large(context, max_bytes))
+            } else {
+                Ok(bytes)
+            }
+        });
+    }
     let mut file = tokio::fs::File::open(path.as_ref())
         .await
         .map_err(|error| CoreError::Other(format!("{context}: {error}")))?;
@@ -41,6 +60,17 @@ pub(crate) async fn copy(
     max_bytes: usize,
     context: &'static str,
 ) -> Result<usize> {
+    if crate::file_crypt::is_protected(source.as_ref())
+        || crate::file_crypt::is_protected(destination.as_ref())
+    {
+        let source = source.as_ref().to_path_buf();
+        let destination = destination.as_ref().to_path_buf();
+        return blocking(context, move || {
+            copy_protected(&source, &destination, max_bytes)
+        })
+        .await
+        .and_then(|copied| copied.ok_or_else(|| too_large(context, max_bytes)));
+    }
     let mut source = tokio::fs::File::open(source.as_ref())
         .await
         .map_err(|error| CoreError::Other(format!("{context}: {error}")))?;
@@ -89,6 +119,53 @@ pub(crate) async fn copy(
     if result.is_err() {
         drop(destination);
         let _ = tokio::fs::remove_file(destination_path).await;
+    }
+    result
+}
+
+/// Run blocking file work off the async runtime, with the context in errors.
+async fn blocking<T: Send + 'static>(
+    context: &'static str,
+    work: impl FnOnce() -> std::io::Result<T> + Send + 'static,
+) -> Result<T> {
+    tokio::task::spawn_blocking(work)
+        .await
+        .map_err(|error| CoreError::Other(format!("{context}: {error}")))?
+        .map_err(|error| CoreError::Other(format!("{context}: {error}")))
+}
+
+/// [`copy`] when either end is a protected file: the source is decrypted and
+/// the destination encrypted as each requires. `None` if over the limit.
+fn copy_protected(
+    source: &Path,
+    destination: &Path,
+    max_bytes: usize,
+) -> std::io::Result<Option<usize>> {
+    use std::io::{Read, Write};
+    let mut source = crate::file_crypt::open_reader(source)?;
+    let file = std::fs::OpenOptions::new()
+        .create_new(true)
+        .write(true)
+        .open(destination)?;
+    let result = (|| {
+        let mut sink = crate::file_crypt::Sink::create(file, destination)?;
+        let mut written = 0usize;
+        let mut chunk = vec![0_u8; 64 * 1024];
+        loop {
+            let read = source.read(&mut chunk)?;
+            if read == 0 {
+                sink.finish()?.flush()?;
+                return Ok(Some(written));
+            }
+            if read > max_bytes.saturating_sub(written) {
+                return Ok(None);
+            }
+            sink.write_all(&chunk[..read])?;
+            written += read;
+        }
+    })();
+    if !matches!(result, Ok(Some(_))) {
+        let _ = std::fs::remove_file(destination);
     }
     result
 }
@@ -147,6 +224,17 @@ async fn write_replacing(
     context: &'static str,
     durable: bool,
 ) -> Result<()> {
+    // A protected file is written encrypted, whole, so the single rename
+    // below still publishes either all of it or none.
+    let sealed;
+    let bytes = match crate::file_crypt::write_key(path) {
+        Some(key) => {
+            sealed = crate::file_crypt::seal(&key, bytes)
+                .map_err(|error| CoreError::Other(format!("{context}: {error}")))?;
+            sealed.as_slice()
+        }
+        None => bytes,
+    };
     let parent = path
         .parent()
         .ok_or_else(|| CoreError::Other(format!("{context}: destination has no parent")))?;
@@ -284,6 +372,30 @@ pub(crate) async fn read_headers(
     max_bytes: usize,
     context: &'static str,
 ) -> Result<Vec<u8>> {
+    if crate::file_crypt::is_protected(path.as_ref()) {
+        // Decrypting streams, so only the first chunk or two are opened.
+        let path = path.as_ref().to_path_buf();
+        return blocking(context, move || {
+            use std::io::Read;
+            let mut reader = crate::file_crypt::open_reader(&path)?;
+            let mut bytes = Vec::with_capacity((16 * 1024).min(max_bytes));
+            let mut chunk = [0_u8; 16 * 1024];
+            while bytes.len() < max_bytes {
+                let capacity = (max_bytes - bytes.len()).min(chunk.len());
+                let read = reader.read(&mut chunk[..capacity])?;
+                if read == 0 {
+                    break;
+                }
+                bytes.extend_from_slice(&chunk[..read]);
+                if let Some(end) = header_end(&bytes) {
+                    bytes.truncate(end);
+                    break;
+                }
+            }
+            Ok(bytes)
+        })
+        .await;
+    }
     let mut file = tokio::fs::File::open(path.as_ref())
         .await
         .map_err(|error| CoreError::Other(format!("{context}: {error}")))?;

@@ -79,6 +79,11 @@ impl DataKey {
         out
     }
 
+    /// The raw key bytes, for deriving keys of other purposes from it.
+    pub(crate) fn expose(&self) -> &[u8; KEY_BYTES] {
+        &self.0
+    }
+
     /// `x'<hex>'`: SQLCipher's form for a raw key, which skips the passphrase
     /// key derivation.
     fn raw_key_literal(&self) -> Zeroizing<String> {

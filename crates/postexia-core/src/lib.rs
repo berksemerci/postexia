@@ -17,6 +17,7 @@ pub mod embed;
 pub mod error;
 mod event_reminders;
 pub mod events;
+pub mod file_crypt;
 mod file_io;
 pub mod files;
 pub mod googlecal;
@@ -1178,6 +1179,10 @@ impl Core {
         // Settle the database key (and encrypt databases of earlier versions)
         // before any database is opened.
         let storage = db::key::prepare_storage(&paths, credentials.clone()).await?;
+        // The same key protects the message files and caches; what an earlier
+        // run left in the scratch directory is plaintext and goes.
+        file_crypt::register(&paths, storage.key.as_deref());
+        file_crypt::clear_temp_dir(&paths);
         let mail_db_path = paths.db_file();
         tracing::info!(database = %mail_db_path.display(), "core startup: opening mail database");
         let db = Db::open_with_key(&mail_db_path, storage.key.clone()).map_err(|error| {
@@ -1252,6 +1257,24 @@ impl Core {
                 removed_mail_files,
                 "removed files of interrupted mail writes"
             );
+        }
+
+        // Files of earlier versions are rewritten encrypted in the background,
+        // well after startup and a file at a time, so the app stays responsive.
+        if core.storage.key.is_some() {
+            let paths = core.paths.clone();
+            tokio::spawn(async move {
+                tokio::time::sleep(std::time::Duration::from_secs(20)).await;
+                let report = tokio::task::spawn_blocking(move || {
+                    file_crypt::convert_plaintext(&paths, Some(std::time::Duration::from_millis(5)))
+                })
+                .await;
+                if let Ok(report) = report
+                    && report != file_crypt::Conversion::default()
+                {
+                    tracing::info!(?report, "stored files encrypted");
+                }
+            });
         }
 
         // Remove secrets that removed features left in the keychain. Done in
@@ -12787,7 +12810,7 @@ async fn stage_draft_attachment(
         .map_err(|e| CoreError::Other(format!("attachment {filename}: {e}")))?;
     if canon_src.starts_with(&root) && reusable_paths.contains(&canon_src) {
         // Already staged (e.g. re-saving a draft reloaded from the DB).
-        let size = tokio::fs::metadata(&canon_src).await?.len();
+        let size = crate::file_crypt::plain_len_async(&canon_src).await?;
         let size = usize::try_from(size).map_err(|_| {
             CoreError::Other(format!(
                 "attachment {filename} is too large for this platform"
@@ -15602,7 +15625,7 @@ mod draft_staging_tests {
             .unwrap();
         assert_ne!(first_staged, second_staged);
         assert!(!std::path::Path::new(&first_staged).exists());
-        assert_eq!(std::fs::read(second_staged).unwrap(), b"second");
+        assert_eq!(crate::file_crypt::read_plain(&second_staged).unwrap(), b"second");
     }
 
     async fn staged_path(core: &Core, draft_id: i64) -> String {
@@ -15690,7 +15713,7 @@ mod draft_staging_tests {
         assert_eq!((account_id, is_draft, first_left), (2, true, false));
         let second_staged = staged_path(&core, second).await;
         assert_ne!(second_staged, first_staged);
-        assert_eq!(std::fs::read(second_staged).unwrap(), b"notes");
+        assert_eq!(crate::file_crypt::read_plain(&second_staged).unwrap(), b"notes");
         assert!(!std::path::Path::new(&first_staged).exists());
     }
 

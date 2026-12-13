@@ -1022,7 +1022,7 @@ async fn a_missing_original_is_downloaded_again_while_the_server_has_it() {
         .await
         .unwrap();
     assert_ne!(restored, path);
-    let raw = tokio::fs::read(&restored).await.unwrap();
+    let raw = crate::file_crypt::read_plain(&restored).unwrap();
     assert!(String::from_utf8(raw).unwrap().contains("Subject: Keep"));
 
     tokio::fs::remove_file(&restored).await.unwrap();
