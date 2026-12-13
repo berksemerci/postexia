@@ -79,8 +79,9 @@ impl DataKey {
         out
     }
 
-    /// The raw key bytes, for wrapping them with a startup password.
-    pub(super) fn expose(&self) -> &[u8; KEY_BYTES] {
+    /// The raw key bytes, for wrapping them with a startup password and for
+    /// deriving keys of other purposes from it.
+    pub(crate) fn expose(&self) -> &[u8; KEY_BYTES] {
         &self.0
     }
 

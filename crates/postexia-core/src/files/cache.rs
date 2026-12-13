@@ -31,10 +31,12 @@ pub async fn content(
     let lookup = node.id.clone();
     let expected_key = key.clone();
     let recorded=core.files_db.read(move|c|Ok(c.query_row("SELECT byte_size FROM content_cache WHERE space_id=?1 AND remote_id=?2 AND relative_path=?3",params![space,lookup,expected_key],|r|r.get::<_,i64>(0)).optional()?)).await?;
+    // The recorded size is that of the contents, which an encrypted file
+    // does not have on disk.
     if !validator.is_empty()
-        && tokio::fs::metadata(&path)
+        && crate::file_crypt::plain_len_async(&path)
             .await
-            .is_ok_and(|m| recorded == Some(m.len() as i64))
+            .is_ok_and(|length| recorded == Some(length as i64))
     {
         let remote = node.id.clone();
         core.files_db
@@ -65,7 +67,7 @@ pub async fn content(
         FileClient::Jmap(c) => c.download_to(node, &path).await?,
         FileClient::Dav(c) => c.download_to(node, &path).await?,
     }
-    let size = tokio::fs::metadata(&path).await?.len() as i64;
+    let size = crate::file_crypt::plain_len_async(&path).await? as i64;
     let remote = node.id.clone();
     let validator = validator.to_owned();
     core.files_db.write(move |c|{c.execute("INSERT INTO content_cache(space_id,remote_id,validator,relative_path,byte_size,accessed_at) VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(space_id,remote_id) DO UPDATE SET validator=excluded.validator,relative_path=excluded.relative_path,byte_size=excluded.byte_size,accessed_at=excluded.accessed_at",params![space,remote,validator,key,size,chrono::Utc::now().timestamp_millis()])?;Ok(())}).await?;

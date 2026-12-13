@@ -460,7 +460,10 @@ async fn stalwart_durable_sync_and_offline_queue() {
     let cached = files::cache::content(&core, 1, space, &node, Some(&client), false)
         .await
         .unwrap();
-    assert_eq!(std::fs::read(&cached).unwrap(), b"durable queue");
+    assert_eq!(
+        postexia_core::file_crypt::read_plain(&cached).unwrap(),
+        b"durable queue"
+    );
     assert_eq!(
         files::cache::content(&core, 1, space, &node, None, true)
             .await
@@ -564,7 +567,7 @@ async fn check_server_attachment_search(
     assert!(page.files[0].date < 1_000_000_000_000);
     let path = core.attachment_file_content(&page.files[0]).await.unwrap();
     assert!(
-        String::from_utf8(std::fs::read(path).unwrap())
+        String::from_utf8(postexia_core::file_crypt::read_plain(&path).unwrap())
             .unwrap()
             .contains("quasarmetadata")
     );

@@ -495,6 +495,10 @@ impl Core {
     ) -> Result<SharedLink> {
         let name = name.trim();
         crate::files::validate_name(name)?;
+        // Uploads read the file again from where they stopped, which an
+        // encrypted file cannot do: share a plaintext copy for the upload.
+        let plain = crate::file_crypt::plain_copy(&self.paths, path).await?;
+        let path = plain.as_deref().unwrap_or(path);
         let size = tokio::fs::metadata(path).await?.len();
         if size > MAX_LINKED_FILE_BYTES {
             return Err(err("Files of up to 5 GB go by link."));

@@ -351,7 +351,8 @@ impl crate::Core {
             .suffix(".eml")
             .tempfile_in(&directory)?
             .into_temp_path();
-        tokio::fs::write(&path, &raw).await?;
+        // Stored encrypted: the composer copies it into its staging area.
+        crate::file_io::write_atomic(&path, &raw, "message to forward").await?;
         crate::file_io::restrict_permissions(&directory, &[&*path])?;
         Ok(path)
     }

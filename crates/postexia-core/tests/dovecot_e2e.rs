@@ -375,7 +375,11 @@ async fn full_sync_triage_and_search() {
         .get_attachment(attachment_id)
         .await
         .expect("extract attachment");
-    let content = std::fs::read_to_string(&path).expect("read extracted file");
+    let content = String::from_utf8(
+        postexia_core::file_crypt::read_plain(std::path::Path::new(&path))
+            .expect("read extracted file"),
+    )
+    .unwrap();
     assert_eq!(
         content, "MOCKUP NOTES - review by Friday",
         "attachment content"

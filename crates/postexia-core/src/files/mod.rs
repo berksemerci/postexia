@@ -345,6 +345,9 @@ pub enum FileClient {
 /// source; a file growing during upload cannot exceed the advertised boundary.
 pub(crate) async fn upload_body(path: &Path, limit: usize) -> Result<(reqwest::Body, u64)> {
     use tokio::io::AsyncReadExt;
+    if crate::file_crypt::is_protected(path) {
+        return protected_upload_body(path, limit).await;
+    }
     let file = tokio::fs::File::open(path).await?;
     let metadata = file.metadata().await?;
     if !metadata.is_file() || metadata.len() > limit as u64 {
@@ -379,6 +382,55 @@ pub(crate) async fn upload_body(path: &Path, limit: usize) -> Result<(reqwest::B
     Ok((reqwest::Body::wrap_stream(stream), length))
 }
 
+/// [`upload_body`] for a file the app keeps encrypted: it is decrypted a
+/// chunk at a time as the body is sent, so nothing is buffered whole and no
+/// plaintext copy is written.
+async fn protected_upload_body(path: &Path, limit: usize) -> Result<(reqwest::Body, u64)> {
+    use std::io::Read;
+    let owned = path.to_path_buf();
+    let (reader, length) = tokio::task::spawn_blocking(move || -> Result<_> {
+        let metadata = std::fs::metadata(&owned)?;
+        let length = crate::file_crypt::plain_len(&owned)?;
+        if !metadata.is_file() || length > limit as u64 {
+            return Err(err(
+                "Select a regular file within the storage upload limit.",
+            ));
+        }
+        Ok((crate::file_crypt::open_reader(&owned)?.take(length), length))
+    })
+    .await
+    .map_err(|e| err(e.to_string()))??;
+    let progress = progress::begin(1, length);
+    let stream = futures::stream::try_unfold((reader, 0_u64), move |(mut reader, read)| {
+        let progress = progress.clone();
+        async move {
+            if read == length {
+                return Ok::<_, std::io::Error>(None);
+            }
+            let (reader, chunk) = tokio::task::spawn_blocking(move || {
+                let mut chunk = vec![0_u8; 64 * 1024];
+                let count = reader.read(&mut chunk)?;
+                chunk.truncate(count);
+                Ok::<_, std::io::Error>((reader, chunk))
+            })
+            .await
+            .map_err(std::io::Error::other)??;
+            if chunk.is_empty() {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::UnexpectedEof,
+                    "Upload file changed while reading",
+                ));
+            }
+            if let Some(p) = &progress {
+                p.advance(chunk.len() as u64);
+            }
+            let read = read + chunk.len() as u64;
+            Ok(Some((chunk, (reader, read))))
+        }
+    });
+    Ok((reqwest::Body::wrap_stream(stream), length))
+}
+
 pub(crate) async fn save_response(
     destination: &Path,
     mut response: reqwest::Response,
@@ -395,7 +447,18 @@ pub(crate) async fn save_response(
             .parent()
             .ok_or_else(|| err("Invalid destination."))?,
     )?;
-    let mut file = tokio::fs::File::from_std(temp.reopen()?);
+    // Files the app keeps encrypted are encrypted as they arrive, so no
+    // plaintext copy is ever on disk.
+    let mut sealed = None;
+    let mut plain = None;
+    if crate::file_crypt::is_protected(destination) {
+        sealed = Some(crate::file_crypt::Sink::create(
+            temp.reopen()?,
+            destination,
+        )?);
+    } else {
+        plain = Some(tokio::fs::File::from_std(temp.reopen()?));
+    }
     let progress = progress::begin(2, response.content_length().unwrap_or(0));
     let mut total = 0usize;
     while let Some(chunk) = response
@@ -406,53 +469,66 @@ pub(crate) async fn save_response(
         if chunk.len() > MAX_TRANSFER.saturating_sub(total) {
             return Err(err("File exceeds the download limit."));
         }
-        file.write_all(&chunk).await?;
+        if let Some(sealed) = &mut sealed {
+            std::io::Write::write_all(sealed, &chunk)?;
+        } else if let Some(file) = &mut plain {
+            file.write_all(&chunk).await?;
+        }
         if let Some(p) = &progress {
             p.advance(chunk.len() as u64);
         }
         total += chunk.len();
     }
-    file.sync_all().await?;
-    drop(file);
+    if let Some(sealed) = sealed {
+        sealed.finish()?.sync_all()?;
+    }
+    if let Some(file) = plain {
+        file.sync_all().await?;
+    }
     persist_new(temp, destination)
 }
 /// Attachment downloads use the existing single-flight cache, then copy via a
 /// sibling temporary file so cancellation cannot leave a partial destination.
 pub async fn save_cached_file(source: &Path, destination: &Path) -> Result<()> {
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
     let metadata = tokio::fs::metadata(source).await?;
     if !metadata.is_file() {
         return Err(err("Select a regular file."));
     }
-    let progress = progress::begin(3, metadata.len());
-    let mut source = tokio::fs::File::open(source)
-        .await?
-        .take(MAX_TRANSFER as u64 + 1);
     let temp = tempfile::NamedTempFile::new_in(
         destination
             .parent()
             .ok_or_else(|| err("Invalid destination."))?,
     )?;
-    let mut file = tokio::fs::File::from_std(temp.reopen()?);
-    let mut count = 0;
-    let mut buffer = vec![0; 64 * 1024];
-    loop {
-        let read = source.read(&mut buffer).await?;
-        if read == 0 {
-            break;
+    let (source, destination_path) = (source.to_path_buf(), destination.to_path_buf());
+    // The source may be encrypted (an attachment or staged file) and the
+    // destination may be too (a staged copy); a file saved to a place the user
+    // chose is plaintext. Both are decided by where the paths are.
+    let temp = tokio::task::spawn_blocking(move || -> Result<tempfile::NamedTempFile> {
+        use std::io::{Read, Write};
+        let progress = progress::begin(3, crate::file_crypt::plain_len(&source)?);
+        let mut source = crate::file_crypt::open_reader(&source)?.take(MAX_TRANSFER as u64 + 1);
+        let mut sink = crate::file_crypt::Sink::create(temp.reopen()?, &destination_path)?;
+        let mut count = 0u64;
+        let mut buffer = vec![0; 64 * 1024];
+        loop {
+            let read = source.read(&mut buffer)?;
+            if read == 0 {
+                break;
+            }
+            sink.write_all(&buffer[..read])?;
+            count += read as u64;
+            if let Some(p) = &progress {
+                p.advance(read as u64);
+            }
         }
-        file.write_all(&buffer[..read]).await?;
-        count += read as u64;
-        if let Some(p) = &progress {
-            p.advance(read as u64);
+        if count > MAX_TRANSFER as u64 {
+            return Err(err("File exceeds the download limit."));
         }
-    }
-    if count > MAX_TRANSFER as u64 {
-        return Err(err("File exceeds the download limit."));
-    }
-    file.flush().await?;
-    file.sync_all().await?;
-    drop(file);
+        sink.finish()?.sync_all()?;
+        Ok(temp)
+    })
+    .await
+    .map_err(|e| err(e.to_string()))??;
     persist_new(temp, destination)
 }
 

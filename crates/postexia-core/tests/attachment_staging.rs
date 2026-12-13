@@ -101,7 +101,10 @@ async fn save_draft_stages_external_file_into_app_dir() {
         "stored path {stored_canon:?} must live under staging root {staging_root:?}"
     );
     assert_ne!(stored_canon, std::fs::canonicalize(&secret).unwrap());
-    assert_eq!(std::fs::read(&stored_canon).unwrap(), b"top secret bytes");
+    assert_eq!(
+        postexia_core::file_crypt::read_plain(&stored_canon).unwrap(),
+        b"top secret bytes"
+    );
 }
 
 #[tokio::test]

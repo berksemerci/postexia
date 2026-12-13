@@ -33,7 +33,6 @@ use std::{
     rc::Rc,
     sync::{Arc, Mutex},
 };
-use tokio::io::AsyncReadExt;
 
 // Version 4 keys account mailboxes by id instead of display name. Version 5
 // stores the provider and mail protocol names of the current account model.
@@ -502,15 +501,19 @@ impl WarmStartCacheWriter {
 }
 
 pub(crate) async fn load_warm_start_snapshot(path: &Path) -> Option<WarmStartSnapshot> {
-    let file = tokio::fs::File::open(path).await.ok()?;
-    let mut bytes = Vec::with_capacity(MAX_WARM_START_BYTES as usize);
-    if file
-        .take(MAX_WARM_START_BYTES + 1)
-        .read_to_end(&mut bytes)
-        .await
-        .is_err()
-        || bytes.len() as u64 > MAX_WARM_START_BYTES
-    {
+    // The file is encrypted with the profile's key. One that cannot be read
+    // (no key, damaged) is only a missed first-frame cache: drop it.
+    let bytes =
+        match postexia_core::file_crypt::read_prefix(path, MAX_WARM_START_BYTES as usize + 1).await
+        {
+            Ok(bytes) => bytes,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return None,
+            Err(_) => {
+                let _ = clear_warm_start_snapshot(path).await;
+                return None;
+            }
+        };
+    if bytes.len() as u64 > MAX_WARM_START_BYTES {
         let _ = clear_warm_start_snapshot(path).await;
         return None;
     }
@@ -538,26 +541,19 @@ async fn write_warm_start_snapshot(
     tokio::fs::create_dir_all(parent)
         .await
         .map_err(|error| error.to_string())?;
-    let temporary = path.with_extension(format!("json.{}.tmp", std::process::id()));
-    tokio::fs::write(&temporary, bytes)
+    // Encrypted with the profile's key (when there is one) and published with
+    // one rename.
+    postexia_core::file_crypt::write_atomic(path, &bytes)
         .await
         .map_err(|error| error.to_string())?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        tokio::fs::set_permissions(&temporary, std::fs::Permissions::from_mode(0o600))
+        tokio::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))
             .await
             .map_err(|error| error.to_string())?;
     }
-    #[cfg(windows)]
-    if tokio::fs::try_exists(path).await.unwrap_or(false) {
-        tokio::fs::remove_file(path)
-            .await
-            .map_err(|error| error.to_string())?;
-    }
-    tokio::fs::rename(&temporary, path)
-        .await
-        .map_err(|error| error.to_string())
+    Ok(())
 }
 
 async fn clear_warm_start_snapshot(path: &Path) -> Result<(), String> {

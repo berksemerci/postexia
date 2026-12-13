@@ -526,7 +526,7 @@ async fn forwarded_messages_attach_as_they_arrived_without_their_bcc() {
         })
         .await
         .unwrap();
-    let original = std::fs::read(&raw_path).unwrap();
+    let original = crate::file_crypt::read_plain(&raw_path).unwrap();
     let mut with_bcc = b"Bcc: secret@example.org,\r\n  other@example.org\r\n".to_vec();
     with_bcc.extend_from_slice(&original);
     std::fs::write(&raw_path, &with_bcc).unwrap();
@@ -578,7 +578,7 @@ async fn forwarded_messages_attach_as_they_arrived_without_their_bcc() {
     let path = file.unwrap();
     assert!(path.starts_with(accounts.core.paths.temp_dir()));
     assert_eq!(
-        std::fs::read(&path).unwrap(),
+        crate::file_crypt::read_plain(&path).unwrap(),
         original,
         "the message as it arrived, without its Bcc field"
     );
@@ -607,7 +607,7 @@ async fn a_message_shows_its_original_with_every_header_field() {
         .await
         .unwrap();
     let mut original = b"Bcc: secret@example.org\r\n".to_vec();
-    original.extend_from_slice(&std::fs::read(&raw_path).unwrap());
+    original.extend_from_slice(&crate::file_crypt::read_plain(&raw_path).unwrap());
     std::fs::write(&raw_path, &original).unwrap();
 
     assert_eq!(

@@ -1404,9 +1404,7 @@ impl Composers {
             .iter()
             .map(|attachment| {
                 let path = PathBuf::from(&attachment.file_path);
-                let size = std::fs::metadata(&path)
-                    .map(|metadata| metadata.len())
-                    .unwrap_or_default();
+                let size = postexia_core::file_crypt::plain_len(&path).unwrap_or_default();
                 ComposeFile {
                     shrinkable: crate::photo_shrink::can_shrink_file(&path),
                     path,
@@ -3926,9 +3924,8 @@ impl ComposeSession {
                     .unwrap_or_else(|| "attachment".into());
                 fetched.push(match core.attachment_path(attachment.id).await {
                     Ok(path) => {
-                        let size = tokio::fs::metadata(&path)
+                        let size = postexia_core::file_crypt::plain_len_async(&path)
                             .await
-                            .map(|metadata| metadata.len())
                             .unwrap_or_default();
                         Ok((PathBuf::from(path), name, size))
                     }

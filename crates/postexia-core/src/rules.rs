@@ -917,7 +917,8 @@ pub(crate) fn inbox_matches(conn: &Connection, rule: &MailRule) -> Result<InboxM
 fn header_block(path: &str) -> Option<Vec<u8>> {
     use std::io::Read;
     let mut start = Vec::new();
-    std::fs::File::open(path)
+    // Decrypts when the message is stored encrypted.
+    crate::file_crypt::open_reader(std::path::Path::new(path))
         .ok()?
         .take(256 * 1024)
         .read_to_end(&mut start)
