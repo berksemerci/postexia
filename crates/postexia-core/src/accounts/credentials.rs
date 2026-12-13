@@ -62,6 +62,10 @@ pub enum Slot {
     /// The password of an account's SMTP server, when it signs in with its
     /// own username (#252).
     SmtpPassword,
+    /// The key of the encrypted local databases, filed under
+    /// `db::key::KEY_ACCOUNT_ID` (not account 0, whose secrets are removed
+    /// wholesale) so that only the wipe that removes the databases takes it.
+    LocalDataKey,
     /// A secret an earlier version stored that no feature reads any more.
     /// Only ever used to delete it; see [`RETIRED_SECRETS`].
     Retired(&'static str),
@@ -82,6 +86,7 @@ impl Slot {
             Slot::OAuthClientSecret => "oauth_client_secret".into(),
             Slot::OAuthBundle => "oauth_bundle".into(),
             Slot::AiApiKey => "ai_api_key".into(),
+            Slot::LocalDataKey => "local_data_key".into(),
             Slot::AccountCaldavPassword => "caldav_password".into(),
             Slot::CaldavPassword(connection_id) => {
                 format!("caldav_password:{connection_id}").into()

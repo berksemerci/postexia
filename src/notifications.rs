@@ -1807,7 +1807,7 @@ mod tests {
         .unwrap();
         assert!(!reminders_want_checks(&core, true).await, "no calendar");
 
-        postexia_core::db::Db::open_calendar(&calendar_file)
+        postexia_core::db::Db::open_calendar_with_key(&calendar_file, core.data_key())
             .unwrap()
             .write(|conn| {
                 conn.execute(

@@ -945,7 +945,7 @@ mod tests {
         assert!(scheduled.iter().all(|(alert, _)| alert.sound));
         let kept = std::collections::HashSet::from([(first.id, 0, soon - 15 * minute)]);
         assert_eq!(
-            handed(&calendar_file).await,
+            handed(&core, &calendar_file).await,
             kept,
             "the one the system refused stays with the app"
         );
@@ -958,7 +958,7 @@ mod tests {
             ..FakeHost::new(Ok(()))
         };
         assert!(!hand_ahead(&core, &silent, &FakeWindow(true)).await);
-        assert_eq!(handed(&calendar_file).await, kept);
+        assert_eq!(handed(&core, &calendar_file).await, kept);
 
         // Reminders turned off: the system lets go of them all.
         let mut settings = core.get_settings().await.unwrap();
@@ -969,8 +969,11 @@ mod tests {
     }
 
     /// The reminders the calendar store keeps as handed to the system.
-    async fn handed(calendar_file: &std::path::Path) -> std::collections::HashSet<(i64, i64, i64)> {
-        postexia_core::db::Db::open_calendar(calendar_file)
+    async fn handed(
+        core: &Core,
+        calendar_file: &std::path::Path,
+    ) -> std::collections::HashSet<(i64, i64, i64)> {
+        postexia_core::db::Db::open_calendar_with_key(calendar_file, core.data_key())
             .unwrap()
             .read(|conn| postexia_core::db::repo::event_reminders::handed(conn))
             .await

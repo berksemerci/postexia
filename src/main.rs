@@ -1758,7 +1758,7 @@ fn spawn_startup_load(
             }
         }
         // Rows saved in the other grouping would be replaced at once.
-        let grouping = postexia_core::startup_presentation(&paths).grouping;
+        let grouping = postexia_core::startup_presentation(&paths, &credentials).grouping;
         let warm = load_warm_start_snapshot(&paths.warm_start_file())
             .await
             .filter(|snapshot| snapshot.grouping == grouping);
@@ -1932,7 +1932,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
     // Read before the backend is selected: native frame attributes are fixed
     // when the window is created. This is the same zero-wait lookup used for
     // the rest of the first frame's presentation state.
-    let startup_presentation = postexia_core::startup_presentation(&platform.paths);
+    let startup_presentation = postexia_core::startup_presentation(&platform.paths, &platform.credentials);
     let window_frame = startup_presentation.window_frame.as_deref().map_or_else(
         window_chrome::WindowFrame::default,
         window_chrome::WindowFrame::parse,

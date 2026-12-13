@@ -282,8 +282,19 @@ pub use crate::network::{AccountNetwork, NetworkCheck, NetworkSettings, ProxyPas
 ///
 /// This is a best-effort presentation bootstrap. Normal core startup remains
 /// authoritative for loading and validating the complete settings model.
-pub fn startup_presentation(paths: &Paths) -> models::StartupPresentation {
-    db::startup_presentation(&paths.db_file())
+///
+/// An encrypted database needs its key from the credential store; it is read
+/// only then, and a failure just yields the defaults.
+pub fn startup_presentation(
+    paths: &Paths,
+    credentials: &CredentialStoreHandle,
+) -> models::StartupPresentation {
+    let file = paths.db_file();
+    let key = match db::key::file_state(&file) {
+        Ok(db::key::FileState::Encrypted) => db::key::load(credentials.as_ref()).ok().flatten(),
+        _ => None,
+    };
+    db::startup_presentation(&file, key.as_ref())
 }
 
 fn normalize_account_email(value: &str) -> Option<String> {
@@ -1069,6 +1080,8 @@ pub struct Core {
     /// Whether downloading ahead of time waits on a metered connection
     /// (#253).
     metered: Arc<net::metered::Metered>,
+    /// The key of the encrypted databases and whether they are encrypted.
+    storage: db::key::StorageKey,
     /// Set once the startup has started the account workers.
     accounts_started: Arc<tokio::sync::watch::Sender<bool>>,
     /// When each account's last complete sync before this start began: mail
@@ -1089,6 +1102,17 @@ type ServerFound = std::collections::VecDeque<(String, Vec<i64>)>;
 const SERVER_FOUND_SEARCHES: usize = 8;
 
 impl Core {
+    /// Whether the local databases are encrypted, or why they are not.
+    pub fn data_encryption(&self) -> &db::key::DataEncryption {
+        &self.storage.encryption
+    }
+
+    /// The key the local databases are opened with, for hosts and tests that
+    /// open one of them next to the core.
+    pub fn data_key(&self) -> Option<Arc<db::key::DataKey>> {
+        self.storage.key.clone()
+    }
+
     #[cfg(desktop)]
     pub async fn start(paths: Paths) -> Result<Core> {
         let credentials = Arc::new(credentials::SystemCredentialStore::for_profile(&paths));
@@ -1151,17 +1175,21 @@ impl Core {
                 paths.cache_dir.display()
             ))
         })?;
+        // Settle the database key (and encrypt databases of earlier versions)
+        // before any database is opened.
+        let storage = db::key::prepare_storage(&paths, credentials.clone()).await?;
         let mail_db_path = paths.db_file();
         tracing::info!(database = %mail_db_path.display(), "core startup: opening mail database");
-        let db = Db::open(&mail_db_path).map_err(|error| {
+        let db = Db::open_with_key(&mail_db_path, storage.key.clone()).map_err(|error| {
             CoreError::Other(format!(
                 "opening mail database {}: {error}",
                 mail_db_path.display()
             ))
         })?;
         // Product databases are opened by their first operation, not by Core construction.
-        let calendar_db = Db::deferred_calendar(paths.calendar_db_file());
-        let files_db = Db::deferred_files(paths.files_db_file());
+        let calendar_db =
+            Db::deferred_calendar_with_key(paths.calendar_db_file(), storage.key.clone());
+        let files_db = Db::deferred_files_with_key(paths.files_db_file(), storage.key.clone());
         let bus = EventBus::new();
         // Read before any account worker starts, as each records how far it
         // caught up.
@@ -1170,6 +1198,7 @@ impl Core {
             db,
             calendar_db,
             files_db,
+            storage,
             file_work_lock: Arc::new(tokio::sync::Mutex::new(())),
             bus,
             paths: Arc::new(paths),
@@ -15126,7 +15155,15 @@ mod startup_connection_tests {
         .unwrap();
         db.release_idle_connections().await.unwrap();
         drop(db);
-        let core = Core::start_mail_ui(paths).await.unwrap();
+        // A store that holds no secrets keeps the background removal of retired
+        // keychain entries from writing its completion marker while this
+        // looks at which connections are open.
+        let core = Core::start_mail_ui_with_credentials(
+            paths,
+            Arc::new(credentials::UnavailableCredentialStore),
+        )
+        .await
+        .unwrap();
 
         assert!(
             core.db

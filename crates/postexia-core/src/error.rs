@@ -42,6 +42,10 @@ pub enum CoreError {
     NeedsReauth,
     #[error("secure credential storage is unavailable: {0}")]
     CredentialStoreUnavailable(String),
+    /// The local databases are encrypted and the key that opens them is not
+    /// available (keychain locked or unreachable, or the key is gone).
+    #[error("local data is locked: {0}")]
+    LocalDataLocked(String),
     #[error("keyring error: {0}")]
     Keyring(String),
     #[error("mime error: {0}")]
@@ -93,6 +97,7 @@ impl CoreError {
             CoreError::Auth(_) => "auth",
             CoreError::NeedsReauth => "needs_reauth",
             CoreError::CredentialStoreUnavailable(_) => "credential_store_unavailable",
+            CoreError::LocalDataLocked(_) => "local_data_locked",
             CoreError::Keyring(_) => "keyring",
             CoreError::Mime(_) => "mime",
             CoreError::CalDav(_) => "caldav",

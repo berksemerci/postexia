@@ -5,6 +5,7 @@
 
 pub mod calendar_migrations;
 pub mod files_migrations;
+pub mod key;
 pub mod migrations;
 pub mod repo;
 pub mod snapshot;
@@ -16,9 +17,11 @@ use crate::{
         normalized_workspace_list_pane_width,
     },
 };
+use key::DataKey;
 use rusqlite::config::DbConfig;
 use rusqlite::{Connection, OpenFlags, OptionalExtension};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use tokio::sync::{mpsc, oneshot};
 
 type Job = Box<dyn FnOnce(Result<&mut Connection>) + Send + 'static>;
@@ -50,6 +53,7 @@ pub struct DbConnectionCacheUsage {
 struct LazyStore {
     path: PathBuf,
     kind: StoreKind,
+    key: Option<Arc<DataKey>>,
     opened: tokio::sync::OnceCell<Db>,
 }
 
@@ -93,10 +97,11 @@ fn spawn_conn_thread(
     path: std::path::PathBuf,
     name: &str,
     kind: StoreKind,
+    key: Option<Arc<DataKey>>,
     query_only: bool,
 ) -> Result<mpsc::Sender<Command>> {
     let (tx, mut rx) = mpsc::channel::<Command>(JOB_QUEUE_CAPACITY);
-    let conn = open_connection(&path, kind)?;
+    let conn = open_connection(&path, kind, key.as_deref())?;
     if query_only {
         configure_query_connection(&conn, kind)?;
     }
@@ -127,7 +132,7 @@ fn spawn_conn_thread(
                     Command::Run(job) => {
                         let result = (|| {
                             if connection.is_none() {
-                                let conn = open_connection(&path, kind)?;
+                                let conn = open_connection(&path, kind, key.as_deref())?;
                                 if query_only {
                                     configure_query_connection(&conn, kind)?;
                                 }
@@ -142,6 +147,20 @@ fn spawn_conn_thread(
         })
         .map_err(CoreError::Io)?;
     Ok(tx)
+}
+
+/// The database page size. SQLCipher answers `PRAGMA page_size` as text
+/// (under the name `cipher_page_size`), so read it as either kind of value.
+fn page_size(conn: &Connection) -> Result<i64> {
+    use rusqlite::types::Value;
+    match conn.pragma_query_value(None, "page_size", |row| row.get::<_, Value>(0))? {
+        Value::Integer(size) => Ok(size),
+        Value::Text(text) => text
+            .trim()
+            .parse()
+            .map_err(|_| CoreError::Other("unreadable database page size".into())),
+        _ => Err(CoreError::Other("unreadable database page size".into())),
+    }
 }
 
 fn sqlite_cache_usage(conn: &Connection) -> Result<SqliteCacheUsage> {
@@ -168,7 +187,7 @@ fn sqlite_cache_usage(conn: &Connection) -> Result<SqliteCacheUsage> {
     let cache_limit_kib = if cache_size < 0 {
         cache_size.saturating_neg()
     } else {
-        let page_size: i64 = conn.pragma_query_value(None, "page_size", |row| row.get(0))?;
+        let page_size = page_size(conn)?;
         cache_size.saturating_mul(page_size).saturating_add(1023) / 1024
     };
     Ok(SqliteCacheUsage {
@@ -178,8 +197,14 @@ fn sqlite_cache_usage(conn: &Connection) -> Result<SqliteCacheUsage> {
     })
 }
 
-fn open_connection(path: &Path, kind: StoreKind) -> Result<Connection> {
+/// Open a database connection with the application's profile. A `key` opens an
+/// encrypted database (and is applied before anything else touches the file);
+/// without one the file is read as plain SQLite.
+fn open_connection(path: &Path, kind: StoreKind, key: Option<&DataKey>) -> Result<Connection> {
     let conn = Connection::open(path)?;
+    if let Some(key) = key {
+        key::apply_key(&conn, key)?;
+    }
     conn.busy_timeout(std::time::Duration::from_secs(10))?;
     // Treat the database as data, never executable configuration. Defensive
     // mode blocks dangerous schema/file pragmas and an untrusted schema keeps
@@ -218,8 +243,11 @@ fn open_connection(path: &Path, kind: StoreKind) -> Result<Connection> {
 /// the complete settings blob. This deliberately performs one zero-wait,
 /// read-only query so presentation state can be applied before the window is
 /// shown without putting database startup or mailbox loading on that path.
-pub(crate) fn startup_presentation(path: &Path) -> StartupPresentation {
-    let Some(value) = startup_settings_value(path) else {
+///
+/// `key` is the database key when the file is encrypted; without one an
+/// encrypted file simply yields the defaults.
+pub(crate) fn startup_presentation(path: &Path, key: Option<&DataKey>) -> StartupPresentation {
+    let Some(value) = startup_settings_value(path, key) else {
         return StartupPresentation::default();
     };
     StartupPresentation {
@@ -250,8 +278,11 @@ pub(crate) fn startup_presentation(path: &Path) -> StartupPresentation {
     }
 }
 
-fn startup_settings_value(path: &Path) -> Option<serde_json::Value> {
+fn startup_settings_value(path: &Path, key: Option<&DataKey>) -> Option<serde_json::Value> {
     let conn = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY).ok()?;
+    if let Some(key) = key {
+        key::apply_key(&conn, key).ok()?;
+    }
     conn.busy_timeout(std::time::Duration::ZERO).ok()?;
     conn.set_db_config(DbConfig::SQLITE_DBCONFIG_DEFENSIVE, true)
         .ok()?;
@@ -323,6 +354,7 @@ pub(crate) fn reclaim_space(conn: &Connection) {
 fn prepare_store(
     path: &Path,
     kind: StoreKind,
+    key: Option<&DataKey>,
     store: &str,
     migrate: impl FnOnce(&mut Connection) -> Result<()>,
 ) -> Result<()> {
@@ -331,7 +363,7 @@ fn prepare_store(
     // scan only then, or after a schema change, never on every normal launch.
     let recovered_dirty_state =
         sqlite_sidecar(path, "-wal").exists() || sqlite_sidecar(path, "-journal").exists();
-    let mut conn = open_connection(path, kind)?;
+    let mut conn = open_connection(path, kind, key)?;
     let version_before: i64 = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
     if recovered_dirty_state {
         quick_check(&conn, store)?;
@@ -350,23 +382,30 @@ fn prepare_store(
 }
 
 impl Db {
-    fn deferred(path: PathBuf, kind: StoreKind) -> Self {
+    fn deferred(path: PathBuf, kind: StoreKind, key: Option<Arc<DataKey>>) -> Self {
         Self {
             write_tx: None,
             read_tx: None,
             lazy: Some(std::sync::Arc::new(LazyStore {
                 path,
                 kind,
+                key,
                 opened: tokio::sync::OnceCell::new(),
             })),
         }
     }
 
     pub fn deferred_calendar(path: PathBuf) -> Self {
-        Self::deferred(path, StoreKind::Calendar)
+        Self::deferred_calendar_with_key(path, None)
+    }
+    pub fn deferred_calendar_with_key(path: PathBuf, key: Option<Arc<DataKey>>) -> Self {
+        Self::deferred(path, StoreKind::Calendar, key)
     }
     pub fn deferred_files(path: PathBuf) -> Self {
-        Self::deferred(path, StoreKind::Files)
+        Self::deferred_files_with_key(path, None)
+    }
+    pub fn deferred_files_with_key(path: PathBuf, key: Option<Arc<DataKey>>) -> Self {
+        Self::deferred(path, StoreKind::Files, key)
     }
 
     pub fn is_open(&self) -> bool {
@@ -387,10 +426,11 @@ impl Db {
                         .get_or_try_init(|| async {
                             let path = initializing.path.clone();
                             let kind = initializing.kind;
+                            let key = initializing.key.clone();
                             tokio::task::spawn_blocking(move || match kind {
-                                StoreKind::Calendar => Self::open_calendar(&path),
-                                StoreKind::Files => Self::open_files(&path),
-                                StoreKind::Mail => Self::open(&path),
+                                StoreKind::Calendar => Self::open_calendar_with_key(&path, key),
+                                StoreKind::Files => Self::open_files_with_key(&path, key),
+                                StoreKind::Mail => Self::open_with_key(&path, key),
                             })
                             .await
                             .map_err(|error| CoreError::Other(error.to_string()))?
@@ -478,17 +518,29 @@ impl Db {
         Ok(usage)
     }
 
+    /// Open the mail store without encryption (tests and tools).
     pub fn open(path: &Path) -> Result<Self> {
+        Self::open_with_key(path, None)
+    }
+
+    /// Open the mail store; `key` opens (or creates) it encrypted.
+    pub fn open_with_key(path: &Path, key: Option<Arc<DataKey>>) -> Result<Self> {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
         }
         // Run migrations on a throwaway connection before the threads start.
-        prepare_store(path, StoreKind::Mail, "mail", |conn| {
+        prepare_store(path, StoreKind::Mail, key.as_deref(), "mail", |conn| {
             migrations::run(conn)?;
             repo::contacts::backfill_folded(conn)
         })?;
-        let write_tx = spawn_conn_thread(path.to_path_buf(), "writer", StoreKind::Mail, false)?;
-        let read_tx = spawn_conn_thread(path.to_path_buf(), "reader", StoreKind::Mail, true)?;
+        let write_tx = spawn_conn_thread(
+            path.to_path_buf(),
+            "writer",
+            StoreKind::Mail,
+            key.clone(),
+            false,
+        )?;
+        let read_tx = spawn_conn_thread(path.to_path_buf(), "reader", StoreKind::Mail, key, true)?;
         Ok(Db {
             write_tx: Some(write_tx),
             read_tx: Some(read_tx),
@@ -498,17 +550,30 @@ impl Db {
 
     /// Open the physically separate calendar store.
     pub fn open_calendar(path: &Path) -> Result<Self> {
+        Self::open_calendar_with_key(path, None)
+    }
+
+    pub fn open_calendar_with_key(path: &Path, key: Option<Arc<DataKey>>) -> Result<Self> {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        prepare_store(path, StoreKind::Calendar, "calendar", |conn| {
-            calendar_migrations::run(conn)
-        })?;
+        prepare_store(
+            path,
+            StoreKind::Calendar,
+            key.as_deref(),
+            "calendar",
+            calendar_migrations::run,
+        )?;
         // Calendar operations are short and low-volume. One serialized
         // connection keeps the calendar independent from mailbox/FTS writes
         // while avoiding a fourth SQLite cache and a fourth dedicated thread.
-        let write_tx =
-            spawn_conn_thread(path.to_path_buf(), "calendar", StoreKind::Calendar, false)?;
+        let write_tx = spawn_conn_thread(
+            path.to_path_buf(),
+            "calendar",
+            StoreKind::Calendar,
+            key,
+            false,
+        )?;
         Ok(Db {
             read_tx: Some(write_tx.clone()),
             write_tx: Some(write_tx),
@@ -517,14 +582,34 @@ impl Db {
     }
 
     pub fn open_files(path: &Path) -> Result<Self> {
+        Self::open_files_with_key(path, None)
+    }
+
+    pub fn open_files_with_key(path: &Path, key: Option<Arc<DataKey>>) -> Result<Self> {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        prepare_store(path, StoreKind::Files, "files", files_migrations::run)?;
-        let write_tx =
-            spawn_conn_thread(path.to_path_buf(), "files-writer", StoreKind::Files, false)?;
-        let read_tx =
-            spawn_conn_thread(path.to_path_buf(), "files-reader", StoreKind::Files, true)?;
+        prepare_store(
+            path,
+            StoreKind::Files,
+            key.as_deref(),
+            "files",
+            files_migrations::run,
+        )?;
+        let write_tx = spawn_conn_thread(
+            path.to_path_buf(),
+            "files-writer",
+            StoreKind::Files,
+            key.clone(),
+            false,
+        )?;
+        let read_tx = spawn_conn_thread(
+            path.to_path_buf(),
+            "files-reader",
+            StoreKind::Files,
+            key,
+            true,
+        )?;
         Ok(Self {
             write_tx: Some(write_tx),
             read_tx: Some(read_tx),
@@ -931,7 +1016,7 @@ mod startup_preference_tests {
         drop(conn);
 
         assert_eq!(
-            startup_presentation(&path).workspace_list_pane_width,
+            startup_presentation(&path, None).workspace_list_pane_width,
             Some(672)
         );
     }
@@ -949,9 +1034,12 @@ mod startup_preference_tests {
         )
         .unwrap();
         drop(conn);
-        assert_eq!(startup_presentation(&path).grouping, MailGrouping::Messages);
         assert_eq!(
-            startup_presentation(&temp.path().join("missing.db")).grouping,
+            startup_presentation(&path, None).grouping,
+            MailGrouping::Messages
+        );
+        assert_eq!(
+            startup_presentation(&temp.path().join("missing.db"), None).grouping,
             MailGrouping::Conversations
         );
     }
@@ -960,7 +1048,7 @@ mod startup_preference_tests {
     fn startup_width_is_bounded_and_missing_state_is_non_fatal() {
         let temp = tempfile::tempdir().unwrap();
         let missing = temp.path().join("missing.db");
-        assert_eq!(startup_presentation(&missing), Default::default());
+        assert_eq!(startup_presentation(&missing, None), Default::default());
 
         let path = temp.path().join("mail.db");
         let conn = Connection::open(&path).unwrap();
@@ -973,7 +1061,7 @@ mod startup_preference_tests {
         drop(conn);
 
         assert_eq!(
-            startup_presentation(&path).workspace_list_pane_width,
+            startup_presentation(&path, None).workspace_list_pane_width,
             Some(MIN_WORKSPACE_LIST_PANE_WIDTH)
         );
     }
@@ -990,7 +1078,7 @@ mod startup_preference_tests {
         )
         .unwrap();
         assert_eq!(
-            startup_presentation(&path).window_frame.as_deref(),
+            startup_presentation(&path, None).window_frame.as_deref(),
             Some("integrated")
         );
 
@@ -1000,7 +1088,7 @@ mod startup_preference_tests {
         )
         .unwrap();
         assert_eq!(
-            startup_presentation(&path).window_frame.as_deref(),
+            startup_presentation(&path, None).window_frame.as_deref(),
             Some("system")
         );
     }
@@ -1016,7 +1104,7 @@ mod startup_preference_tests {
              VALUES ('settings', '{\"closeToTray\": true}');",
         )
         .unwrap();
-        assert!(startup_presentation(&path).close_to_tray);
+        assert!(startup_presentation(&path, None).close_to_tray);
 
         for value in [
             "{}",
@@ -1025,7 +1113,7 @@ mod startup_preference_tests {
         ] {
             conn.execute("UPDATE app_settings SET value = ?1", [value])
                 .unwrap();
-            assert!(!startup_presentation(&path).close_to_tray, "{value}");
+            assert!(!startup_presentation(&path, None).close_to_tray, "{value}");
         }
     }
 
@@ -1040,13 +1128,16 @@ mod startup_preference_tests {
              VALUES ('settings', '{\"appIcon\": \"graphite\"}');",
         )
         .unwrap();
-        assert_eq!(startup_presentation(&path).app_icon, AppIcon::Graphite);
+        assert_eq!(
+            startup_presentation(&path, None).app_icon,
+            AppIcon::Graphite
+        );
 
         for value in ["{}", "{\"appIcon\": \"future\"}", "{\"appIcon\": 2}"] {
             conn.execute("UPDATE app_settings SET value = ?1", [value])
                 .unwrap();
             assert_eq!(
-                startup_presentation(&path).app_icon,
+                startup_presentation(&path, None).app_icon,
                 AppIcon::Night,
                 "{value}"
             );
@@ -1063,10 +1154,10 @@ mod secure_delete_tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("t.db");
         {
-            let conn = open_connection(&path, StoreKind::Mail).unwrap();
+            let conn = open_connection(&path, StoreKind::Mail, None).unwrap();
             ensure_incremental_auto_vacuum(&conn, "test");
         }
-        let conn = open_connection(&path, StoreKind::Mail).unwrap();
+        let conn = open_connection(&path, StoreKind::Mail, None).unwrap();
         let secure: i64 = conn
             .pragma_query_value(None, "secure_delete", |row| row.get(0))
             .unwrap();

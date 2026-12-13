@@ -46,7 +46,7 @@ webpki-roots = "1"
 futures = "0.3"
 
 # storage
-rusqlite = { version = "0.41", features = ["backup", "bundled", "functions"] }
+rusqlite = { version = "0.41", features = ["backup", "bundled-sqlcipher-vendored-openssl", "functions"] }
 
 # Local embeddings use Candle's CPU backend only: no MKL, CUDA, Metal, or
 # Accelerate runtime. Match Candle's tokenizer version so the opt-in feature
@@ -78,6 +78,8 @@ html5ever = "0.39"
 whatlang = "0.18"
 deunicode = "1"
 rand = "0.9"
+# Wipes the local database key from memory when it is dropped.
+zeroize = "1"
 regex = "1"
 once_cell = "1"
 encoding_rs = "0.8"

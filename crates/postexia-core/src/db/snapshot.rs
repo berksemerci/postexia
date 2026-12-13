@@ -6,7 +6,7 @@
 use super::Db;
 use crate::error::{CoreError, Result};
 use crate::file_io;
-use rusqlite::{Connection, MAIN_DB, OpenFlags};
+use rusqlite::{Connection, OpenFlags};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
@@ -115,11 +115,30 @@ fn snapshot_store(
     destination: &Path,
     file: &str,
 ) -> Result<DatabaseSnapshotStore> {
-    let schema_version = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
+    let schema_version: i64 = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
     let sqlite_version = conn.query_row("SELECT sqlite_version()", [], |row| row.get(0))?;
-    let page_count = conn.pragma_query_value(None, "page_count", |row| row.get(0))?;
-    let page_size = conn.pragma_query_value(None, "page_size", |row| row.get(0))?;
-    conn.backup(MAIN_DB, destination, None::<fn(rusqlite::backup::Progress)>)?;
+    // `conn` is the store's own (keyed) connection, so the source is read
+    // decrypted. The destination is attached with an empty key on purpose:
+    // an export is the user's explicit choice to take their data elsewhere,
+    // so the snapshot is written unencrypted and stays readable without this
+    // device's keychain. SQLCipher cannot use the online-backup API on an
+    // encrypted database, so the committed state is exported instead; the
+    // writer queue is held, so nothing changes while it runs.
+    conn.execute(
+        "ATTACH DATABASE ?1 AS snapshot KEY ''",
+        [destination.to_string_lossy().as_ref()],
+    )?;
+    let exported = (|| -> rusqlite::Result<()> {
+        conn.query_row("SELECT sqlcipher_export('snapshot')", [], |_| Ok(()))?;
+        conn.pragma_update(Some("snapshot"), "user_version", schema_version)
+    })();
+    let detached = conn.execute_batch("DETACH DATABASE snapshot;");
+    exported?;
+    detached?;
+    // The copy's own geometry is what verification compares against.
+    let copy = Connection::open_with_flags(destination, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let page_count = copy.pragma_query_value(None, "page_count", |row| row.get(0))?;
+    let page_size = super::page_size(&copy)?;
     Ok(DatabaseSnapshotStore {
         file: file.to_owned(),
         schema_version,
@@ -139,7 +158,7 @@ fn verify_store(path: &Path, expected: &DatabaseSnapshotStore, store: &str) -> R
         )));
     }
     let page_count: i64 = conn.pragma_query_value(None, "page_count", |row| row.get(0))?;
-    let page_size: i64 = conn.pragma_query_value(None, "page_size", |row| row.get(0))?;
+    let page_size = super::page_size(&conn)?;
     if page_count != expected.page_count || page_size != expected.page_size {
         return Err(CoreError::Other(format!(
             "{store} snapshot page geometry changed during verification: expected {} pages of {} bytes, found {page_count} pages of {page_size} bytes",
@@ -406,6 +425,47 @@ mod tests {
             .unwrap_err()
             .to_string();
         assert!(error.contains("already exists"));
+    }
+
+    #[tokio::test]
+    async fn snapshots_of_encrypted_stores_are_readable_without_the_key() {
+        use crate::db::key::{DataKey, FileState, file_state};
+        let source = tempfile::tempdir().unwrap();
+        let output = tempfile::tempdir().unwrap();
+        let key = std::sync::Arc::new(DataKey::generate().unwrap());
+        let mail_file = source.path().join("mail.db");
+        let mail = Db::open_with_key(&mail_file, Some(key.clone())).unwrap();
+        let calendar =
+            Db::open_calendar_with_key(&source.path().join("calendar.db"), Some(key.clone()))
+                .unwrap();
+        let files =
+            Db::open_files_with_key(&source.path().join("files.db"), Some(key.clone())).unwrap();
+        mail.write(|conn| {
+            conn.execute(
+                "INSERT INTO app_settings (key, value) VALUES ('probe', 'exported')",
+                [],
+            )?;
+            Ok(())
+        })
+        .await
+        .unwrap();
+        assert_eq!(file_state(&mail_file).unwrap(), FileState::Encrypted);
+        let destination = output.path().join("snapshot");
+        create(&mail, &calendar, &files, None, &destination)
+            .await
+            .unwrap();
+        // The export is plaintext on purpose.
+        let copied = destination.join(MAIL_FILE);
+        assert_eq!(file_state(&copied).unwrap(), FileState::Plaintext);
+        let value: String = Connection::open(&copied)
+            .unwrap()
+            .query_row(
+                "SELECT value FROM app_settings WHERE key='probe'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(value, "exported");
     }
 
     #[tokio::test]
