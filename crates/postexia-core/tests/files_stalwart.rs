@@ -460,7 +460,10 @@ async fn stalwart_durable_sync_and_offline_queue() {
     let cached = files::cache::content(&core, 1, space, &node, Some(&client), false)
         .await
         .unwrap();
-    assert_eq!(postexia_core::file_crypt::read_plain(&cached).unwrap(), b"durable queue");
+    assert_eq!(
+        postexia_core::file_crypt::read_plain(&cached).unwrap(),
+        b"durable queue"
+    );
     assert_eq!(
         files::cache::content(&core, 1, space, &node, None, true)
             .await

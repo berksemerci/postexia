@@ -399,7 +399,7 @@ async fn protected_upload_body(path: &Path, limit: usize) -> Result<(reqwest::Bo
         Ok((crate::file_crypt::open_reader(&owned)?.take(length), length))
     })
     .await
-    .map_err(|e| err(&e.to_string()))??;
+    .map_err(|e| err(e.to_string()))??;
     let progress = progress::begin(1, length);
     let stream = futures::stream::try_unfold((reader, 0_u64), move |(mut reader, read)| {
         let progress = progress.clone();
@@ -528,7 +528,7 @@ pub async fn save_cached_file(source: &Path, destination: &Path) -> Result<()> {
         Ok(temp)
     })
     .await
-    .map_err(|e| err(&e.to_string()))??;
+    .map_err(|e| err(e.to_string()))??;
     persist_new(temp, destination)
 }
 

@@ -7415,7 +7415,10 @@ mod forwarded_message_tests {
         assert_eq!(requests.lock().unwrap().len(), 1);
         let raw_path = body.raw_path.clone().unwrap();
         assert_eq!(
-            String::from_utf8(crate::file_crypt::read_plain(std::path::Path::new(&raw_path)).unwrap()).unwrap(),
+            String::from_utf8(
+                crate::file_crypt::read_plain(std::path::Path::new(&raw_path)).unwrap()
+            )
+            .unwrap(),
             RAW
         );
         store_hydrated_body(&ctx, &config, "fwd".into(), body)

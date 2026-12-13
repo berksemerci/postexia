@@ -35,7 +35,7 @@ fn every_size_round_trips() {
         assert!(has_header(&sealed));
         assert_eq!(
             sealed.len(),
-            HEADER_LEN + size + (size / CHUNK_LEN + 1) * TAG_LEN,
+            HEADER_LEN + size + size.div_ceil(CHUNK_LEN).max(1) * TAG_LEN,
             "size {size}"
         );
         assert_eq!(plain_len_of(sealed.len() as u64), Some(size as u64));

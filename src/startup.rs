@@ -503,19 +503,16 @@ impl WarmStartCacheWriter {
 pub(crate) async fn load_warm_start_snapshot(path: &Path) -> Option<WarmStartSnapshot> {
     // The file is encrypted with the profile's key. One that cannot be read
     // (no key, damaged) is only a missed first-frame cache: drop it.
-    let bytes = match postexia_core::file_crypt::read_prefix(
-        path,
-        MAX_WARM_START_BYTES as usize + 1,
-    )
-    .await
-    {
-        Ok(bytes) => bytes,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return None,
-        Err(_) => {
-            let _ = clear_warm_start_snapshot(path).await;
-            return None;
-        }
-    };
+    let bytes =
+        match postexia_core::file_crypt::read_prefix(path, MAX_WARM_START_BYTES as usize + 1).await
+        {
+            Ok(bytes) => bytes,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return None,
+            Err(_) => {
+                let _ = clear_warm_start_snapshot(path).await;
+                return None;
+            }
+        };
     if bytes.len() as u64 > MAX_WARM_START_BYTES {
         let _ = clear_warm_start_snapshot(path).await;
         return None;

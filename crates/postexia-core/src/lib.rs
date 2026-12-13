@@ -15625,7 +15625,10 @@ mod draft_staging_tests {
             .unwrap();
         assert_ne!(first_staged, second_staged);
         assert!(!std::path::Path::new(&first_staged).exists());
-        assert_eq!(crate::file_crypt::read_plain(&second_staged).unwrap(), b"second");
+        assert_eq!(
+            crate::file_crypt::read_plain(&second_staged).unwrap(),
+            b"second"
+        );
     }
 
     async fn staged_path(core: &Core, draft_id: i64) -> String {
@@ -15713,7 +15716,10 @@ mod draft_staging_tests {
         assert_eq!((account_id, is_draft, first_left), (2, true, false));
         let second_staged = staged_path(&core, second).await;
         assert_ne!(second_staged, first_staged);
-        assert_eq!(crate::file_crypt::read_plain(&second_staged).unwrap(), b"notes");
+        assert_eq!(
+            crate::file_crypt::read_plain(&second_staged).unwrap(),
+            b"notes"
+        );
         assert!(!std::path::Path::new(&first_staged).exists());
     }
 

@@ -134,9 +134,7 @@ async fn read_preview_bytes(
         .await
         .map_err(|error| error.to_string())
 }
-fn attachment_rows(
-    attachments: &[postexia_core::models::AttachmentMeta],
-) -> Vec<MailAttachment> {
+fn attachment_rows(attachments: &[postexia_core::models::AttachmentMeta]) -> Vec<MailAttachment> {
     attachments
         .iter()
         .filter(|a| visible_attachment(a))
