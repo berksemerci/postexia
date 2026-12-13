@@ -784,10 +784,8 @@ msgid "No account sends mail"
 msgstr "Hiçbir hesap e-posta göndermiyor"
 
 #: ui/app.slint:289
-#, fuzzy
-#| msgid "Account order saved."
 msgid "Account you're viewing"
-msgstr "Hesap sırası kaydedildi."
+msgstr "Görüntülediğin hesap"
 
 #: ui/app.slint:291
 msgid "{n} interaction"
@@ -874,12 +872,12 @@ msgstr "Katıl"
 #: ui/app.slint:318
 msgctxt "a reminder's button that shows it again a few minutes later"
 msgid "Snooze"
-msgstr ""
+msgstr "Ertele"
 
 #: ui/app.slint:320
 msgctxt "a reminder's button that takes it away"
 msgid "Dismiss"
-msgstr ""
+msgstr "Kapat"
 
 #: ui/app.slint:321 ui/components/calendar-agenda.slint:211
 #: ui/app.slint:321 ui/components/calendar-agenda.slint:211 ui/components/calendar.slint:1033
@@ -894,11 +892,11 @@ msgstr "Yarın"
 #. Android's notification channels for reminders, with and without sound.
 #: ui/app.slint:324 ui/components/event-reminder-settings.slint:59
 msgid "Event reminders"
-msgstr ""
+msgstr "Etkinlik hatırlatmaları"
 
 #: ui/app.slint:325
 msgid "Event reminders without sound"
-msgstr ""
+msgstr "Sessiz etkinlik hatırlatmaları"
 
 #: ui/app.slint:326
 msgid "Checking for new mail"
@@ -1012,16 +1010,12 @@ msgid "Could not save the cleanup preference: {}"
 msgstr "Temizlik tercihi kaydedilemedi: {}"
 
 #: ui/app.slint:384
-#, fuzzy
-#| msgid "Allow Postexia to change Gmail settings in your browser."
 msgid "Allow Postexia to change Outlook settings in your browser."
-msgstr "Tarayıcında Postexia'nın Gmail ayarlarını değiştirmesine izin ver."
+msgstr "Tarayıcında Postexia'nın Outlook ayarlarını değiştirmesine izin ver."
 
 #: ui/app.slint:385
-#, fuzzy
-#| msgid "Could not run the rule: {}"
 msgid "Could not run the rules on the server: {}"
-msgstr "Kural çalıştırılamadı: {}"
+msgstr "Kurallar sunucuda çalıştırılamadı: {}"
 
 #: ui/app.slint:386
 msgid "Notification preferences are active for this session."
@@ -1205,10 +1199,8 @@ msgid "Writing window preference saved."
 msgstr "Yazma penceresi tercihi kaydedildi."
 
 #: ui/app.slint:428
-#, fuzzy
-#| msgid "Message list preference saved."
 msgid "New message preference saved."
-msgstr "İleti listesi tercihi kaydedildi."
+msgstr "Yeni ileti tercihi kaydedildi."
 
 #: ui/app.slint:429
 msgid "Could not save notifications: {}"
@@ -1231,10 +1223,8 @@ msgid "Could not save the writing window preference: {}"
 msgstr "Yazma penceresi tercihi kaydedilemedi: {}"
 
 #: ui/app.slint:434
-#, fuzzy
-#| msgid "Could not save the undo send preference: {}"
 msgid "Could not save the new message preference: {}"
-msgstr "Göndermeyi geri alma tercihi kaydedilemedi: {}"
+msgstr "Yeni ileti tercihi kaydedilemedi: {}"
 
 #: ui/app.slint:435
 msgid "Could not save the signature: {}"
@@ -2171,11 +2161,11 @@ msgstr "Yanıt verilemedi: {}"
 
 #: ui/app.slint:689
 msgid "Could not load the event's reminders: {}"
-msgstr ""
+msgstr "Etkinliğin hatırlatmaları yüklenemedi: {}"
 
 #: ui/app.slint:690
 msgid "Could not change the event's reminders: {}"
-msgstr ""
+msgstr "Etkinliğin hatırlatmaları değiştirilemedi: {}"
 
 #: ui/app.slint:691
 msgid "Could not remove the event: {}"
@@ -2643,14 +2633,16 @@ msgid ""
 "A scheduled message stays where it is until it's sent. Cancel send to move "
 "it."
 msgstr ""
+"Planlanmış bir ileti gönderilene kadar yerinde kalır. Taşımak için gönderimi "
+"iptal et."
 
 #: ui/app.slint:818
 msgid "A message that is being sent can't be moved."
-msgstr ""
+msgstr "Gönderilmekte olan bir ileti taşınamaz."
 
 #: ui/app.slint:819
 msgid "A message that is being sent can't be deleted."
-msgstr ""
+msgstr "Gönderilmekte olan bir ileti silinemez."
 
 #: ui/app.slint:820
 msgid "Choose a reminder after the time the message goes out."
@@ -3625,11 +3617,12 @@ msgstr "Kalıcı olarak sil"
 
 #: ui/app.slint:3024
 msgid "Move to Trash?"
-msgstr ""
+msgstr "Çöp Kutusu'na taşınsın mı?"
 
 #: ui/app.slint:3027
 msgid "This message is scheduled to send. Moving it to Trash cancels the send."
 msgstr ""
+"Bu iletinin gönderimi planlandı. Çöp Kutusu'na taşımak gönderimi iptal eder."
 
 #: ui/app.slint:3029
 msgid ""
@@ -3639,7 +3632,11 @@ msgid_plural ""
 "This conversation has {n} scheduled messages. Moving it to Trash cancels "
 "their sends."
 msgstr[0] ""
+"Bu konuşmada planlanmış bir ileti var. Çöp Kutusu'na taşımak gönderimi iptal "
+"eder."
 msgstr[1] ""
+"Bu konuşmada {n} planlanmış ileti var. Çöp Kutusu'na taşımak gönderimlerini "
+"iptal eder."
 
 #: ui/app.slint:3030
 msgid ""
@@ -3649,17 +3646,23 @@ msgid_plural ""
 "The selected mail has {n} scheduled messages. Moving it to Trash cancels "
 "their sends."
 msgstr[0] ""
+"Seçili e-postada planlanmış bir ileti var. Çöp Kutusu'na taşımak gönderimi "
+"iptal eder."
 msgstr[1] ""
+"Seçili e-postada {n} planlanmış ileti var. Çöp Kutusu'na taşımak "
+"gönderimlerini iptal eder."
 
 #: ui/app.slint:3031
 msgid "Undo brings the mail back, but the send stays cancelled."
 msgid_plural "Undo brings the mail back, but the sends stay cancelled."
 msgstr[0] ""
+"Geri al e-postayı geri getirir, ancak gönderim iptal edilmiş olarak kalır."
 msgstr[1] ""
+"Geri al e-postayı geri getirir, ancak gönderimler iptal edilmiş olarak kalır."
 
 #: ui/app.slint:3032
 msgid "Move to Trash"
-msgstr ""
+msgstr "Çöp Kutusu'na taşı"
 
 #: ui/app.slint:3050
 msgid "Mark all as read?"
@@ -5417,7 +5420,7 @@ msgstr "https://ornek.com"
 
 #: ui/components/composer-actions.slint:1601
 msgid "Link address"
-msgstr ""
+msgstr "Bağlantı adresi"
 
 #: ui/components/composer-actions.slint:1683
 msgid "Translate the selection"
@@ -5497,7 +5500,7 @@ msgstr "Simge durumuna küçült"
 
 #: ui/components/composer-fields.slint:93
 msgid "Restore size"
-msgstr ""
+msgstr "Önceki boyuta getir"
 
 #: ui/components/composer-fields.slint:93 ui/window-chrome.slint:202
 #: ui/components/composer-fields.slint:93 ui/window-chrome.slint:202
@@ -5856,25 +5859,25 @@ msgstr "Bu şablon bu cihazdan silinsin mi?"
 
 #: ui/components/event-reminder-settings.slint:18
 msgid "Default reminder"
-msgstr ""
+msgstr "Varsayılan hatırlatma"
 
 #: ui/components/event-reminder-settings.slint:27
 #: ui/components/event-reminder-settings.slint:27
 msgid "Add reminder"
-msgstr ""
+msgstr "Hatırlatma ekle"
 
 #: ui/components/event-reminder-settings.slint:65
 msgid "Remind me before events start."
-msgstr ""
+msgstr "Etkinlikler başlamadan önce bana hatırlat."
 
 #: ui/components/event-reminder-settings.slint:66
 msgid "Remind me before events start, while Postexia is running."
-msgstr ""
+msgstr "Postexia çalışırken, etkinlikler başlamadan önce bana hatırlat."
 
 #: ui/components/event-reminder-settings.slint:83
 #: ui/components/event-reminder-settings.slint:83
 msgid "Default reminders"
-msgstr ""
+msgstr "Varsayılan hatırlatmalar"
 
 #: ui/components/event-reminder-settings.slint:91
 #: ui/components/event-reminder-settings.slint:91
@@ -5882,18 +5885,21 @@ msgid ""
 "For events you make here and invitations you answer from mail. Events from a "
 "calendar server keep the reminders set there."
 msgstr ""
+"Burada oluşturduğun etkinlikler ve e-postadan yanıtladığın davetler için. "
+"Takvim sunucusundan gelen etkinlikler orada ayarlanan hatırlatmaları korur."
 
 #: ui/components/event-reminder-settings.slint:124
 msgid "Snooze for"
-msgstr ""
+msgstr "Erteleme süresi"
 
 #: ui/components/event-reminder-settings.slint:125
 msgid "How long a snoozed reminder waits before it shows again."
 msgstr ""
+"Ertelenen bir hatırlatmanın yeniden görünmeden önce ne kadar bekleyeceği."
 
 #: ui/components/event-reminder-settings.slint:135
 msgid "Reminder sound"
-msgstr ""
+msgstr "Hatırlatma sesi"
 
 #: ui/components/event-reminder-settings.slint:137
 #: ui/components/event-reminder-settings.slint:137
@@ -5902,7 +5908,7 @@ msgstr "Bildirimlerin ses çalıp çalmamasına masaüstün karar verir."
 
 #: ui/components/event-reminder-settings.slint:138
 msgid "Play a sound with reminders."
-msgstr ""
+msgstr "Hatırlatmalarla birlikte ses çal."
 
 #: ui/components/invitation-card.slint:72
 msgid "You sent this invitation"
@@ -6431,7 +6437,7 @@ msgstr "Profilleri düzenle…"
 
 #: ui/components/reminder-row.slint:31
 msgid "Remove reminder"
-msgstr ""
+msgstr "Hatırlatmayı kaldır"
 
 #: ui/components/rule-editor.slint:15
 msgctxt "rule field"
@@ -6784,59 +6790,42 @@ msgstr ""
 "kurallarını önce çalıştırır."
 
 #: ui/components/rule-editor.slint:482
-#, fuzzy
-#| msgid ""
-#| "Runs while Postexia is open, as the server can't tell attachments the "
-#| "way Postexia does."
 msgid ""
 "Runs while Postexia is open, as the server doesn't compare text the way "
 "Postexia does."
 msgstr ""
-"Sunucu, Postexia'nın yaptığı gibi ekleri ayırt edemediğinden Postexia "
-"açıkken çalışır."
+"Sunucu metinleri Postexia gibi karşılaştırmadığından Postexia açıkken "
+"çalışır."
 
 #: ui/components/rule-editor.slint:483
-#, fuzzy
-#| msgid ""
-#| "Runs while Postexia is open, as the server can't file mail into one "
-#| "of its folders."
 msgid ""
 "Runs while Postexia is open, as the server only compares whole addresses in "
 "From, or in To or Cc."
 msgstr ""
-"Sunucu e-postayı kendi klasörlerinden birine yerleştiremediğinden Postexia "
-"açıkken çalışır."
+"Sunucu Gönderen alanında ya da Alıcı veya Bilgi (Cc) alanlarında yalnızca tam"
+" adresleri karşılaştırdığından Postexia açıkken çalışır."
 
 #: ui/components/rule-editor.slint:484
-#, fuzzy
-#| msgid ""
-#| "Runs while Postexia is open, as the server can't tell attachments the "
-#| "way Postexia does."
 msgid ""
 "Runs while Postexia is open, as the server can't combine its conditions the "
 "way Postexia does."
 msgstr ""
-"Sunucu, Postexia'nın yaptığı gibi ekleri ayırt edemediğinden Postexia "
-"açıkken çalışır."
+"Sunucu koşullarını Postexia gibi birleştiremediğinden Postexia açıkken "
+"çalışır."
 
 #: ui/components/rule-editor.slint:485
-#, fuzzy
-#| msgid "Runs while Postexia is open, as the server can't do all it asks."
 msgid ""
 "Runs while Postexia is open, as the server measures message size another way."
-msgstr "Sunucu, istediği her şeyi yapamadığından Postexia açıkken çalışır."
+msgstr ""
+"Sunucu ileti boyutunu başka bir yolla ölçtüğünden Postexia açıkken çalışır."
 
 #: ui/components/rule-editor.slint:486
-#, fuzzy
-#| msgid ""
-#| "Runs while Postexia is open, as the server can't file mail into one "
-#| "of its folders."
 msgid ""
 "Runs while Postexia is open, as the server would run it even after a rule "
 "above it files mail away or stops the rules."
 msgstr ""
-"Sunucu e-postayı kendi klasörlerinden birine yerleştiremediğinden Postexia "
-"açıkken çalışır."
+"Sunucu, üstündeki bir kural e-postayı başka yere taşısa ya da kuralları "
+"durdursa bile onu çalıştıracağından Postexia açıkken çalışır."
 
 #: ui/components/rule-editor.slint:487
 msgid "Runs while Postexia is open."
@@ -7415,27 +7404,29 @@ msgstr "Engelle"
 
 #: ui/dialogs/calendar-details-dialog.slint:160
 msgid "Join meeting"
-msgstr ""
+msgstr "Toplantıya katıl"
 
 #: ui/dialogs/calendar-details-dialog.slint:183
 msgid "Reminder"
-msgstr ""
+msgstr "Hatırlatma"
 
 #: ui/dialogs/calendar-details-dialog.slint:213
 msgid "REMINDERS"
-msgstr ""
+msgstr "HATIRLATMALAR"
 
 #: ui/dialogs/calendar-details-dialog.slint:239
 msgid "Your default reminders, from Settings."
-msgstr ""
+msgstr "Ayarlar'daki varsayılan hatırlatmaların."
 
 #: ui/dialogs/calendar-details-dialog.slint:245
 msgid "It also has reminders set in another app, which stay as they are."
 msgstr ""
+"Başka bir uygulamada ayarlanmış hatırlatmaları da var; bunlar olduğu gibi "
+"kalır."
 
 #: ui/dialogs/calendar-details-dialog.slint:251
 msgid "Reminders are for every event in the series."
-msgstr ""
+msgstr "Hatırlatmalar serideki tüm etkinlikler için geçerlidir."
 
 #: ui/dialogs/calendar-details-dialog.slint:274
 #: ui/dialogs/calendar-details-dialog.slint:274
@@ -7503,7 +7494,7 @@ msgstr "KONUM"
 
 #: ui/dialogs/calendar-details-dialog.slint:519
 msgid "LINK"
-msgstr ""
+msgstr "BAĞLANTI"
 
 #: ui/dialogs/calendar-details-dialog.slint:520
 msgid "ORGANIZER"
@@ -7592,7 +7583,7 @@ msgstr "Oluştur"
 
 #: ui/dialogs/compose-dialog.slint:118 ui/dialogs/compose-dialog.slint:160
 msgid "Show the message"
-msgstr ""
+msgstr "İletiyi göster"
 
 #: ui/dialogs/contact-import-dialog.slint:101
 msgid "{n} new contact"
@@ -7671,7 +7662,7 @@ msgstr "“{}”, “{}” altından silinsin mi? İletiler silinmeyecek."
 
 #: ui/dialogs/folder-dialog.slint:114
 msgid "Delete “{}” and its contents from this device? This can't be undone."
-msgstr ""
+msgstr "“{}” ve içindekiler bu cihazdan silinsin mi? Bu işlem geri alınamaz."
 
 #: ui/dialogs/folder-dialog.slint:115
 msgid "Delete “{}” and its contents from the mail server?"
@@ -7691,7 +7682,7 @@ msgstr "“{}” içinde bir etiket oluşturun."
 
 #: ui/dialogs/folder-dialog.slint:123
 msgid "Mail in this folder is kept only on this device."
-msgstr ""
+msgstr "Bu klasördeki e-posta yalnızca bu cihazda tutulur."
 
 #: ui/dialogs/folder-dialog.slint:125
 msgid "Create at the top level"
@@ -7703,7 +7694,7 @@ msgstr "“{}” içinde"
 
 #: ui/dialogs/folder-dialog.slint:138
 msgid "Location"
-msgstr ""
+msgstr "Konum"
 
 #: ui/dialogs/folder-dialog.slint:188 ui/views/mail-reading-pane.slint:2635
 msgid "Create label"
@@ -8305,7 +8296,7 @@ msgstr "Son kullanılanlar"
 
 #: ui/dialogs/move-dialog.slint:63
 msgid "New folder…"
-msgstr ""
+msgstr "Yeni klasör…"
 
 #: ui/dialogs/move-dialog.slint:89 ui/dialogs/move-dialog.slint:222
 msgid "Copy to"
@@ -8998,7 +8989,7 @@ msgstr "yazma varsayılan metin stili yazı tipi font metin boyutu"
 
 #: ui/dialogs/settings-dialog.slint:978
 msgid "send new messages from account sender address"
-msgstr ""
+msgstr "yeni iletileri gönder kimden hesap gönderen adresi"
 
 #: ui/dialogs/settings-dialog.slint:979
 msgid "message list density compact comfortable rows preview lines"
@@ -9037,6 +9028,8 @@ msgid ""
 "translation translate languages foreign libretranslate ai model ollama lm "
 "studio always never"
 msgstr ""
+"çeviri çevir diller yabancı libretranslate yapay zeka model ollama lm studio "
+"her zaman asla"
 
 #: ui/dialogs/settings-dialog.slint:990
 msgid ""
@@ -9493,19 +9486,12 @@ msgid "Writing"
 msgstr "Yazma"
 
 #: ui/dialogs/settings-dialog.slint:1930
-#, fuzzy
-#| msgid "{n} new message"
-#| msgid_plural "{n} new messages"
 msgid "Send new messages from"
-msgstr "{n} yeni ileti"
+msgstr "Yeni iletileri şuradan gönder"
 
 #: ui/dialogs/settings-dialog.slint:1931
-#, fuzzy
-#| msgid "Replies and forwards to plain-text messages start as plain text."
 msgid "Replies and forwards still go from the address the message reached."
-msgstr ""
-"Düz metin iletilere verilen yanıtlar ve iletilen iletiler düz metin olarak "
-"başlar."
+msgstr "Yanıtlar ve iletmeler yine iletinin ulaştığı adresten gider."
 
 #: ui/dialogs/settings-dialog.slint:1945
 msgid ""
@@ -9912,18 +9898,27 @@ msgid ""
 "Gmail still runs filters Postexia put there for {}. Google asks you to let "
 "Postexia change Gmail settings again, so it can remove them."
 msgstr ""
+"Gmail, Postexia'nın {} için oraya eklediği filtreleri hâlâ çalıştırıyor. "
+"Bunları kaldırabilmesi için Google, Postexia'nın Gmail ayarlarını yeniden "
+"değiştirmesine izin vermeni istiyor."
 
 #: ui/dialogs/settings-dialog.slint:2675
 msgid ""
 "Outlook still runs inbox rules Postexia put there for {}. Microsoft asks you "
 "to let Postexia change Outlook settings again, so it can remove them."
 msgstr ""
+"Outlook, Postexia'nın {} için oraya eklediği gelen kutusu kurallarını hâlâ "
+"çalıştırıyor. Bunları kaldırabilmesi için Microsoft, Postexia'nın Outlook "
+"ayarlarını yeniden değiştirmesine izin vermeni istiyor."
 
 #: ui/dialogs/settings-dialog.slint:2676
 msgid ""
 "Gmail can run some of these rules for {}, so they work while Postexia is "
 "closed. Google asks you to let Postexia change Gmail settings first."
 msgstr ""
+"Gmail bu kuralların bazılarını {} için çalıştırabilir; böylece Postexia "
+"kapalıyken de çalışırlar. Google önce Postexia'nın Gmail ayarlarını "
+"değiştirmesine izin vermeni istiyor."
 
 #: ui/dialogs/settings-dialog.slint:2677
 msgid ""
@@ -9931,28 +9926,22 @@ msgid ""
 "closed. Microsoft asks you to let Postexia change Outlook settings and see "
 "your folders first."
 msgstr ""
+"Outlook bu kuralların bazılarını {} için çalıştırabilir; böylece Postexia "
+"kapalıyken de çalışırlar. Microsoft önce Postexia'nın Outlook ayarlarını "
+"değiştirmesine ve klasörlerini görmesine izin vermeni istiyor."
 
 #: ui/dialogs/settings-dialog.slint:2678
-#, fuzzy
-#| msgid ""
-#| "The script Postexia keeps on the server for {} was changed elsewhere, "
-#| "so the rules here run while Postexia is open."
 msgid ""
 "The rules Postexia put on the server for {} were changed elsewhere, so the "
 "rules here run while Postexia is open."
 msgstr ""
-"Postexia'nın {} için sunucuda tuttuğu betik başka bir yerde değiştirildi; "
-"bu yüzden buradaki kurallar Postexia açıkken çalışır."
+"Postexia'nın {} için sunucuya eklediği kurallar başka bir yerde değiştirildi;"
+" bu yüzden buradaki kurallar Postexia açıkken çalışır."
 
 #: ui/dialogs/settings-dialog.slint:2679
-#, fuzzy
-#| msgid ""
-#| "The script Postexia keeps on the server for {} was changed elsewhere, "
-#| "so the rules here run while Postexia is open."
 msgid "The rules Postexia put on the server for {} were changed elsewhere."
 msgstr ""
-"Postexia'nın {} için sunucuda tuttuğu betik başka bir yerde değiştirildi; "
-"bu yüzden buradaki kurallar Postexia açıkken çalışır."
+"Postexia'nın {} için sunucuya eklediği kurallar başka bir yerde değiştirildi."
 
 #: ui/dialogs/settings-dialog.slint:2680
 msgid ""
@@ -9960,6 +9949,9 @@ msgid ""
 "run its rules on Gmail too, so they work while it's closed, but Gmail would "
 "then run them on that mail as well."
 msgstr ""
+"{} için kendi Gmail filtrelerin bazı e-postaları Gelen Kutusu'ndan çıkarıyor."
+" Postexia, kapalıyken de çalışmaları için kurallarını Gmail'de de "
+"çalıştırabilir; ancak bu durumda Gmail onları o e-postalarda da çalıştırır."
 
 #: ui/dialogs/settings-dialog.slint:2681
 msgid ""
@@ -9967,6 +9959,10 @@ msgid ""
 "after them. Postexia can run its rules on Outlook too, so they work while "
 "it's closed, but Outlook would then run them on that mail as well."
 msgstr ""
+"{} için kendi Outlook kuralların bazı e-postaları, sonraki kuralları "
+"durdurmadan taşıyor. Postexia, kapalıyken de çalışmaları için kurallarını "
+"Outlook'ta da çalıştırabilir; ancak bu durumda Outlook onları o e-postalarda "
+"da çalıştırır."
 
 #: ui/dialogs/settings-dialog.slint:2682
 msgid "The rules couldn't go to the server for {}. {}"
@@ -9989,10 +9985,8 @@ msgid "Replace the changes"
 msgstr "Değişiklikleri değiştir"
 
 #: ui/dialogs/settings-dialog.slint:2701
-#, fuzzy
-#| msgid "Yellow"
 msgid "Allow"
-msgstr "Sarı"
+msgstr "İzin ver"
 
 #: ui/dialogs/settings-dialog.slint:2735
 msgid "No rules yet. New mail stays where it arrives."
@@ -10497,6 +10491,8 @@ msgid ""
 "Mail you imported or moved to this device. It is kept only here, so export "
 "it to keep a copy elsewhere."
 msgstr ""
+"İçe aktardığın ya da bu cihaza taşıdığın e-posta. Yalnızca burada tutulur; "
+"başka bir yerde de kopyası olması için dışa aktar."
 
 #: ui/dialogs/settings-dialog.slint:3907 ui/dialogs/settings-dialog.slint:5332
 msgid "One message"
@@ -10584,6 +10580,8 @@ msgid ""
 "Mail on this device and the mail of any POP3 account are stored only here. "
 "Nothing is deleted from Gmail, Outlook, or IMAP servers."
 msgstr ""
+"Bu cihazdaki e-posta ve POP3 hesaplarının e-postaları yalnızca burada "
+"saklanır. Gmail, Outlook veya IMAP sunucularından hiçbir şey silinmez."
 
 #: ui/dialogs/settings-dialog.slint:3954
 msgid ""
@@ -11141,6 +11139,9 @@ msgid ""
 "and will be deleted. Mail and events on Gmail, Outlook, and IMAP servers "
 "will not be deleted."
 msgstr ""
+"Bu cihazdaki e-posta ve POP3 hesaplarının e-postaları yalnızca burada "
+"saklanır ve silinecek. Gmail, Outlook ve IMAP sunucularındaki e-posta ve "
+"etkinlikler silinmeyecek."
 
 #: ui/dialogs/settings-dialog.slint:5292
 msgid ""
@@ -11193,7 +11194,7 @@ msgstr "Bu cihazdaki e-posta silinsin mi?"
 
 #: ui/dialogs/settings-dialog.slint:5333
 msgid "Delete this mail and its folders from this device."
-msgstr ""
+msgstr "Bu e-postayı ve klasörlerini bu cihazdan sil."
 
 #: ui/dialogs/settings-dialog.slint:5334
 msgid "It exists only here. Export it first to keep a copy."
@@ -11441,48 +11442,48 @@ msgstr "Tarihi YYYY-MM-DD biçiminde ve {} gibi bir saat olarak gir."
 
 #: ui/event-reminders.slint:21 ui/event-reminders.slint:52
 msgid "At the time of the event"
-msgstr ""
+msgstr "Etkinlik saatinde"
 
 #: ui/event-reminders.slint:22 ui/event-reminders.slint:23
 #: ui/event-reminders.slint:22 ui/event-reminders.slint:23 ui/event-reminders.slint:25
 #: ui/event-reminders.slint:22 ui/event-reminders.slint:23 ui/event-reminders.slint:25
 msgid "{n} minute before"
 msgid_plural "{n} minutes before"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} dakika önce"
+msgstr[1] "{n} dakika önce"
 
 #: ui/event-reminders.slint:26 ui/event-reminders.slint:27
 #: ui/event-reminders.slint:26 ui/event-reminders.slint:27
 msgid "{n} hour before"
 msgid_plural "{n} hours before"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} saat önce"
+msgstr[1] "{n} saat önce"
 
 #: ui/event-reminders.slint:28 ui/event-reminders.slint:29
 #: ui/event-reminders.slint:28 ui/event-reminders.slint:29
 msgid "{n} day before"
 msgid_plural "{n} days before"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} gün önce"
+msgstr[1] "{n} gün önce"
 
 #: ui/event-reminders.slint:30 ui/event-reminders.slint:55
 msgid "{n} week before"
 msgid_plural "{n} weeks before"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} hafta önce"
+msgstr[1] "{n} hafta önce"
 
 #: ui/event-reminders.slint:34 ui/event-reminders.slint:35
 #: ui/event-reminders.slint:34 ui/event-reminders.slint:35 ui/event-reminders.slint:37
 msgid "{n} minute"
 msgid_plural "{n} minutes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} dakika"
+msgstr[1] "{n} dakika"
 
 #: ui/event-reminders.slint:38
 msgid "{n} hour"
 msgid_plural "{n} hours"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} saat"
+msgstr[1] "{n} saat"
 
 #: ui/folder-roles.slint:158
 msgid ""
