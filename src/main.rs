@@ -57,6 +57,7 @@ mod kept_messages;
 mod keyboard_keys;
 mod latest_load;
 mod link_services;
+mod local_encryption;
 mod mail;
 #[cfg(test)]
 mod mail_drop_tests;
@@ -1744,10 +1745,25 @@ fn spawn_startup_load(
     paths: Paths,
     credentials: postexia_core::accounts::credentials::CredentialStoreHandle,
     oauth_redirects: postexia_core::oauth::redirect::OAuthRedirectBrokerHandle,
+    unlocked: Option<Arc<postexia_core::db::key::DataKey>>,
     startup_tx: UiSender<StartupUpdate>,
     metrics: StartupMetrics,
 ) {
     runtime.spawn(async move {
+        // A startup password has to be entered before anything is read that
+        // the key protects, which includes the first frame's saved state.
+        if local_encryption::startup_step(
+            postexia_core::db::key_wrap::startup_mode(&paths),
+            unlocked.is_some(),
+        ) == local_encryption::StartupStep::AskPassword
+        {
+            let _ = startup_tx
+                .send(StartupUpdate::Locked(
+                    postexia_core::db::key_wrap::StartupBlock::PasswordRequired,
+                ))
+                .await;
+            return;
+        }
         for obsolete in paths.obsolete_warm_start_files() {
             match tokio::fs::remove_file(obsolete).await {
                 Ok(()) => {}
@@ -1758,7 +1774,11 @@ fn spawn_startup_load(
             }
         }
         // Rows saved in the other grouping would be replaced at once.
-        let grouping = postexia_core::startup_presentation(&paths, &credentials).grouping;
+        let grouping = match unlocked.as_deref() {
+            Some(key) => postexia_core::startup_presentation_with_key(&paths, key),
+            None => postexia_core::startup_presentation(&paths, &credentials),
+        }
+        .grouping;
         let warm = load_warm_start_snapshot(&paths.warm_start_file())
             .await
             .filter(|snapshot| snapshot.grouping == grouping);
@@ -1789,10 +1809,31 @@ fn spawn_startup_load(
             let _ = tokio::time::timeout(Duration::from_millis(250), applied_rx).await;
         }
 
+        let storage = match postexia_core::Core::prepare_local_storage(
+            &paths,
+            credentials.clone(),
+            unlocked,
+        )
+        .await
+        {
+            Ok(storage) => storage,
+            Err(error) => {
+                if let Some(block) = postexia_core::db::key_wrap::startup_block(&error) {
+                    tracing::warn!(%error, "the local data key is not available");
+                    let _ = startup_tx.send(StartupUpdate::Locked(block)).await;
+                } else {
+                    let _ = startup_tx
+                        .send(StartupUpdate::Ready(Err(error.to_string())))
+                        .await;
+                }
+                return;
+            }
+        };
         let result = load_startup_snapshot(
             paths,
             credentials,
             oauth_redirects,
+            storage,
             preferred_scope,
             &metrics,
         )
@@ -4756,6 +4797,11 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                         let _ = applied.send(());
                     });
                 }
+                StartupUpdate::Locked(block) => {
+                    app.global::<LocalEncryption>()
+                        .set_lock(local_encryption::lock_screen(block).into());
+                    app.set_sync_status(UiMessage::plain("Local data is locked."));
+                }
                 StartupUpdate::Ready(result) => {
                     let snapshot = match result {
                         Ok(snapshot) => *snapshot,
@@ -4891,6 +4937,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                     app.invoke_product_changed(app.get_active_view());
                     app.global::<TabsUi>().invoke_restore_active();
                     app.set_startup_failed(false);
+                    local_encryption::core_ready(&app, &core.file_core());
                     schedule_profile_avatar_fetches(
                         &app,
                         &startup_state,
@@ -5149,10 +5196,13 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
     let retry_tx = startup_tx.clone();
     let retry_app = app.as_weak();
     let retry_metrics = startup_metrics.clone();
+    let unlocked_key = local_encryption::UnlockedKey::default();
+    let retry_unlocked = unlocked_key.clone();
     app.on_retry_startup(move || {
         if let Some(app) = retry_app.upgrade() {
             app.set_startup_ready(false);
             app.set_startup_failed(false);
+            app.global::<LocalEncryption>().set_lock("".into());
             app.set_sync_status(UiMessage::plain("Loading local data…"));
         }
         spawn_startup_load(
@@ -5160,15 +5210,18 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
             retry_paths.clone(),
             retry_credentials.clone(),
             retry_oauth_redirects.clone(),
+            local_encryption::unlocked(&retry_unlocked),
             retry_tx.clone(),
             retry_metrics.clone(),
         );
     });
+    local_encryption::install(&app, &state, &runtime, &platform.paths, unlocked_key);
     spawn_startup_load(
         &runtime,
         platform.paths.clone(),
         platform.credentials.clone(),
         platform.oauth_redirects.clone(),
+        None,
         startup_tx,
         startup_metrics.clone(),
     );

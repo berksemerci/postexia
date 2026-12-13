@@ -20,6 +20,7 @@ export { RendererSettings } from "renderer-settings.slint";
 export { WindowChrome } from "window-chrome.slint";
 export { AppIcon, AppIconVariant } from "app-icon.slint";
 export { DefaultEmailApp } from "default-email-app.slint";
+export { LocalEncryption } from "local-encryption.slint";
 export { SystemNotifications } from "system-notifications.slint";
 export { AgentAccess, AgentAccount, AgentActivityEntry, AgentFolder } from "agent-access.slint";
 export { Notice } from "notice.slint";
@@ -29,6 +30,7 @@ export { BlockSender } from "block-sender.slint";
 export { ContactImport } from "contact-import.slint";
 export { MailRules, RuleActionRow, RuleConditionRow, RuleRow } from "rules.slint";
 import { MailRules } from "rules.slint";
+import { LocalEncryption, StartupLockScreen } from "local-encryption.slint";
 export { Invitation } from "invitation.slint";
 export { InvitationSettings } from "invitation-settings.slint";
 export { EventReminderChoice, EventReminders } from "event-reminders.slint";
@@ -3361,6 +3363,16 @@ export component AppWindow inherits Window {
                 opacity: 0;
             }
         }
+    }
+    // Before the app opens its data: the startup password, or a locked
+    // keychain. It covers the failure card, which cannot be reached anyway.
+    if LocalEncryption.lock != "" : StartupLockScreen {
+        x: root.content-x;
+        y: root.content-y;
+        width: root.content-width;
+        height: root.content-height;
+        compact: root.compact-layout;
+        z: 30100;
     }
     AttachmentPreviewDialog {
         x: root.content-x; y: root.content-y;

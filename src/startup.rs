@@ -593,6 +593,9 @@ pub(crate) enum StartupUpdate {
         applied: tokio::sync::oneshot::Sender<()>,
     },
     Ready(Result<Box<StartupSnapshot>, String>),
+    /// The databases cannot be opened until the user does something about
+    /// their key.
+    Locked(postexia_core::db::key_wrap::StartupBlock),
     MailMetadata(Result<mail::MailMetadata, String>),
     Calendar {
         generation: u64,
@@ -659,10 +662,12 @@ pub(crate) async fn load_startup_snapshot(
     paths: Paths,
     credentials: postexia_core::accounts::credentials::CredentialStoreHandle,
     oauth_redirects: postexia_core::oauth::redirect::OAuthRedirectBrokerHandle,
+    storage: postexia_core::db::key::StorageKey,
     preferred_scope: Scope,
     metrics: &StartupMetrics,
 ) -> Result<StartupSnapshot, String> {
-    let core = CoreMailSource::start(paths, credentials, oauth_redirects).await?;
+    let core =
+        CoreMailSource::start_with_storage(paths, credentials, oauth_redirects, storage).await?;
     metrics.emit("core_opened", serde_json::Value::Null);
     // The first page shows only the active profile's accounts.
     let settings = core.load_settings().await.ok();

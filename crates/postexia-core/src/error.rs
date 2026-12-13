@@ -46,6 +46,14 @@ pub enum CoreError {
     /// available (keychain locked or unreachable, or the key is gone).
     #[error("local data is locked: {0}")]
     LocalDataLocked(String),
+    /// The local databases are protected by a startup password that has not
+    /// been entered yet.
+    #[error("the startup password is needed to open local data")]
+    StartupPasswordRequired,
+    /// The startup password did not open the wrapped database key. It does
+    /// not say whether the password or the file is at fault.
+    #[error("the startup password is wrong")]
+    WrongStartupPassword,
     #[error("keyring error: {0}")]
     Keyring(String),
     #[error("mime error: {0}")]
@@ -98,6 +106,8 @@ impl CoreError {
             CoreError::NeedsReauth => "needs_reauth",
             CoreError::CredentialStoreUnavailable(_) => "credential_store_unavailable",
             CoreError::LocalDataLocked(_) => "local_data_locked",
+            CoreError::StartupPasswordRequired => "startup_password_required",
+            CoreError::WrongStartupPassword => "wrong_startup_password",
             CoreError::Keyring(_) => "keyring",
             CoreError::Mime(_) => "mime",
             CoreError::CalDav(_) => "caldav",

@@ -1,0 +1,364 @@
+import { Button } from "components/button.slint";
+import { LineEdit } from "components/controls.slint";
+import { TypeScale } from "typography.slint";
+import { AppTheme, LayoutMetrics } from "design-system.slint";
+
+// Encryption of the local databases (src/local_encryption.rs): the status and
+// startup password in Settings, and the screen that asks for the password, or
+// reports a locked keychain, before the app opens its data.
+export global LocalEncryption {
+    // ---- Settings ----
+
+    // How the key of the local data is kept: "" until known, "keychain" in the
+    // system keychain, "password" wrapped by a startup password, or
+    // "unprotected" when there is no system keychain and nothing is encrypted.
+    in property <string> status;
+    // The password dialog: "" closed, "set", "change" or "remove".
+    in-out property <string> dialog;
+    // A change is being applied.
+    in property <bool> busy;
+    // Why the last change failed: "" for none, "wrong", "mismatch", "short",
+    // "keychain" or "failed".
+    in-out property <string> error;
+    // Apply the dialog: its mode, the current password, the new one, and the
+    // new one again.
+    callback apply(string, string, string, string);
+
+    // ---- Startup ----
+
+    // What the app waits for before it opens its data: "" nothing,
+    // "password" for the startup password, or "keychain" when the key could
+    // not be read from the system keychain.
+    in-out property <string> lock;
+    // "" or "wrong".
+    in property <string> lock-error;
+    in property <bool> lock-busy;
+    callback unlock(string);
+    callback try-again();
+    callback quit();
+}
+
+// The "Local data encryption" card on the Storage page.
+export component LocalEncryptionCard inherits Rectangle {
+    in property <bool> compact: false;
+    height: content.preferred-height;
+    background: AppTheme.surface;
+    border-radius: LayoutMetrics.container-radius;
+    border-width: 1px;
+    border-color: AppTheme.border-subtle;
+    accessible-role: groupbox;
+    accessible-label: @tr("Local data encryption");
+
+    content := VerticalLayout {
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-top: 17px;
+        padding-bottom: 18px;
+        spacing: 6px;
+
+        Text {
+            text: @tr("Local data encryption");
+            color: AppTheme.heading;
+            font-size: TypeScale.subtitle;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            wrap: word-wrap;
+        }
+        Text {
+            text: LocalEncryption.status == "keychain" ? @tr("Encrypted with your system keychain.")
+                : LocalEncryption.status == "password" ? @tr("Encrypted with a startup password.")
+                : LocalEncryption.status == "unprotected" ? @tr("Not encrypted, because no system keychain is available.")
+                : @tr("Checking…");
+            color: AppTheme.body;
+            font-size: TypeScale.secondary;
+            font-weight: 600;
+            wrap: word-wrap;
+        }
+        Text {
+            text: LocalEncryption.status == "keychain" ? @tr("Postexia opens your data without asking whenever you are signed in to your computer. A startup password asks for a password each time Postexia starts.")
+                : LocalEncryption.status == "password" ? @tr("Postexia asks for the password each time it starts. If you forget it, the local data can't be recovered, but your mail can be downloaded from the server again.")
+                : LocalEncryption.status == "unprotected" ? @tr("Turn on a system keychain, such as GNOME Keyring or KWallet on Linux, then restart Postexia to encrypt your data.")
+                : "";
+            color: AppTheme.secondary;
+            font-size: TypeScale.caption;
+            wrap: word-wrap;
+        }
+        if LocalEncryption.status == "keychain" || LocalEncryption.status == "password" : HorizontalLayout {
+            padding-top: 8px;
+            spacing: 8px;
+            alignment: root.compact ? stretch : start;
+            if LocalEncryption.status == "keychain" : Button {
+                height: root.compact ? LayoutMetrics.touch-target : LayoutMetrics.medium-control-height;
+                min-width: max(64px, self.content-width);
+                text: @tr("Set startup password…");
+                icon: @image-url("icons/lucide/outline/lock.svg");
+                has-icon: true;
+                clicked => {
+                    LocalEncryption.error = "";
+                    LocalEncryption.dialog = "set";
+                }
+            }
+            if LocalEncryption.status == "password" : Button {
+                height: root.compact ? LayoutMetrics.touch-target : LayoutMetrics.medium-control-height;
+                min-width: max(64px, self.content-width);
+                text: @tr("Change password…");
+                icon: @image-url("icons/lucide/outline/key.svg");
+                has-icon: true;
+                clicked => {
+                    LocalEncryption.error = "";
+                    LocalEncryption.dialog = "change";
+                }
+            }
+            if LocalEncryption.status == "password" : Button {
+                height: root.compact ? LayoutMetrics.touch-target : LayoutMetrics.medium-control-height;
+                min-width: max(64px, self.content-width);
+                text: @tr("Remove password…");
+                clicked => {
+                    LocalEncryption.error = "";
+                    LocalEncryption.dialog = "remove";
+                }
+            }
+        }
+    }
+}
+
+// A modal for setting, changing or removing the startup password.
+export component LocalEncryptionDialog inherits Rectangle {
+    private property <string> mode: LocalEncryption.dialog;
+    private property <bool> asks-current: root.mode == "change" || root.mode == "remove";
+    private property <bool> asks-new: root.mode == "set" || root.mode == "change";
+    private property <string> current;
+    private property <string> new-password;
+    private property <string> repeated;
+
+    background: AppTheme.scrim;
+    z: 1000;
+    accessible-role: groupbox;
+    accessible-label: root.mode == "set" ? @tr("Set a startup password")
+        : root.mode == "change" ? @tr("Change the startup password")
+        : @tr("Remove the startup password");
+
+    function cancel() {
+        if !LocalEncryption.busy {
+            root.current = "";
+            root.new-password = "";
+            root.repeated = "";
+            LocalEncryption.dialog = "";
+        }
+    }
+    function submit() {
+        if !LocalEncryption.busy {
+            LocalEncryption.apply(root.mode, root.current, root.new-password, root.repeated);
+        }
+    }
+
+    TouchArea { }
+
+    panel := Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: max(12px, (parent.height - self.height) / 2);
+        width: min(460px, parent.width - 32px);
+        height: dialog-content.preferred-height;
+        border-radius: LayoutMetrics.corner-base * 1.2;
+        border-width: 1px;
+        border-color: AppTheme.border-subtle;
+        background: AppTheme.surface;
+        drop-shadow-blur: 24px;
+        drop-shadow-offset-y: 8px;
+        drop-shadow-color: #00000055;
+
+        FocusScope {
+            key-pressed(event) => {
+                if event.text == Key.Escape {
+                    root.cancel();
+                    return accept;
+                }
+                reject
+            }
+
+            dialog-content := VerticalLayout {
+                padding: 22px;
+                spacing: 10px;
+
+                Text {
+                    text: root.mode == "set" ? @tr("Set a startup password")
+                        : root.mode == "change" ? @tr("Change the startup password")
+                        : @tr("Remove the startup password");
+                    color: AppTheme.title;
+                    font-size: TypeScale.heading;
+                    font-weight: 700;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: root.mode == "remove"
+                        ? @tr("Postexia will open your data with the system keychain again, without asking for a password.")
+                        : @tr("Postexia will ask for this password each time it starts. If you forget it, the local data can't be recovered, but your mail can be downloaded from the server again.");
+                    color: AppTheme.body;
+                    font-size: TypeScale.secondary;
+                    wrap: word-wrap;
+                }
+                if root.asks-current : LineEdit {
+                    init => { self.focus(); }
+                    text <=> root.current;
+                    input-type: password;
+                    input-label: @tr("Current password");
+                    placeholder-text: @tr("Current password");
+                    enabled: !LocalEncryption.busy;
+                    invalid: LocalEncryption.error == "wrong";
+                    accepted => { root.submit(); }
+                }
+                if root.asks-new : LineEdit {
+                    init => { if !root.asks-current { self.focus(); } }
+                    text <=> root.new-password;
+                    input-type: password;
+                    input-label: @tr("New password");
+                    placeholder-text: @tr("New password (at least 8 characters)");
+                    enabled: !LocalEncryption.busy;
+                    invalid: LocalEncryption.error == "short" || LocalEncryption.error == "mismatch";
+                    accepted => { root.submit(); }
+                }
+                if root.asks-new : LineEdit {
+                    text <=> root.repeated;
+                    input-type: password;
+                    input-label: @tr("Repeat new password");
+                    placeholder-text: @tr("Repeat new password");
+                    enabled: !LocalEncryption.busy;
+                    invalid: LocalEncryption.error == "mismatch";
+                    accepted => { root.submit(); }
+                }
+                if LocalEncryption.error != "" : Text {
+                    text: LocalEncryption.error == "wrong" ? @tr("That password is wrong.")
+                        : LocalEncryption.error == "mismatch" ? @tr("The new passwords don't match.")
+                        : LocalEncryption.error == "short" ? @tr("Use at least 8 characters.")
+                        : LocalEncryption.error == "keychain" ? @tr("The system keychain didn't accept the change. Nothing was changed.")
+                        : @tr("Postexia couldn't change the password. Nothing was changed.");
+                    color: AppTheme.destructive;
+                    font-size: TypeScale.caption;
+                    wrap: word-wrap;
+                    accessible-role: text;
+                }
+                HorizontalLayout {
+                    padding-top: 6px;
+                    spacing: 8px;
+                    alignment: end;
+                    Button {
+                        height: LayoutMetrics.medium-control-height;
+                        text: @tr("Cancel");
+                        enabled: !LocalEncryption.busy;
+                        clicked => { root.cancel(); }
+                    }
+                    Button {
+                        height: LayoutMetrics.medium-control-height;
+                        text: root.mode == "set" ? @tr("Set password")
+                            : root.mode == "change" ? @tr("Change password")
+                            : @tr("Remove password");
+                        primary: true;
+                        enabled: !LocalEncryption.busy;
+                        clicked => { root.submit(); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Shown over the app before it opens its data: the startup password prompt,
+// or a locked system keychain. Neither offers to reset anything.
+export component StartupLockScreen inherits Rectangle {
+    in property <bool> compact: false;
+    private property <string> typed;
+    private property <bool> asks-password: LocalEncryption.lock == "password";
+
+    background: AppTheme.page-bg;
+
+    function submit() {
+        if !LocalEncryption.lock-busy && root.typed != "" {
+            LocalEncryption.unlock(root.typed);
+        }
+    }
+
+    TouchArea { }
+
+    card := Rectangle {
+        width: min(460px, parent.width - 32px);
+        height: min(card-content.preferred-height, parent.height - 32px);
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: LayoutMetrics.corner-base * 1.2;
+        border-width: 1px;
+        border-color: AppTheme.border;
+        background: AppTheme.surface;
+        accessible-role: groupbox;
+        accessible-label: root.asks-password ? @tr("Unlock Postexia") : @tr("Postexia can't open your local data");
+
+        card-content := VerticalLayout {
+            padding: root.compact ? 16px : 24px;
+            spacing: 12px;
+
+            Text {
+                text: root.asks-password ? @tr("Unlock Postexia") : @tr("Postexia can't open your local data");
+                color: AppTheme.title;
+                font-size: TypeScale.heading;
+                font-weight: 700;
+                wrap: word-wrap;
+            }
+            Text {
+                text: root.asks-password
+                    ? @tr("Enter your startup password to open the mail on this device.")
+                    : @tr("The encryption key couldn't be read from the system keychain. Make sure your keychain is unlocked and available, then try again.");
+                color: AppTheme.body;
+                font-size: TypeScale.body;
+                wrap: word-wrap;
+            }
+            if root.asks-password : LineEdit {
+                init => { self.focus(); }
+                text <=> root.typed;
+                input-type: password;
+                input-label: @tr("Startup password");
+                placeholder-text: @tr("Startup password");
+                enabled: !LocalEncryption.lock-busy;
+                invalid: LocalEncryption.lock-error != "";
+                accepted => { root.submit(); }
+            }
+            if root.asks-password && LocalEncryption.lock-error != "" : Text {
+                text: LocalEncryption.lock-error == "wrong" ? @tr("That password is wrong. Try again.")
+                    : @tr("Postexia couldn't check the password. Try again.");
+                color: AppTheme.destructive;
+                font-size: TypeScale.secondary;
+                wrap: word-wrap;
+                accessible-role: text;
+            }
+            Text {
+                text: root.asks-password
+                    ? @tr("If you forget the password, the local data can't be recovered. Mail on your servers can be downloaded again.")
+                    : @tr("Your local data hasn't been changed.");
+                color: AppTheme.secondary;
+                font-size: TypeScale.caption;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                padding-top: 6px;
+                spacing: 8px;
+                alignment: end;
+                Button {
+                    height: root.compact ? LayoutMetrics.touch-target : LayoutMetrics.medium-control-height;
+                    text: @tr("Quit");
+                    clicked => { LocalEncryption.quit(); }
+                }
+                if root.asks-password : Button {
+                    height: root.compact ? LayoutMetrics.touch-target : LayoutMetrics.medium-control-height;
+                    text: @tr("Unlock");
+                    primary: true;
+                    enabled: !LocalEncryption.lock-busy && root.typed != "";
+                    clicked => { root.submit(); }
+                }
+                if !root.asks-password : Button {
+                    height: root.compact ? LayoutMetrics.touch-target : LayoutMetrics.medium-control-height;
+                    text: @tr("Try again");
+                    primary: true;
+                    clicked => { LocalEncryption.try-again(); }
+                }
+            }
+        }
+    }
+}

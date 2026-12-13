@@ -79,6 +79,11 @@ impl DataKey {
         out
     }
 
+    /// The raw key bytes, for wrapping them with a startup password.
+    pub(super) fn expose(&self) -> &[u8; KEY_BYTES] {
+        &self.0
+    }
+
     /// `x'<hex>'`: SQLCipher's form for a raw key, which skips the passphrase
     /// key derivation.
     fn raw_key_literal(&self) -> Zeroizing<String> {
@@ -162,10 +167,36 @@ pub fn file_state(path: &Path) -> std::io::Result<FileState> {
 /// Whether the databases are encrypted, for a UI to tell the user.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum DataEncryption {
+    /// Encrypted, with the key in the system keychain.
     Encrypted,
+    /// Encrypted, with the key wrapped by the startup password.
+    PasswordProtected,
     /// The databases stay unencrypted because the system keychain cannot be
     /// used: encryption needs a system keychain. Retried at the next start.
     KeychainUnavailable(String),
+}
+
+/// How the local databases' key is kept right now, for Settings.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LocalDataProtection {
+    Keychain,
+    Password,
+    /// Not encrypted: there is no usable system keychain.
+    Unprotected(String),
+}
+
+/// What Settings shows, from what startup resolved and whether a startup
+/// password file exists now (it can be set or removed while running).
+pub fn protection(encryption: &DataEncryption, password_file: bool) -> LocalDataProtection {
+    match encryption {
+        _ if password_file => LocalDataProtection::Password,
+        DataEncryption::Encrypted | DataEncryption::PasswordProtected => {
+            LocalDataProtection::Keychain
+        }
+        DataEncryption::KeychainUnavailable(reason) => {
+            LocalDataProtection::Unprotected(reason.clone())
+        }
+    }
 }
 
 /// What startup resolved about the local databases' key.
@@ -242,7 +273,7 @@ fn sync_file(path: &Path) -> std::io::Result<()> {
 }
 
 #[cfg(unix)]
-fn sync_directory(path: &Path) {
+pub(super) fn sync_directory(path: &Path) {
     if let Some(parent) = path.parent()
         && let Ok(directory) = std::fs::File::open(parent)
     {
@@ -251,7 +282,7 @@ fn sync_directory(path: &Path) {
 }
 
 #[cfg(not(unix))]
-fn sync_directory(_path: &Path) {}
+pub(super) fn sync_directory(_path: &Path) {}
 
 /// Replace the plaintext database at `path` by an encrypted copy of it.
 ///
@@ -343,12 +374,30 @@ pub async fn prepare_storage(
     paths: &Paths,
     credentials: CredentialStoreHandle,
 ) -> Result<StorageKey> {
+    prepare_storage_unlocked(paths, credentials, None).await
+}
+
+/// [`prepare_storage`] for a profile that may be protected by a startup
+/// password: `unlocked` is the key the password opened. Without one such a
+/// profile is [`CoreError::StartupPasswordRequired`], and the keychain is not
+/// touched.
+pub async fn prepare_storage_unlocked(
+    paths: &Paths,
+    credentials: CredentialStoreHandle,
+    unlocked: Option<Arc<DataKey>>,
+) -> Result<StorageKey> {
+    let password_mode = super::key_wrap::is_set(paths);
+    if password_mode && unlocked.is_none() {
+        return Err(CoreError::StartupPasswordRequired);
+    }
     let files = [
         paths.db_file(),
         paths.calendar_db_file(),
         paths.files_db_file(),
     ];
-    let loaded = {
+    let loaded = if password_mode {
+        Ok(None)
+    } else {
         let credentials = credentials.clone();
         tokio::task::spawn_blocking(move || load(&*credentials))
             .await
@@ -374,22 +423,33 @@ pub async fn prepare_storage(
         .iter()
         .any(|(_, state)| *state == FileState::Encrypted);
 
-    let key = match loaded {
-        Ok(Some(key)) => key,
-        Ok(None) if any_encrypted => {
-            return Err(CoreError::LocalDataLocked(
-                "the databases are encrypted but their key is not in the system keychain".into(),
-            ));
-        }
-        Ok(None) => match create_and_store(credentials.clone()).await {
-            Ok(key) => key,
+    let key = if let Some(unlocked) = unlocked.filter(|_| password_mode) {
+        // A copy a crash left in the keychain while the password was being
+        // set must not outlive it.
+        let credentials = credentials.clone();
+        let _ = tokio::task::spawn_blocking(move || {
+            credentials.delete(KEY_ACCOUNT_ID, Slot::LocalDataKey)
+        })
+        .await;
+        unlocked
+    } else {
+        Arc::new(match loaded {
+            Ok(Some(key)) => key,
+            Ok(None) if any_encrypted => {
+                return Err(CoreError::LocalDataLocked(
+                    "the databases are encrypted but their key is not in the system keychain"
+                        .into(),
+                ));
+            }
+            Ok(None) => match create_and_store(credentials.clone()).await {
+                Ok(key) => key,
+                Err(error) => return unavailable(error, any_encrypted),
+            },
+            Err(error @ CoreError::LocalDataLocked(_)) => return Err(error),
             Err(error) => return unavailable(error, any_encrypted),
-        },
-        Err(error @ CoreError::LocalDataLocked(_)) => return Err(error),
-        Err(error) => return unavailable(error, any_encrypted),
+        })
     };
 
-    let key = Arc::new(key);
     let converting = key.clone();
     tokio::task::spawn_blocking(move || -> Result<()> {
         for (file, state) in states {
@@ -406,7 +466,11 @@ pub async fn prepare_storage(
     .map_err(|error| CoreError::Other(error.to_string()))??;
     Ok(StorageKey {
         key: Some(key),
-        encryption: DataEncryption::Encrypted,
+        encryption: if password_mode {
+            DataEncryption::PasswordProtected
+        } else {
+            DataEncryption::Encrypted
+        },
     })
 }
 

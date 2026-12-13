@@ -289,12 +289,25 @@ pub fn startup_presentation(
     paths: &Paths,
     credentials: &CredentialStoreHandle,
 ) -> models::StartupPresentation {
+    // With a startup password the key is not known before it is entered, so
+    // the first frame uses the defaults.
+    if db::key_wrap::is_set(paths) {
+        return Default::default();
+    }
     let file = paths.db_file();
     let key = match db::key::file_state(&file) {
         Ok(db::key::FileState::Encrypted) => db::key::load(credentials.as_ref()).ok().flatten(),
         _ => None,
     };
     db::startup_presentation(&file, key.as_ref())
+}
+
+/// [`startup_presentation`] once a startup password has been entered.
+pub fn startup_presentation_with_key(
+    paths: &Paths,
+    key: &db::key::DataKey,
+) -> models::StartupPresentation {
+    db::startup_presentation(&paths.db_file(), Some(key))
 }
 
 fn normalize_account_email(value: &str) -> Option<String> {
@@ -1107,6 +1120,53 @@ impl Core {
         &self.storage.encryption
     }
 
+    /// How the key of the local databases is kept right now.
+    pub fn local_data_protection(&self) -> db::key::LocalDataProtection {
+        db::key::protection(&self.storage.encryption, db::key_wrap::is_set(&self.paths))
+    }
+
+    /// Ask for a password at startup: the database key moves from the system
+    /// keychain into a file wrapped by the password. The databases are not
+    /// touched.
+    pub async fn set_startup_password(&self, password: String) -> Result<()> {
+        let key = self.storage.key.clone().ok_or_else(|| {
+            CoreError::Other(
+                "the local data is not encrypted, so there is no key to protect".into(),
+            )
+        })?;
+        let (paths, credentials) = (self.paths.clone(), self.credentials.clone());
+        let password = zeroize::Zeroizing::new(password);
+        tokio::task::spawn_blocking(move || {
+            db::key_wrap::set_password(&paths, &*credentials, &key, &password)
+        })
+        .await
+        .map_err(|error| CoreError::Other(error.to_string()))?
+    }
+
+    /// Replace the startup password. The current one must be right.
+    pub async fn change_startup_password(&self, current: String, new: String) -> Result<()> {
+        let paths = self.paths.clone();
+        let (current, new) = (
+            zeroize::Zeroizing::new(current),
+            zeroize::Zeroizing::new(new),
+        );
+        tokio::task::spawn_blocking(move || db::key_wrap::change_password(&paths, &current, &new))
+            .await
+            .map_err(|error| CoreError::Other(error.to_string()))?
+    }
+
+    /// Stop asking for a password: the key goes back to the system keychain.
+    /// The current password must be right.
+    pub async fn remove_startup_password(&self, current: String) -> Result<()> {
+        let (paths, credentials) = (self.paths.clone(), self.credentials.clone());
+        let current = zeroize::Zeroizing::new(current);
+        tokio::task::spawn_blocking(move || {
+            db::key_wrap::remove_password(&paths, &*credentials, &current)
+        })
+        .await
+        .map_err(|error| CoreError::Other(error.to_string()))?
+    }
+
     /// The key the local databases are opened with, for hosts and tests that
     /// open one of them next to the core.
     pub fn data_key(&self) -> Option<Arc<db::key::DataKey>> {
@@ -1163,11 +1223,28 @@ impl Core {
         oauth_redirects: OAuthRedirectBrokerHandle,
         enable_embeddings: bool,
     ) -> Result<Core> {
-        tracing::info!(
-            data_dir = %paths.data_dir.display(),
-            cache_dir = %paths.cache_dir.display(),
-            "core startup: resolved application storage"
-        );
+        let storage = Self::prepare_local_storage(&paths, credentials.clone(), None).await?;
+        Self::start_with_storage(
+            paths,
+            credentials,
+            oauth_redirects,
+            enable_embeddings,
+            storage,
+        )
+        .await
+    }
+
+    /// Settle the database key (and encrypt databases of earlier versions)
+    /// before any database is opened. A host that shows its own screen when
+    /// the key is not available (a startup password to enter, a locked
+    /// keychain) calls this first and then
+    /// [`Core::start_mail_ui_with_storage`]; `unlocked` is the key a startup
+    /// password opened.
+    pub async fn prepare_local_storage(
+        paths: &Paths,
+        credentials: CredentialStoreHandle,
+        unlocked: Option<Arc<db::key::DataKey>>,
+    ) -> Result<db::key::StorageKey> {
         paths.ensure().map_err(|error| {
             CoreError::Other(format!(
                 "creating application directories {} and {}: {error}",
@@ -1175,9 +1252,32 @@ impl Core {
                 paths.cache_dir.display()
             ))
         })?;
-        // Settle the database key (and encrypt databases of earlier versions)
-        // before any database is opened.
-        let storage = db::key::prepare_storage(&paths, credentials.clone()).await?;
+        db::key::prepare_storage_unlocked(paths, credentials, unlocked).await
+    }
+
+    /// Start a mail-only core on storage settled by
+    /// [`Core::prepare_local_storage`].
+    pub async fn start_mail_ui_with_storage(
+        paths: Paths,
+        credentials: CredentialStoreHandle,
+        oauth_redirects: OAuthRedirectBrokerHandle,
+        storage: db::key::StorageKey,
+    ) -> Result<Core> {
+        Self::start_with_storage(paths, credentials, oauth_redirects, false, storage).await
+    }
+
+    async fn start_with_storage(
+        paths: Paths,
+        credentials: CredentialStoreHandle,
+        oauth_redirects: OAuthRedirectBrokerHandle,
+        enable_embeddings: bool,
+        storage: db::key::StorageKey,
+    ) -> Result<Core> {
+        tracing::info!(
+            data_dir = %paths.data_dir.display(),
+            cache_dir = %paths.cache_dir.display(),
+            "core startup: resolved application storage"
+        );
         let mail_db_path = paths.db_file();
         tracing::info!(database = %mail_db_path.display(), "core startup: opening mail database");
         let db = Db::open_with_key(&mail_db_path, storage.key.clone()).map_err(|error| {

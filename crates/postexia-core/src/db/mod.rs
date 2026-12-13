@@ -6,6 +6,7 @@
 pub mod calendar_migrations;
 pub mod files_migrations;
 pub mod key;
+pub mod key_wrap;
 pub mod migrations;
 pub mod repo;
 pub mod snapshot;

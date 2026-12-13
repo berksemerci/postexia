@@ -633,6 +633,7 @@ impl CoreMailSource {
         Arc::clone(&self.core)
     }
 
+    #[cfg(test)]
     pub async fn start(
         paths: Paths,
         credentials: postexia_core::accounts::credentials::CredentialStoreHandle,
@@ -641,6 +642,25 @@ impl CoreMailSource {
         let core = Core::start_mail_ui_with_platform(paths, credentials, oauth_redirects)
             .await
             .map_err(|error| error.to_string())?;
+        Self::with_core(core).await
+    }
+
+    /// Start on storage the app has already settled, as a screen for the
+    /// startup password or a locked keychain needs it to.
+    pub async fn start_with_storage(
+        paths: Paths,
+        credentials: postexia_core::accounts::credentials::CredentialStoreHandle,
+        oauth_redirects: postexia_core::oauth::redirect::OAuthRedirectBrokerHandle,
+        storage: postexia_core::db::key::StorageKey,
+    ) -> Result<Self, String> {
+        let core =
+            Core::start_mail_ui_with_storage(paths, credentials, oauth_redirects, storage)
+                .await
+                .map_err(|error| error.to_string())?;
+        Self::with_core(core).await
+    }
+
+    async fn with_core(core: Core) -> Result<Self, String> {
         // A list whose saved order can't be read is newest first, as before
         // it was turned around.
         let oldest_first =
